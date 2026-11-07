@@ -13,7 +13,8 @@
     "typecheck": "tsc --noEmit",
     "start": "node ./dist/index.js",
     "dev": "tsx watch ./src/index.ts",
-    "openapi:export": "tsx scripts/export-openapi.ts"
+    "openapi:export": "tsx scripts/export-openapi.ts",
+    "user:create": "tsx scripts/create-user.ts"
   },
   "dependencies": {
     "@andesine/contracts": "workspace:*",

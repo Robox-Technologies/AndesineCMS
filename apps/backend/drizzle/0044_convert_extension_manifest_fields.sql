@@ -81,3 +81,12 @@ $$;
 UPDATE "extension_development_versions" SET "manifest" = pg_temp.to_version("manifest");
 --> statement-breakpoint
 UPDATE "extension_registry_versions" SET "manifest" = pg_temp.to_version("manifest");
+
+--> statement-breakpoint
+DROP FUNCTION pg_temp.to_version(jsonb);
+--> statement-breakpoint
+DROP FUNCTION pg_temp.to_view(jsonb);
+--> statement-breakpoint
+DROP FUNCTION pg_temp.to_element(jsonb);
+--> statement-breakpoint
+DROP FUNCTION pg_temp.to_fields(jsonb, boolean);

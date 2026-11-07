@@ -2,16 +2,15 @@ import { schema } from "@andesine/server/database";
 import { Asset } from "#backend/services/assets";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
-import { emailOTP, multiSession } from "better-auth/plugins";
+import { multiSession } from "better-auth/plugins";
 import { passkey } from "@better-auth/passkey";
 import { toUserID, toUUID, toWorkspaceID } from "@andesine/contracts/primitives";
 import { db } from "./postgres";
 import { config } from "#backend/lib/config";
-import { sendEmail } from "./email";
 import { Workspaces } from "#backend/services/workspaces";
 import { incrementWithExpiry, redis } from "./redis";
-import { createOTPToken, RATE_LIMITS } from "#backend/lib/security";
-import { add } from "date-fns";
+import { RATE_LIMITS } from "#backend/lib/security";
+import { eq } from "drizzle-orm";
 import { APIError, createAuthMiddleware, isAPIError } from "better-auth/api";
 import { createOAuthPlugins, OAUTH_DISABLED_PATHS } from "#backend/lib/auth/oauth";
 import { Auth } from "#backend/services/auth";
@@ -23,7 +22,6 @@ interface AuthHookContext {
   body?: Record<string, unknown>;
 }
 
-const OTP_EXPIRY_SECONDS = 300;
 // A new review code is the same code, so failed guesses are limited, per client IP.
 const REVIEW_ACCOUNT_FAILURES = 10;
 const REVIEW_ACCOUNT_FAILURES_SECONDS = 60 * 60;
@@ -69,9 +67,8 @@ const auth = betterAuth({
   basePath: "/auth",
   disabledPaths: [
     ...OAUTH_DISABLED_PATHS,
-    // Email + password (authentication is entirely passwordless, so these are unsupported)
+    // Email + password: sign-in only; accounts are created with `pnpm user:create`
     "/sign-up/email",
-    "/sign-in/email",
     "/request-password-reset",
     "/reset-password/:token",
     "/reset-password",
@@ -151,14 +148,23 @@ const auth = betterAuth({
   verification: {
     storeInDatabase: true
   },
+  // Accounts are created by an administrator only (`pnpm user:create`), never by signing up.
+  emailAndPassword: {
+    enabled: true,
+    disableSignUp: true,
+    minPasswordLength: 10,
+    maxPasswordLength: 128
+  },
   socialProviders: {
     google: {
       clientId: config.GOOGLE_CLIENT_ID,
-      clientSecret: config.GOOGLE_CLIENT_SECRET
+      clientSecret: config.GOOGLE_CLIENT_SECRET,
+      disableSignUp: true
     },
     github: {
       clientId: config.GITHUB_CLIENT_ID,
-      clientSecret: config.GITHUB_CLIENT_SECRET
+      clientSecret: config.GITHUB_CLIENT_SECRET,
+      disableSignUp: true
     }
   },
   user: {
@@ -218,9 +224,17 @@ const auth = betterAuth({
             });
 
             // Update the user's currentWorkspaceID to the newly created workspace before returning the user object
-            await context?.context.internalAdapter.updateUser(user.id, {
-              currentWorkspaceID: toUUID(workspace.id)
-            });
+            if (context) {
+              await context.context.internalAdapter.updateUser(user.id, {
+                currentWorkspaceID: toUUID(workspace.id)
+              });
+            } else {
+              // Created outside a request, e.g. by `pnpm user:create`
+              await db
+                .update(schema.users)
+                .set({ currentWorkspaceID: toUUID(workspace.id) })
+                .where(eq(schema.users.id, user.id));
+            }
           } catch (error) {
             console.error("Failed to provision workspace", {
               userID: user.id,
@@ -301,55 +315,6 @@ const auth = betterAuth({
         await Auth.OAuth.provision();
       }
     },
-    emailOTP({
-      generateOTP: ({ email }) => (isReviewAccount(email) ? config.REVIEW_ACCOUNT_CODE : undefined),
-      async sendVerificationOTP({ email, otp, type }, ctx) {
-        if (type === "forget-password" || type === "change-email") {
-          throw APIError.fromStatus("BAD_REQUEST", { message: "Unsupported OTP type" });
-        }
-
-        if (isReviewAccount(email)) return;
-
-        const headers = ctx?.headers || ctx?.request?.headers;
-        const sessionVerification = headers?.get("x-session-verification") === "true";
-        const sessionVerificationCallback = headers?.get("x-session-verification-callback");
-        const otpToken = createOTPToken({
-          email,
-          otp,
-          type,
-          expiresAt: add(new Date(), { seconds: OTP_EXPIRY_SECONDS })
-        });
-
-        if (sessionVerification) {
-          const query = new URLSearchParams({
-            mode: "sign-in",
-            token: otpToken,
-            addAccount: "true",
-            redirectTo: sessionVerificationCallback || "/"
-          });
-
-          // Avoid await to prevent timing attacks
-          void sendEmail(email, "session-verification", {
-            code: otp,
-            link: `${config.PUBLIC_APP_URL}/auth/email?${query}`
-          });
-
-          return;
-        }
-
-        // Avoid await to prevent timing attacks
-        await sendEmail(email, "verification-otp", {
-          code: otp,
-          type,
-          link: `${config.PUBLIC_APP_URL}/auth/email?mode=${type === "email-verification" ? "sign-in" : "sign-up"}&token=${otpToken}`
-        });
-      },
-      storeOTP: "hashed",
-      otpLength: 6,
-      expiresIn: OTP_EXPIRY_SECONDS,
-      disableSignUp: false,
-      rateLimit: RATE_LIMITS.otp
-    }),
     passkey({
       rpName: "Andesine",
       rpID: config.PASSKEY_RP_ID,

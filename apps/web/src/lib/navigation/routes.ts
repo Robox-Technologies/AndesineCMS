@@ -35,9 +35,7 @@ import ExtensionWebhookEventsPage from "../../pages/workspace/settings/extension
 const AuthLayout = lazy(() => import("../../pages/auth/layout"));
 const DevicePage = lazy(() => import("../../pages/auth/device/page"));
 const ConnectPage = lazy(() => import("../../pages/auth/connect/page"));
-const EmailPage = lazy(() => import("../../pages/auth/email/page"));
 const SignInPage = lazy(() => import("../../pages/auth/sign-in/page"));
-const SignUpPage = lazy(() => import("../../pages/auth/sign-up/page"));
 const InvitePage = lazy(() => import("../../pages/invite/page"));
 const NewWorkspacePage = lazy(() => import("../../pages/new-workspace/page"));
 const WorkspaceLayout = lazy(() => import("../../pages/workspace/layout"));
@@ -242,8 +240,11 @@ const routes: RouteDefinition[] = [
     component: AuthLayout,
     children: [
       { path: "/sign-in", component: SignInPage },
-      { path: "/sign-up", component: SignUpPage },
-      { path: "/email", component: EmailPage },
+      // Sign-up and email codes are disabled; accounts are created with `pnpm user:create`
+      {
+        path: ["/sign-up", "/email"],
+        component: () => Navigate({ href: ({ location }) => `/auth/sign-in${location.search}` })
+      },
       { path: "/device", component: DevicePage },
       { path: "/connect", component: ConnectPage }
     ]

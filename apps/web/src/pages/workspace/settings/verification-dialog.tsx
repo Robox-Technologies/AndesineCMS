@@ -1,43 +1,30 @@
 import { useNotify } from "#web/context/notifications";
 import { useWorkspace } from "#web/context/workspace";
 import { authClient } from "#web/lib/api";
-import { Button, createRef, Dialog, IconButton, OTPInput, Tooltip } from "@andesine/components";
+import { Button, Dialog, IconButton, Input, Tooltip } from "@andesine/components";
 import { createAsync } from "@solidjs/router";
 import { createMutation } from "@tanstack/solid-query";
 import { getPasskeyErrorMessage } from "#web/lib/validation";
 import clsx from "clsx";
-import {
-  type Component,
-  createEffect,
-  createSignal,
-  Match,
-  on,
-  onCleanup,
-  Show,
-  Switch
-} from "solid-js";
+import { type Component, createEffect, createSignal, Match, on, Show, Switch } from "solid-js";
 import { useSettings } from "./settings-context";
 import { passkeysQuery } from "#web/lib/data";
 
-interface VerificationDialogOTPViewProps {
-  otpResendSeconds: number;
-  resendingOTP: boolean;
-  throttlingOTP: boolean;
+interface VerificationDialogPasswordViewProps {
   onVerified(): void;
   onBack(): void;
-  onResendOTP(): Promise<boolean>;
 }
-const VerificationDialogOTPView: Component<VerificationDialogOTPViewProps> = (props) => {
+const VerificationDialogPasswordView: Component<VerificationDialogPasswordViewProps> = (props) => {
   const { currentSession } = useWorkspace();
   const notify = useNotify();
-  const [otp, setOTP] = createSignal("");
-  const [lastSubmittedOTP, setLastSubmittedOTP] = createSignal("");
+  const [password, setPassword] = createSignal("");
   const email = () => currentSession()?.user.email || "";
-  const verifyOTPMutation = createMutation(() => ({
+  // Signing in again starts a fresh session, which sensitive settings require
+  const verifyPasswordMutation = createMutation(() => ({
     mutationFn: async () => {
-      const { error } = await authClient.signIn.emailOtp({
+      const { error } = await authClient.signIn.email({
         email: email(),
-        otp: otp()
+        password: password()
       });
 
       if (error) throw error;
@@ -49,103 +36,62 @@ const VerificationDialogOTPView: Component<VerificationDialogOTPViewProps> = (pr
     },
     onError: (error) => {
       console.error(error);
-      notify({ type: "error", text: "Couldn't verify the code" });
+      setPassword("");
+      notify({ type: "error", text: "Incorrect password" });
     }
   }));
-  const verifyOTP = () => {
-    const code = otp();
-
-    if (code.length !== 6 || code === lastSubmittedOTP() || verifyOTPMutation.isPending) return;
-
-    setLastSubmittedOTP(code);
-    verifyOTPMutation.mutate();
-  };
-
-  createEffect(on(otp, verifyOTP));
+  const canVerify = () => password().length > 0 && !verifyPasswordMutation.isPending;
 
   return (
     <>
       <div class="flex flex-col gap-0.5">
-        <h3 class="text-lg font-semibold leading-tight">Check your email</h3>
+        <h3 class="text-lg font-semibold leading-tight">Enter your password</h3>
         <p class="text-sm leading-tight text-gray-400">
-          Enter the six-digit code sent to <br />
+          Confirm the password for <br />
           <span class="font-medium bg-gradient-to-tr bg-clip-text text-transparent">{email()}</span>
         </p>
       </div>
-      <div class="flex flex-col gap-2.5">
-        <OTPInput
-          value={otp()}
-          setValue={setOTP}
-          onEnter={verifyOTP}
+      <form
+        class="flex flex-col gap-2.5"
+        onSubmit={(event) => {
+          event.preventDefault();
+
+          if (canVerify()) verifyPasswordMutation.mutate();
+        }}
+      >
+        <input type="email" class="hidden" autocomplete="username" value={email()} readOnly />
+        <Input
+          type="password"
+          placeholder="Password"
+          autocomplete="current-password"
           color="contrast"
           variant="outlined"
+          value={password()}
+          setValue={setPassword}
         />
         <div class="flex gap-2">
           <Tooltip content="Go back">
-            <IconButton icon="i-lucide:chevron-left" onClick={props.onBack} />
+            <IconButton type="button" icon="i-lucide:chevron-left" onClick={props.onBack} />
           </Tooltip>
           <Button
+            type="submit"
             class="w-full"
-            loading={verifyOTPMutation.isPending}
-            disabled={otp().length !== 6 || otp() === lastSubmittedOTP()}
-            onClick={verifyOTP}
+            loading={verifyPasswordMutation.isPending}
+            disabled={!canVerify()}
           >
             Verify and continue
           </Button>
         </div>
-      </div>
-      <div class="flex flex-col items-start justify-center w-full text-sm text-gray-400">
-        <span>Didn't receive the code?</span>
-        <div class="inline-flex -my-1">
-          <IconButton
-            icon="i-lucide:rotate-cw"
-            iconProps={{ class: "h-3.5 w-3.5" }}
-            variant="link"
-            class="flex-row-reverse gap-1 inline-flex font-medium px-0"
-            label={() => (
-              <span>{props.throttlingOTP ? `Resend in ${props.otpResendSeconds}s` : "Resend"}</span>
-            )}
-            loading={props.resendingOTP}
-            disabled={props.resendingOTP || verifyOTPMutation.isPending || props.throttlingOTP}
-            onClick={async () => {
-              if (await props.onResendOTP()) {
-                setOTP("");
-                setLastSubmittedOTP("");
-              }
-            }}
-          />
-        </div>
-      </div>
+      </form>
     </>
   );
 };
-const OTP_RATE_LIMIT = { maxRequests: 3, windowSeconds: 60 };
-const OTP_RESEND_DELAY = Math.ceil(OTP_RATE_LIMIT.windowSeconds / OTP_RATE_LIMIT.maxRequests);
 const VerificationDialog: Component = () => {
   const notify = useNotify();
   const { currentSession } = useWorkspace();
   const { closeVerificationDialog, onVerified, verificationDialogOpened } = useSettings();
   const passkeys = createAsync(() => passkeysQuery(), { initialValue: [] });
-  const [view, setView] = createSignal<"methods" | "otp">("methods");
-  const [otpResendSeconds, setOTPResendSeconds] = createSignal(0);
-  const [otpThrottleInterval, setOTPThrottleInterval] = createRef(0);
-  const throttlingOTP = () => otpResendSeconds() > 0;
-  const throttleOTP = () => {
-    if (otpThrottleInterval()) clearInterval(otpThrottleInterval());
-
-    setOTPResendSeconds(OTP_RESEND_DELAY);
-    setOTPThrottleInterval(
-      window.setInterval(() => {
-        setOTPResendSeconds((seconds) => {
-          if (seconds > 1) return seconds - 1;
-
-          clearInterval(otpThrottleInterval());
-          setOTPThrottleInterval(0);
-          return 0;
-        });
-      }, 1_000)
-    );
-  };
+  const [view, setView] = createSignal<"methods" | "password">("methods");
   const email = () => currentSession()?.user.email || "";
   const hasPasskey = () => (passkeys() ?? []).length > 0;
   let passkeyStartedAt = 0;
@@ -169,44 +115,12 @@ const VerificationDialog: Component = () => {
       });
     }
   }));
-  const sendOTPMutation = createMutation(() => ({
-    mutationFn: async () => {
-      const { error } = await authClient.emailOtp.sendVerificationOtp(
-        {
-          email: email(),
-          type: "sign-in"
-        },
-        {
-          headers: {
-            "x-session-verification": "true",
-            "x-session-verification-callback": window.location.pathname
-          }
-        }
-      );
-
-      if (error) throw error;
-
-      return true;
-    },
-    onSuccess: () => {
-      setView("otp");
-      throttleOTP();
-    },
-    onError: (error) => {
-      console.error(error);
-      notify({ type: "error", text: "Couldn't send the verification email" });
-    }
-  }));
 
   createEffect(
     on(verificationDialogOpened, (opened) => {
       if (!opened) setView("methods");
     })
   );
-
-  onCleanup(() => {
-    if (otpThrottleInterval()) clearInterval(otpThrottleInterval());
-  });
 
   return (
     <Dialog
@@ -236,7 +150,6 @@ const VerificationDialog: Component = () => {
                 class="w-full"
                 label={passkeyMutation.isPending ? "Verifying..." : "Verify with passkey"}
                 loading={passkeyMutation.isPending}
-                disabled={sendOTPMutation.isPending}
                 onClick={() => passkeyMutation.mutate()}
               />
               <div class="flex items-center gap-2 text-xs text-gray-400">
@@ -246,40 +159,25 @@ const VerificationDialog: Component = () => {
               </div>
             </Show>
             <IconButton
-              icon="i-lucide:mail"
+              icon="i-lucide:key-round"
               iconProps={{
                 class: clsx("h-4 w-4", hasPasskey() && "text-gray-400")
               }}
               class="w-full"
               variant={hasPasskey() ? "secondary" : "primary"}
               text="base"
-              label={sendOTPMutation.isPending ? "Sending code..." : "Send verification code"}
-              loading={sendOTPMutation.isPending}
+              label="Verify with password"
               disabled={!email() || passkeyMutation.isPending}
-              onClick={() => sendOTPMutation.mutate()}
+              onClick={() => setView("password")}
             />
           </div>
         </Match>
-        <Match when={view() === "otp"}>
-          <VerificationDialogOTPView
-            otpResendSeconds={otpResendSeconds()}
-            resendingOTP={sendOTPMutation.isPending}
-            throttlingOTP={throttlingOTP()}
+        <Match when={view() === "password"}>
+          <VerificationDialogPasswordView
             onVerified={() => {
               onVerified();
             }}
             onBack={() => setView("methods")}
-            onResendOTP={async () => {
-              if (throttlingOTP()) return false;
-
-              try {
-                await sendOTPMutation.mutateAsync();
-
-                return true;
-              } catch {
-                return false;
-              }
-            }}
           />
         </Match>
       </Switch>
