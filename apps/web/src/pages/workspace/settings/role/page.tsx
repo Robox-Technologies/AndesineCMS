@@ -21,7 +21,6 @@ import { type AccessLevel, createPermissionAccessMapper } from "#web/lib/permiss
 
 type Resource =
   | "api_keys"
-  | "billing"
   | "content"
   | "publishing"
   | "restricted_collections"
@@ -59,11 +58,6 @@ const resources: Array<{
     id: "api_keys",
     label: "API keys",
     description: "View or manage workspace API credentials"
-  },
-  {
-    id: "billing",
-    label: "Billing",
-    description: "View or manage subscriptions and payments"
   },
   {
     id: "webhooks",
@@ -104,7 +98,6 @@ const { accessToPermissions, emptyAccess, permissionsToAccess } = createPermissi
 >({
   resources: [
     { id: "api_keys", read: "read:api_keys", write: "api_keys" },
-    { id: "billing", read: "read:billing", write: "billing" },
     { id: "webhooks", read: "read:webhooks", write: "webhooks" },
     { id: "content", write: "content" },
     { id: "publishing", write: "publishing" },

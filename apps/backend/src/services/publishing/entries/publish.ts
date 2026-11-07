@@ -96,8 +96,7 @@ const commitPublishEntry = withAuthorization<
       entries: publishingEntries,
       channel: input.channel,
       contributorIDs: input.contributorIDs,
-      creatorID: getUserAuthorization(auth)?.userID,
-      subscriptionPlan: auth.subscriptionPlan
+      creatorID: getUserAuthorization(auth)?.userID
     });
   }
 );

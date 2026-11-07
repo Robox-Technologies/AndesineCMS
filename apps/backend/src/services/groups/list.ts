@@ -59,7 +59,7 @@ const listGroupsOperation = async (input: {
   };
 };
 const listGroups = withAuthorization<Record<never, never>, undefined, { groups: GroupDetails[] }>(
-  { permissions: { session: true }, plan: "pro" },
+  { permissions: { session: true } },
   async ({ workspaceID }) => listGroupsOperation({ workspaceID })
 );
 export { listGroups };

@@ -40,7 +40,7 @@ const registerAsset = withAuthorization<
   },
   async ({ database, workspaceID, input }) => {
     requireAssetStorage();
-    const workspace = await loadAssetWorkspace(database, workspaceID);
+    await loadAssetWorkspace(database, workspaceID);
     const assetID = toUUID(input.assetID);
     const entryID = toUUID(input.entryID);
     const [existing] = await database
@@ -75,11 +75,11 @@ const registerAsset = withAuthorization<
       const reservedBytes = getAssetReservationBytes(input.byteSize);
       const usedBytes = await getAssetStorageUsage(database, workspaceID);
 
-      if (usedBytes + reservedBytes > getAssetStorageLimit(workspace.subscriptionPlan)) {
+      if (usedBytes + reservedBytes > getAssetStorageLimit()) {
         throw new ORPCError("FORBIDDEN", {
           message: "Workspace image storage limit reached",
           data: {
-            limitBytes: getAssetStorageLimit(workspace.subscriptionPlan),
+            limitBytes: getAssetStorageLimit(),
             usedBytes,
             requiredBytes: reservedBytes,
             hints: [

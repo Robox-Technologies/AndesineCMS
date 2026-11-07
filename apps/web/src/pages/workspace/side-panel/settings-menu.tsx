@@ -132,7 +132,6 @@ const SettingsMenu: Component = () => {
     const editingWebhook = Boolean(params.webhookID) && !params.extensionID;
     const viewingEvents = editingWebhook && location.pathname.endsWith("/events");
     const webhookActive = isRoute("/webhook") || editingWebhook;
-    const isPro = currentWorkspace()?.subscriptionPlan === "pro";
     const editingExtension = Boolean(params.extensionID);
     const installingExtension = Boolean(params.scope);
     const viewingExtensionEvents = editingExtension && location.pathname.endsWith("/events");
@@ -178,7 +177,7 @@ const SettingsMenu: Component = () => {
                       label: "Invite member",
                       href: `${settingsPath()}/invite`,
                       active: isRoute("/invite"),
-                      visible: hasPermission("memberships") && isPro
+                      visible: hasPermission("memberships")
                     },
                     {
                       icon: editingRole ? "i-lucide:pencil" : "i-lucide:circle-plus",
@@ -187,7 +186,7 @@ const SettingsMenu: Component = () => {
                         ? `${settingsPath()}/role/${encodeURIComponent(params.roleID!)}`
                         : `${settingsPath()}/role`,
                       active: roleActive,
-                      visible: hasPermission("roles") && isPro
+                      visible: hasPermission("roles")
                     },
                     {
                       icon: editingGroup ? "i-lucide:pencil" : "i-lucide:circle-plus",
@@ -196,7 +195,7 @@ const SettingsMenu: Component = () => {
                         ? `${settingsPath()}/group/${encodeURIComponent(params.groupID!)}`
                         : `${settingsPath()}/group`,
                       active: groupActive,
-                      visible: hasPermission("memberships") && isPro
+                      visible: hasPermission("memberships")
                     }
                   ]
                 },
@@ -206,13 +205,6 @@ const SettingsMenu: Component = () => {
                   href: `${settingsPath()}/publishing`,
                   active: isRoute("/publishing"),
                   visible: true
-                },
-                {
-                  icon: "i-lucide:credit-card",
-                  label: "Billing",
-                  href: `${settingsPath()}/billing`,
-                  active: isRoute("/billing"),
-                  visible: hasPermission("read:billing") && currentWorkspace()?.billingEnabled
                 },
                 {
                   icon: "i-tabler:puzzle",

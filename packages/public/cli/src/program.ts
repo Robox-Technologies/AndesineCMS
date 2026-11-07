@@ -5,7 +5,6 @@ import { login } from "./auth/login";
 import { logout } from "./auth/logout";
 import { status } from "./auth/status";
 import { init } from "./init";
-import { createOutput } from "./output";
 import { registerAPI } from "./api/register";
 import { registerTypes } from "./types/register";
 import { registerExtensions } from "./extensions/register";

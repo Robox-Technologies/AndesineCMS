@@ -1,11 +1,9 @@
 import { emitMembershipEvent, emitWorkspaceStateEvent } from "#backend/events";
 import { getUserAuthorization } from "#backend/lib/policy";
 import { Auth } from "#backend/services/auth";
-import { Billing } from "#backend/services/billing";
 import { Workspaces } from "#backend/services/workspaces";
 import { verifyOTPToken } from "#backend/lib/security";
 import { authorized } from "#backend/lib/transport";
-import { deleteAnalyticsPerson, trackEvent } from "#backend/lib/analytics";
 import { assertExpectedUser } from "#backend/lib/auth/expected-user";
 import { api } from "./implement";
 
@@ -62,7 +60,6 @@ const authRouter = handlers.router({
           memberID: getUserAuthorization(workspaceSession)?.memberID,
           data: { id: workspaceSession.workspaceID, entryIDs }
         });
-        trackEvent("workspace_deleted", workspaceSession);
       })
     );
     const failedDeletion = deletions.find((deletion) => deletion.status === "rejected");
@@ -71,24 +68,13 @@ const authRouter = handlers.router({
 
     await Auth.deleteUser({ userID: input.userID });
 
-    // The account is already deleted, so its cleanup doesn't hold or fail the response.
-    void Promise.allSettled([
-      deleteAnalyticsPerson(input.userID),
-      ...remainingMemberships.map(async ({ workspaceID, memberID }) => {
-        emitMembershipEvent(workspaceID, {
-          action: "membership:remove",
-          memberID,
-          data: { id: memberID }
-        });
-        await Billing.updateSeats({ workspaceID });
-      })
-    ]).then((results) => {
-      for (const result of results) {
-        if (result.status !== "rejected") continue;
-
-        console.error("Failed to clean up deleted account", result.reason);
-      }
-    });
+    for (const { workspaceID, memberID } of remainingMemberships) {
+      emitMembershipEvent(workspaceID, {
+        action: "membership:remove",
+        memberID,
+        data: { id: memberID }
+      });
+    }
   }),
   getIdentity: authorizedHandlers.getIdentity.handler(({ context }) => {
     context.resHeaders?.set("Cache-Control", "private, no-store");
@@ -98,7 +84,6 @@ const authRouter = handlers.router({
   session: authorizedHandlers.session.handler(({ context }) => {
     return {
       workspaceID: context.auth.workspaceID,
-      subscriptionPlan: context.auth.subscriptionPlan,
       memberID: context.auth.session!.memberID,
       userID: context.auth.session!.userID,
       roleID: context.auth.session!.roleID,

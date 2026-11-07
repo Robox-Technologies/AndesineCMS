@@ -81,7 +81,6 @@ const resolveUserAuthorization = async (input: UserAuthorizationInput): Promise<
   const basicSessionData = (): SessionData => ({
     id: `${input.type}:user:${userID}:no-workspace`,
     type: input.type,
-    subscriptionPlan: "free",
     workspaceID: "",
     [input.type]: {
       ...(input.type === "oauth" && oauthDetails),
@@ -117,8 +116,6 @@ const resolveUserAuthorization = async (input: UserAuthorizationInput): Promise<
   const [row] = await db
     .select({
       workspaceID: workspaces.id,
-      subscriptionPlan: workspaces.subscriptionPlan,
-      customerID: workspaces.customerID,
       memberID: memberships.id,
       roleID: roles.id,
       permissions: roles.permissions,
@@ -143,8 +140,6 @@ const resolveUserAuthorization = async (input: UserAuthorizationInput): Promise<
         ? cacheKey
         : `oauth:${oauthDetails.clientID}:${userID}:${workspaceID}`,
     type: input.type,
-    subscriptionPlan: row.subscriptionPlan,
-    customerID: row.customerID || undefined,
     workspaceID: toWorkspaceID(row.workspaceID),
     [input.type]: {
       ...(input.type === "oauth" && oauthDetails),

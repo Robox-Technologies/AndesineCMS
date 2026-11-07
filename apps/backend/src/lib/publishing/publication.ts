@@ -45,7 +45,6 @@ interface PublishEntriesInput {
   contributorIDs: string[];
   creatorID?: string;
   snapshotOperations?: ResolvedCollectionSnapshotChanges;
-  subscriptionPlan: string;
   webhookOperation?: WebhookOperation;
 }
 interface PublishEntriesResult {
@@ -114,8 +113,7 @@ const publishEntries = async (
         entryRemovals: input.snapshotOperations.entryRemovals,
         expectedSnapshotID: input.snapshotOperations.snapshotID,
         reason: "publish",
-        webhookOperation: operation,
-        subscriptionPlan: input.subscriptionPlan
+        webhookOperation: operation
       });
     }
 
@@ -417,8 +415,7 @@ const publishEntries = async (
     entryRemovals: input.snapshotOperations?.entryRemovals,
     expectedSnapshotID: input.snapshotOperations?.snapshotID || snapshotChanges.snapshotID,
     reason: "publish",
-    webhookOperation: operation,
-    subscriptionPlan: input.subscriptionPlan
+    webhookOperation: operation
   });
 
   if (currentEntryIDs.length > 0) {

@@ -11,9 +11,6 @@ interface AIUsage {
 interface ORPCMeta {
   example?: Record<string, unknown>;
   requireWorkspace?: boolean;
-  requireProPlan?: boolean;
-  trackUsage?: false;
-  usageTiming?: "generation";
   aiUsage?: AIUsage;
   required?: AuthorizationRequirements;
   /** Publishable keys can call the operation, from their allowed origins. */

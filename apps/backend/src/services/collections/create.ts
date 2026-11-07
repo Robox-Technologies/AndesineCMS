@@ -39,7 +39,6 @@ const createCollection = withAuthorization<
     },
     permissions: (input) =>
       input.restricted ? { session: ["restricted_collections"] } : undefined,
-    plan: (input) => (input.restricted ? "pro" : undefined),
     transaction: "locked-workspace"
   },
   async ({ database, input, resolved, workspaceID }) => {

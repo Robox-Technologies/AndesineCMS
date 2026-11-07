@@ -35,7 +35,7 @@ const commitProfileImage = withAuthorization<
   async ({ database, auth, input }) => {
     requireAssetStorage();
     const owner = getProfileOwner(auth, input.target);
-    const profile = await lockProfileOwner(database, owner);
+    await lockProfileOwner(database, owner);
     const assetID = toUUID(input.assetID);
     const byteSize = input.body.length;
     const checksum = createHash("sha256").update(input.body).digest("hex");
@@ -49,11 +49,11 @@ const commitProfileImage = withAuthorization<
     const reservedBytes = getProfileImageReservationBytes(byteSize);
     if (owner.workspaceID) {
       const usedBytes = await getAssetStorageUsage(database, owner.workspaceID);
-      if (usedBytes + reservedBytes > getAssetStorageLimit(profile.subscriptionPlan)) {
+      if (usedBytes + reservedBytes > getAssetStorageLimit()) {
         throw new ORPCError("FORBIDDEN", {
           message: "Workspace image storage limit reached",
           data: {
-            limitBytes: getAssetStorageLimit(profile.subscriptionPlan),
+            limitBytes: getAssetStorageLimit(),
             usedBytes,
             requiredBytes: reservedBytes,
             hints: [

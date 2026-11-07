@@ -3,7 +3,6 @@ import {
   type DatabaseTransaction,
   type DatabaseClient
 } from "@andesine/server/database";
-import { getEffectivePlan } from "#backend/lib/billing";
 import { db } from "#backend/lib/adapters";
 import { toUUID } from "@andesine/contracts/primitives";
 import { ORPCError } from "@orpc/server";
@@ -85,7 +84,6 @@ interface WithAuthorizationOptions<Input, Resolved> {
   actions?: (context: { input: Input; resolved: Resolved }) => ServiceAuthorizationActions;
   permissions?:
     AuthorizationRequirements | ((input: Input) => AuthorizationRequirements | undefined);
-  plan?: "pro" | ((input: Input) => "pro" | undefined);
   includeDeleted?: boolean;
   resolve?: (context: ServiceResolveContext<Input>) => Promise<Resolved>;
   transaction?: TransactionMode;
@@ -124,23 +122,6 @@ type TransactionMode = "atomic" | "locked-workspace" | "snapshot";
 
 const activeAuthorizationScopes = new WeakSet<AuthorizationScope>();
 
-const assertPlan = <Input>(
-  auth: SessionData,
-  input: Input,
-  requiredPlan?: WithAuthorizationOptions<Input, unknown>["plan"]
-): void => {
-  const plan = typeof requiredPlan === "function" ? requiredPlan(input) : requiredPlan;
-
-  if (!plan || getEffectivePlan(auth.subscriptionPlan) === plan) return;
-
-  throw new ORPCError("FORBIDDEN", {
-    message: "This action requires an Andesine Pro subscription",
-    data: {
-      requiredPlan: "pro",
-      hints: ["Ask a workspace administrator to check the subscription plan."]
-    }
-  });
-};
 const lockWorkspace = async (
   database: DatabaseTransaction,
   workspaceID: ReturnType<typeof toUUID>
@@ -213,7 +194,6 @@ function withAuthorization<Input, Resolved = undefined, Result = void>(
 
     if (!skipsAuthorization) {
       assertAuthorizationRequirements(auth, permissions);
-      assertPlan(auth, input, options.plan);
     }
 
     const execute = async (

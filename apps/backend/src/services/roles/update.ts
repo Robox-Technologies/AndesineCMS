@@ -116,7 +116,6 @@ const updateRoleOperation = async (
 const updateRole = withAuthorization<UpdateRoleInput, undefined, { affectedUserIDs: string[] }>(
   {
     permissions: { session: ["roles"], key: ["roles"] },
-    plan: "pro",
     transaction: "locked-workspace"
   },
   async ({ auth, database, input, workspaceID }) =>

@@ -1,8 +1,7 @@
 import { auth } from "#backend/lib/adapters";
 import { toUserID } from "@andesine/contracts/primitives";
-import { getUserAuthorization, type SessionData } from "#backend/lib/policy";
+import { type SessionData } from "#backend/lib/policy";
 import { resolveUserAuthorization } from "#backend/lib/auth/user-authorization";
-import { getEffectivePlan } from "#backend/lib/billing";
 import { ORPCError } from "@orpc/server";
 import { getExtensionSessionData, isExtensionToken } from "./get-extension-session-data";
 import { getKeySessionData } from "./get-key-session-data";
@@ -41,20 +40,7 @@ const getSessionData = async (input: GetSessionDataInput): Promise<SessionData> 
     });
   }
 
-  const subscriptionPlan = getEffectivePlan(data.subscriptionPlan);
-  const user = getUserAuthorization(data);
-
-  if (data.workspaceID && user && !user.admin && subscriptionPlan !== "pro") {
-    throw new ORPCError("FORBIDDEN", {
-      message: "This workspace is only available to admins while it is on the Free plan",
-      data: {
-        requiredPlan: "pro",
-        hints: ["Ask a workspace administrator to review the subscription plan."]
-      }
-    });
-  }
-
-  return { ...data, subscriptionPlan };
+  return data;
 };
 
 export { getSessionData };

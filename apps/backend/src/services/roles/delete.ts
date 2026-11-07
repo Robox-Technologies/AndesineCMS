@@ -116,7 +116,7 @@ const deleteRoleOperation = async (
   return { affectedUserIDs: affectedUserIDs.map(toUserID) };
 };
 const deleteRole = withAuthorization<DeleteRoleInput, undefined, { affectedUserIDs: string[] }>(
-  { permissions: { session: ["roles"], key: ["roles"] }, plan: "pro" },
+  { permissions: { session: ["roles"], key: ["roles"] } },
   async ({ auth, input, workspaceID }) => deleteRoleOperation({ ...input, auth, workspaceID })
 );
 

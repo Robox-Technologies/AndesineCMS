@@ -19,7 +19,6 @@ import { authorized } from "#backend/lib/transport/middleware/authorized";
 import { Publishing } from "#backend/services/publishing";
 import { ORPCError } from "@orpc/server";
 import { api } from "./implement";
-import { trackEvent } from "#backend/lib/analytics";
 
 interface PublishingSnapshotUpdateInput {
   channel: string;
@@ -59,7 +58,6 @@ const handlePublishingSnapshotUpdate = async (
 };
 const trackPublish = (auth: SessionData, result: PublishResult): void => {
   if (result.snapshot?.created && result.publishedEntries > 0) {
-    trackEvent("entry_published", auth, { entries: result.publishedEntries });
   }
 };
 const handlers = api.publishing;
@@ -606,7 +604,6 @@ const publishingRouter = handlers.router({
       data: channel,
       memberID: getUserAuthorization(context.auth)?.memberID
     });
-    trackEvent("channel_created", context.auth);
 
     return channel;
   }),

@@ -175,7 +175,7 @@ const updateGroupOperation = async (
   return saveGroup(input);
 };
 const updateGroup = withAuthorization<UpdateGroupInput, undefined, SaveGroupResult>(
-  { permissions: { session: ["memberships"] }, plan: "pro" },
+  { permissions: { session: ["memberships"] } },
   async ({ auth, input, workspaceID }) => {
     return updateGroupOperation({ ...input, auth, workspaceID: toWorkspaceID(workspaceID) });
   }

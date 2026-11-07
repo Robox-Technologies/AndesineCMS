@@ -57,7 +57,7 @@ const createWebhookRecorder = async (
   }
 
   const [workspace] = await database
-    .select({ subscriptionPlan: workspaces.subscriptionPlan })
+    .select({ id: workspaces.id })
     .from(workspaces)
     .where(eq(workspaces.id, workspaceID))
     .for("update");
@@ -112,11 +112,7 @@ const createWebhookRecorder = async (
       includeDeleted: true
     });
     const createdAt = await getDeliveryTime(database);
-    const retention = getWebhookDeliveryRetention(
-      workspace.subscriptionPlan,
-      createdAt,
-      input.retentionPolicy
-    );
+    const retention = getWebhookDeliveryRetention(createdAt, input.retentionPolicy);
     const deadlineAt = new Date(
       Math.min(createdAt.getTime() + 72 * 3_600_000, +retention.expiresAt)
     );

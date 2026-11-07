@@ -22,7 +22,6 @@ import {
   Switch
 } from "solid-js";
 import { useWorkspace } from "#web/context/workspace";
-import { captureEvent } from "#web/lib/analytics";
 import { currentSearchQuery, type SearchPropertyFilter } from "#web/lib/data";
 import type { SearchNavigationState } from "#web/lib/search-navigation";
 import {
@@ -204,7 +203,6 @@ const SearchDialog: Component<SearchDialogProps> = (props) => {
       }
     };
 
-    captureEvent("search_used", { source: "session", trigger });
     navigate(withWorkspacePanelParams(`/${workspaceID()}/${result.entryID}`, searchParams), {
       state
     });

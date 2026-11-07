@@ -44,8 +44,6 @@ const getKeySessionData = async (token: string): Promise<SessionData> => {
   const data: SessionData = {
     id: cacheKey,
     type: "key",
-    subscriptionPlan: workspace.subscriptionPlan,
-    customerID: workspace.customerID || undefined,
     workspaceID: toWorkspaceID(workspace.id),
     key: {
       keyID: toKeyID(key.id),

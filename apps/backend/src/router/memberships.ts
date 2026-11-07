@@ -2,11 +2,9 @@ import { getUserAuthorization } from "#backend/lib/policy";
 import { emitGroupEvent, emitMembershipEvent } from "#backend/events";
 import { authorized } from "#backend/lib/transport/middleware/authorized";
 import { Auth } from "#backend/services/auth";
-import { Billing } from "#backend/services/billing";
 import { Memberships } from "#backend/services/memberships";
 import { ORPCError } from "@orpc/server";
 import { api } from "./implement";
-import { capture, trackEvent } from "#backend/lib/analytics";
 const emitUpdatedGroups = (input: {
   groups: Array<{ id: string; invitationIDs: string[]; memberIDs: string[] }>;
   memberID?: string;
@@ -69,8 +67,6 @@ const membershipsRouter = handlers.router({
         id: input.id
       }
     });
-
-    await Billing.updateSeats({ workspaceID: context.auth.workspaceID });
   }),
   invite: authorizedHandlers.invite.handler(async ({ context, input }) => {
     const newInviteDetails = await Memberships.invite({
@@ -84,7 +80,6 @@ const membershipsRouter = handlers.router({
       memberID: getUserAuthorization(context.auth)?.memberID,
       data: newInviteDetails.invite
     });
-    trackEvent("member_invited", context.auth);
 
     return newInviteDetails;
   }),
@@ -136,7 +131,6 @@ const membershipsRouter = handlers.router({
       userID: context.auth.session.userID,
       workspaceID: result.workspaceID
     });
-    await Billing.updateSeats({ workspaceID: result.workspaceID });
 
     emitMembershipEvent(result.workspaceID, {
       action: "membership:add",
@@ -144,10 +138,6 @@ const membershipsRouter = handlers.router({
     });
     emitUpdatedGroups({
       groups: result.updatedGroups,
-      workspaceID: result.workspaceID
-    });
-    capture("invite_accepted", {
-      userID: context.auth.session.userID,
       workspaceID: result.workspaceID
     });
 

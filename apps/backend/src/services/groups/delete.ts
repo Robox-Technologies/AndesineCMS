@@ -42,7 +42,6 @@ const deleteGroupOperation = async (
 const deleteGroup = withAuthorization<DeleteGroupInput, undefined, { affectedUserIDs: string[] }>(
   {
     permissions: { session: ["memberships"] },
-    plan: "pro",
     transaction: "locked-workspace"
   },
   async ({ auth, database, input, workspaceID }) => {

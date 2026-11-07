@@ -18,23 +18,21 @@ import type { InviteDetails, WorkspaceMember } from "../members-section/types";
 import { GroupItem } from "./group-item";
 
 const GroupsSection: Component = () => {
-  const { currentWorkspace, hasPermission } = useWorkspace();
+  const { hasPermission } = useWorkspace();
   const notify = useNotify();
   const navigate = useNavigate();
   const params = useParams<{ workspaceID?: string }>();
   const groups = createAsync(async () => {
-    return currentWorkspace()?.subscriptionPlan === "pro" ? groupsQuery() : [];
+    return groupsQuery();
   });
   const invitations = createAsync(async () => {
-    return currentWorkspace()?.subscriptionPlan === "pro" && hasPermission("memberships")
-      ? invitesQuery()
-      : [];
+    return hasPermission("memberships") ? invitesQuery() : [];
   });
   const members = createAsync(() => membershipsQuery());
   const [, startRefresh] = useTransition();
   const [pendingDeleteIDs, setPendingDeleteIDs] = createSignal<string[]>([]);
   const canManage = () => {
-    return hasPermission("memberships") && currentWorkspace()?.subscriptionPlan === "pro";
+    return hasPermission("memberships");
   };
   const groupList = () => groups() || [];
   const memberList = () => (members() || []) as WorkspaceMember[];
@@ -166,53 +164,40 @@ const GroupsSection: Component = () => {
         </Show>
       </Setting>
       <div class="relative flex w-full flex-col">
-        <Show
-          when={currentWorkspace()?.subscriptionPlan === "pro"}
-          fallback={
-            <Card
-              class="flex h-16 items-center justify-center gap-1 rounded-lg bg-white px-2 text-sm text-gray-400"
-              shade
-            >
-              <div class="i-lucide:sparkles h-5.5 w-5.5 text-gray-300" />
-              Groups require Andesine Pro
-            </Card>
-          }
+        <Suspense
+          fallback={<TreeSkeleton fullWidth itemHeight="2rem" rowCount={2} size="medium" />}
         >
-          <Suspense
-            fallback={<TreeSkeleton fullWidth itemHeight="2rem" rowCount={2} size="medium" />}
+          <Show
+            when={visibleGroups().length > 0}
+            fallback={
+              <Card
+                class="flex h-16 items-center justify-center gap-1 rounded-lg bg-white px-2 text-sm text-gray-400"
+                shade
+              >
+                <div class="i-lucide:users h-5.5 w-5.5 text-gray-300" />
+                No workspace groups
+              </Card>
+            }
           >
-            <Show
-              when={visibleGroups().length > 0}
-              fallback={
-                <Card
-                  class="flex h-16 items-center justify-center gap-1 rounded-lg bg-white px-2 text-sm text-gray-400"
-                  shade
-                >
-                  <div class="i-lucide:users h-5.5 w-5.5 text-gray-300" />
-                  No workspace groups
-                </Card>
-              }
-            >
-              <Tree
-                keyboard
-                tree={groupsTree}
-                itemHeight="2rem"
-                renderItem={(itemID) => {
-                  const group = () => visibleGroups().find((current) => current.id === itemID)!;
+            <Tree
+              keyboard
+              tree={groupsTree}
+              itemHeight="2rem"
+              renderItem={(itemID) => {
+                const group = () => visibleGroups().find((current) => current.id === itemID)!;
 
-                  return (
-                    <GroupItem
-                      group={group()}
-                      canManage={canManage()}
-                      onEdit={() => navigate(groupPath(group().id))}
-                      onDelete={setPendingDeleteIDs}
-                    />
-                  );
-                }}
-              />
-            </Show>
-          </Suspense>
-        </Show>
+                return (
+                  <GroupItem
+                    group={group()}
+                    canManage={canManage()}
+                    onEdit={() => navigate(groupPath(group().id))}
+                    onDelete={setPendingDeleteIDs}
+                  />
+                );
+              }}
+            />
+          </Show>
+        </Suspense>
       </div>
     </SettingsSection>
   );

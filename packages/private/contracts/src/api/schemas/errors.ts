@@ -77,16 +77,13 @@ const schemaFieldKeyConflictErrorDataType = errorDataType.extend({
 });
 const forbiddenErrorDataType = errorDataType.extend({
   missingPermissions: z.array(z.string()).optional(),
-  requiredPlan: z.literal("pro").optional(),
   action: z.string().optional().describe("The requested action that was denied")
 });
 const rateLimitErrorDataType = errorDataType.extend({
   limit: z
-    .enum(["rate", "api-calls", "ai-credits", "spending"])
+    .enum(["rate"])
     .optional()
-    .describe(
-      "The limit that was reached: a short-term rate limit, or a monthly API call, AI credit, or spending limit"
-    ),
+    .describe("The limit that was reached: a short-term rate limit"),
   retryAfterSeconds: z
     .number()
     .int()

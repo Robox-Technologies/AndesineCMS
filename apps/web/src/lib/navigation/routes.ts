@@ -21,7 +21,6 @@ import PeopleSettingsPage from "../../pages/workspace/settings/people/page";
 import InviteSettingsPage from "../../pages/workspace/settings/invite/page";
 import RoleSettingsPage from "../../pages/workspace/settings/role/page";
 import GroupSettingsPage from "../../pages/workspace/settings/group/page";
-import BillingSettingsPage from "../../pages/workspace/settings/billing/page";
 import APISettingsPage from "../../pages/workspace/settings/api/page";
 import KeySettingsPage from "../../pages/workspace/settings/key/page";
 import WebhookSettingsPage from "../../pages/workspace/settings/webhook/page";
@@ -108,10 +107,6 @@ const routesData: Record<
         path: `/settings/group/${params.groupID || ""}`
       }
     ]
-  }),
-  "/:workspaceID/settings/billing": () => ({
-    title: "Billing",
-    breadcrumbs: [{ label: "Settings" }, { label: "Billing", path: "/settings/billing" }]
   }),
   "/:workspaceID/settings/api": () => ({
     title: "API",
@@ -291,10 +286,6 @@ const routes: RouteDefinition[] = [
           {
             path: "/group/:groupID?",
             component: GroupSettingsPage
-          },
-          {
-            path: "/billing",
-            component: BillingSettingsPage
           },
           {
             path: "/api",

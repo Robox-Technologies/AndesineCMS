@@ -15,7 +15,7 @@ const getInstance = withAuthorization<
   Record<never, never>,
   undefined,
   z.infer<typeof instanceInfoType>
->({}, async ({ auth }) => ({
+>({}, async () => ({
   apiVersion: API_VERSION,
   appURL: config.PUBLIC_APP_URL,
   features: {
@@ -43,7 +43,7 @@ const getInstance = withAuthorization<
   },
   limits: {
     maxUploadBytes: config.ASSET_MAX_UPLOAD_BYTES,
-    assetStorageBytes: getAssetStorageLimit(auth.subscriptionPlan),
+    assetStorageBytes: getAssetStorageLimit(),
     defaultPageSize: DEFAULT_PAGE_SIZE,
     maxPageSize: MAX_PAGE_SIZE,
     maxBulkItems: MAX_BULK_ITEMS,

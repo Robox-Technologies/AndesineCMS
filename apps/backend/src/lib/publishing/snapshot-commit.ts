@@ -58,7 +58,6 @@ interface CommitPublishingSnapshotInput {
   entryRemovals?: string[];
   expectedSnapshotID?: string;
   reason: "publish" | "unpublish";
-  subscriptionPlan: string;
   workspaceID: string;
   webhookOperation?: WebhookOperation;
 }
@@ -117,7 +116,7 @@ const commitPublishingSnapshot = async (
   }));
   const entryRemovals = (input.entryRemovals || []).map(toUUID);
   const now = new Date();
-  const expiresAt = getPublishingSnapshotExpiry(input.subscriptionPlan, now);
+  const expiresAt = getPublishingSnapshotExpiry(now);
   const operation =
     input.webhookOperation || createWebhookOperation(toWorkspaceID(input.workspaceID));
 

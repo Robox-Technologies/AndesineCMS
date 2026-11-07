@@ -5,7 +5,6 @@ import { toUserID, toUUID } from "@andesine/contracts/primitives";
 import { authorized } from "#backend/lib/transport/middleware/authorized";
 import { Workspaces } from "#backend/services/workspaces";
 import { api } from "./implement";
-import { trackEvent } from "#backend/lib/analytics";
 
 const handlers = api.workspaces;
 const authorizedHandlers = handlers.use(authorized);
@@ -78,7 +77,6 @@ const workspacesRouter = handlers.router({
         entryIDs
       }
     });
-    trackEvent("workspace_deleted", context.auth);
 
     return result;
   }),

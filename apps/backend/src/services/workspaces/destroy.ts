@@ -5,7 +5,6 @@ import {
   enqueuePublishedWorkspacePurge
 } from "#backend/lib/queue";
 import { Auth } from "#backend/services/auth";
-import { Billing } from "#backend/services/billing";
 import { beginWorkspaceDeletion } from "./begin-deletion";
 import { cancelWorkspaceDeletion } from "./cancel-deletion";
 import { deleteWorkspace } from "./delete";
@@ -15,14 +14,13 @@ interface DestroyWorkspaceResult {
   workspaceID: string | null;
 }
 
-// Settles billing before the data is deleted; the deletion is cancelled when that fails.
+// Invalidates sessions before the data is deleted; the deletion is cancelled when that fails.
 const destroyWorkspace = async (input: { auth: SessionData }): Promise<DestroyWorkspaceResult> => {
   const { workspaceID } = input.auth;
   const { deletingAt } = await beginWorkspaceDeletion({ auth: input.auth });
 
   try {
     await Auth.invalidateSessionData({ workspaceID });
-    await Billing.settle({ workspaceID });
   } catch (error) {
     await cancelWorkspaceDeletion({ deletingAt, workspaceID });
     throw error;

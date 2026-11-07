@@ -16,7 +16,7 @@ const useCollectionMenu = (collectionID: string) => {
   const { copyText } = useClipboard();
   const notify = useNotify();
   const { closeMobileDropdowns } = useDropdown();
-  const { content, currentWorkspace } = useWorkspace();
+  const { content } = useWorkspace();
   const publishing = usePublishing();
   const navigate = useNavigate();
   const params = useParams<{ workspaceID?: string }>();
@@ -261,55 +261,51 @@ const useCollectionMenu = (collectionID: string) => {
           content.canCollection(collection.id, "collection:manage-restricted-access"))
       ) {
         const restrictionRoot = content.collections.isRestrictionRoot({ collectionID });
-        const requiresPro = !restrictionRoot && currentWorkspace()?.subscriptionPlan !== "pro";
         const canManageAssignments =
           restrictionRoot &&
-          currentWorkspace()?.subscriptionPlan === "pro" &&
           content.canCollection(collection.id, "collection:manage-restricted-access");
 
-        if (!requiresPro) {
-          const restrictedOptions: MenuItem[] = [];
+        const restrictedOptions: MenuItem[] = [];
 
-          if (canManageAssignments) {
-            restrictedOptions.push({
-              label: "Manage access",
-              icon: "i-lucide:shield",
-              disabled: migrationDisabled,
-              onClick: () => {
-                setMenuOpened(false);
-                closeMobileDropdowns();
-                navigate(`/${params.workspaceID || ""}/${encodeURIComponent(collection.id)}`);
-              }
-            });
-          }
+        if (canManageAssignments) {
+          restrictedOptions.push({
+            label: "Manage access",
+            icon: "i-lucide:shield",
+            disabled: migrationDisabled,
+            onClick: () => {
+              setMenuOpened(false);
+              closeMobileDropdowns();
+              navigate(`/${params.workspaceID || ""}/${encodeURIComponent(collection.id)}`);
+            }
+          });
+        }
 
-          if (content.canCollection(collection.id, "collection:set-restricted")) {
-            restrictedOptions.push({
-              label: restrictionRoot ? "Derestrict access" : "Restrict access",
-              icon: restrictionRoot ? "i-lucide:lock-open" : "i-lucide:lock",
-              disabled: migrationDisabled,
-              onClick: () => {
-                void content.collections
-                  .setRestricted({
-                    collectionID: collection.id,
-                    restricted: !restrictionRoot
-                  })
-                  .catch((error) => {
-                    console.error(error);
-                    notify({
-                      type: "error",
-                      text: restrictionRoot
-                        ? "Failed to remove access restriction"
-                        : "Failed to restrict collection"
-                    });
+        if (content.canCollection(collection.id, "collection:set-restricted")) {
+          restrictedOptions.push({
+            label: restrictionRoot ? "Derestrict access" : "Restrict access",
+            icon: restrictionRoot ? "i-lucide:lock-open" : "i-lucide:lock",
+            disabled: migrationDisabled,
+            onClick: () => {
+              void content.collections
+                .setRestricted({
+                  collectionID: collection.id,
+                  restricted: !restrictionRoot
+                })
+                .catch((error) => {
+                  console.error(error);
+                  notify({
+                    type: "error",
+                    text: restrictionRoot
+                      ? "Failed to remove access restriction"
+                      : "Failed to restrict collection"
                   });
-              }
-            });
-          }
+                });
+            }
+          });
+        }
 
-          if (restrictedOptions.length > 0) {
-            opts.push(restrictedOptions);
-          }
+        if (restrictedOptions.length > 0) {
+          opts.push(restrictedOptions);
         }
       }
     }

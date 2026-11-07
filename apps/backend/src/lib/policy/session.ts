@@ -1,4 +1,3 @@
-import { getEffectivePlan } from "#backend/lib/billing";
 import {
   keyPermissionType,
   permissionType,
@@ -43,8 +42,6 @@ interface SessionData {
   id: string;
   type: "key" | "session" | "oauth" | "extension";
   workspaceID: string;
-  subscriptionPlan: string;
-  customerID?: string;
   session?: UserAuthorization;
   /** For MCP clients, scopes limit the role's permissions. */
   oauth?: UserAuthorization & {
@@ -71,9 +68,7 @@ const getUserAuthorization = (auth: SessionData): UserAuthorization | undefined 
 
 const sessionDataBaseType = z.object({
   id: z.string(),
-  workspaceID: z.string(),
-  subscriptionPlan: z.string(),
-  customerID: z.string().optional()
+  workspaceID: z.string()
 });
 const sessionDataType: z.ZodType<SessionData> = z.discriminatedUnion("type", [
   sessionDataBaseType.extend({
@@ -118,14 +113,6 @@ const parseSessionData = (serialized: string): SessionData | null => {
 };
 const isSessionAuthorizationEvent = (auth: SessionData, event: WorkspaceEvent): boolean => {
   if (auth.type !== "session" || !auth.session) return false;
-
-  if (
-    event.action === "workspace:update" &&
-    event.data.subscriptionPlan === "free" &&
-    getEffectivePlan(event.data.subscriptionPlan) === "free"
-  ) {
-    return !auth.session.admin;
-  }
 
   if (event.action === "membership:update" || event.action === "membership:remove") {
     return event.data.id === auth.session.memberID;

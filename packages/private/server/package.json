@@ -80,10 +80,6 @@
       "types": "./src/webhooks/signing/index.ts",
       "default": "./src/webhooks/signing/index.ts"
     },
-    "./billing/config": {
-      "types": "./src/billing/config-schema.ts",
-      "default": "./src/billing/config-schema.ts"
-    },
     "./assets/config": {
       "types": "./src/assets/config-schema.ts",
       "default": "./src/assets/config-schema.ts"

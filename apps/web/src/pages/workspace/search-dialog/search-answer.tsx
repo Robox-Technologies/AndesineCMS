@@ -54,8 +54,6 @@ const groupAnswerSources = (sources: SearchAnswerSource[]): SearchAnswerSourceGr
 const getErrorTitle = (error: unknown): string => {
   const limit = error instanceof ORPCError ? error.data?.limit : undefined;
 
-  if (limit === "ai-credits") return "No AI credits left";
-  if (limit === "spending") return "Spending limit reached";
   if (limit === "rate") return "Too many questions";
 
   return "Ask AI failed";

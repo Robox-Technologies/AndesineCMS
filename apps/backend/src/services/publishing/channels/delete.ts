@@ -28,10 +28,10 @@ const deleteChannel = withAuthorization<DeleteChannelInput, undefined, DeleteCha
     permissions: { session: ["publishing"], key: ["publishing"] },
     transaction: "locked-workspace"
   },
-  async ({ auth, database, input, workspaceID }) => {
+  async ({ database, input, workspaceID }) => {
     const code = normalizePublishingChannelCode(input.code);
     const now = new Date();
-    const expiresAt = getPublishingSnapshotExpiry(auth.subscriptionPlan, now);
+    const expiresAt = getPublishingSnapshotExpiry(now);
     const operation = createWebhookOperation(toWorkspaceID(workspaceID));
     const recorder = await createWebhookRecorder({
       retentionPolicy: webhookRetentionPolicy,

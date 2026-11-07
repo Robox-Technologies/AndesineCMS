@@ -81,7 +81,7 @@ const updateMemberOperation = async (
   return { userID: toUserID(userID) };
 };
 const updateMember = withAuthorization<UpdateMemberInput, undefined, { userID: string }>(
-  { permissions: { session: ["memberships"], key: ["memberships"] }, plan: "pro" },
+  { permissions: { session: ["memberships"], key: ["memberships"] } },
   async ({ auth, input, workspaceID }) => updateMemberOperation({ ...input, auth, workspaceID })
 );
 

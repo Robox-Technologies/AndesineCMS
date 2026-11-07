@@ -34,7 +34,7 @@ const profileOwnerCondition = (owner: AssetOwner) =>
 const lockProfileOwner = async (database: Database, owner: AssetOwner) => {
   if (owner.workspaceID) {
     const [workspace] = await database
-      .select({ assetID: workspaces.logoAssetID, subscriptionPlan: workspaces.subscriptionPlan })
+      .select({ assetID: workspaces.logoAssetID })
       .from(workspaces)
       .where(and(eq(workspaces.id, owner.workspaceID), isNull(workspaces.deletingAt)))
       .for("update");
@@ -47,7 +47,7 @@ const lockProfileOwner = async (database: Database, owner: AssetOwner) => {
     .where(and(eq(users.id, owner.userID!), isNull(users.deletingAt)))
     .for("update");
   if (!user) throw new ORPCError("NOT_FOUND");
-  return { ...user, subscriptionPlan: "free" };
+  return user;
 };
 const cancelProfileUploads = async (database: Database, owner: AssetOwner): Promise<void> => {
   const pending = await database

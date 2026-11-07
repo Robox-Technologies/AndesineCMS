@@ -3,7 +3,6 @@ import { webhookDestinationConfigSchema } from "@andesine/server/webhooks/destin
 import { searchConfigSchema } from "@andesine/server/search/config";
 import { versionRetentionConfigSchema } from "@andesine/server/versioning/config";
 import { createWebhookRetentionPolicy } from "@andesine/server/webhooks/retention";
-import { billingModeConfigSchema } from "@andesine/server/billing/config";
 import { assetConfigSchema } from "@andesine/server/assets/config";
 import { extensionsConfigSchema } from "@andesine/server/extensions/config";
 import * as z from "zod";
@@ -16,8 +15,7 @@ const configSchema = z
     ...encryptionConfigSchema.shape,
     ...webhookDestinationConfigSchema.shape,
     ...searchConfigSchema.omit({ SEARCH_ASK_REASONING_EFFORT: true }).shape,
-    ...versionRetentionConfigSchema.shape,
-    ...billingModeConfigSchema.shape
+    ...versionRetentionConfigSchema.shape
   })
   .extend({
     ...assetConfigSchema.shape,

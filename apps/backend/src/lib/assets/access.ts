@@ -17,7 +17,7 @@ interface AssetInput {
 
 const loadAssetWorkspace = async (database: Database, workspaceID: string) => {
   const [workspace] = await database
-    .select({ deletingAt: workspaces.deletingAt, subscriptionPlan: workspaces.subscriptionPlan })
+    .select({ deletingAt: workspaces.deletingAt })
     .from(workspaces)
     .where(eq(workspaces.id, workspaceID));
 

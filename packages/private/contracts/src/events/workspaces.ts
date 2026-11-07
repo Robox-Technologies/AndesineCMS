@@ -4,8 +4,7 @@ import * as z from "zod";
 
 const workspaceSummaryEventType = workspaceType.pick({
   id: true,
-  name: true,
-  subscriptionPlan: true
+  name: true
 });
 const workspaceStateEventType = z.union([
   z.object({

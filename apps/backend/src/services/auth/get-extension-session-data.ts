@@ -33,9 +33,7 @@ const getExtensionSessionData = async (token: string): Promise<SessionData> => {
     .select({
       extension: extensions,
       registryKey: extensionRegistryKeys.key,
-      development: extensionDevelopmentVersions.manifest,
-      subscriptionPlan: workspaces.subscriptionPlan,
-      customerID: workspaces.customerID
+      development: extensionDevelopmentVersions.manifest
     })
     .from(extensions)
     .innerJoin(workspaces, eq(workspaces.id, extensions.workspaceID))
@@ -73,8 +71,6 @@ const getExtensionSessionData = async (token: string): Promise<SessionData> => {
     id: `session:extension:${extensionID.data}`,
     type: "extension",
     workspaceID: toWorkspaceID(row.extension.workspaceID),
-    subscriptionPlan: row.subscriptionPlan,
-    customerID: row.customerID || undefined,
     extension: {
       extensionID: extensionID.data,
       name: decoded.name,

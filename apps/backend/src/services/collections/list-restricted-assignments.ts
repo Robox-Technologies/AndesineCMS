@@ -38,8 +38,7 @@ const listRestrictedAssignments = withAuthorization<
           collectionID: input.collectionID
         }
       ]
-    }),
-    plan: "pro"
+    })
   },
   async ({ database, input, workspaceID }) => {
     const collectionID = toUUID(input.collectionID);

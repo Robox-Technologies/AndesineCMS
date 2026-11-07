@@ -90,8 +90,7 @@ const searchContract = baseContract.prefix("/search").router({
     })
     .meta({
       required: { session: true, key: ["ai-answers", "read:entries", "read:collections"] },
-      aiUsage: { kind: "answer" },
-      usageTiming: "generation"
+      aiUsage: { kind: "answer" }
     })
     .input(askInputType)
     .output(eventIterator(answerEventType)),
@@ -107,8 +106,7 @@ const searchContract = baseContract.prefix("/search").router({
     .meta({
       publishable: true,
       required: { session: true, key: ["ai-answers", "read:publishing"] },
-      aiUsage: { kind: "answer" },
-      usageTiming: "generation"
+      aiUsage: { kind: "answer" }
     })
     .input(publishedAskInputType)
     .output(eventIterator(publishedAnswerEventType))

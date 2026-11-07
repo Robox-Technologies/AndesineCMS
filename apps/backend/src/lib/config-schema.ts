@@ -3,7 +3,6 @@ import { searchConfigSchema } from "@andesine/server/search/config";
 import { assetConfigSchema } from "@andesine/server/assets/config";
 import { encryptionConfigSchema } from "@andesine/server/security/config";
 import { webhookDestinationConfigSchema } from "@andesine/server/webhooks/destination/config";
-import { billingConfigSchema } from "#backend/lib/billing/config-schema";
 import * as z from "zod";
 import { extensionsConfigSchema } from "@andesine/server/extensions/config";
 
@@ -21,7 +20,7 @@ const cookieDomain = z.preprocess(
     .optional()
 );
 const secret = z.string().trim().min(32, "SECRET must contain at least 32 characters");
-const configSchema = billingConfigSchema.safeExtend({
+const configSchema = z.object({
   NODE_ENV: z.string().optional().describe("Node environment"),
   // Hosts
   PUBLIC_API_HOST: z.string().describe("Public host of the API"),
@@ -97,22 +96,6 @@ const configSchema = billingConfigSchema.safeExtend({
     .regex(/^glama_claim_[\w-]{32}$/)
     .optional()
     .describe("Glama listing claim token, served at /.well-known/glama.json on the API host"),
-  // Product analytics (cloud); off when unset
-  PUBLIC_POSTHOG_KEY: z.string().min(1).optional().describe("PostHog project API key (public)"),
-  POSTHOG_HOST: z
-    .url()
-    .optional()
-    .describe("PostHog host for servers, e.g. https://us.i.posthog.com"),
-  POSTHOG_PERSONAL_API_KEY: z
-    .string()
-    .min(1)
-    .optional()
-    .describe("PostHog personal API key with the person:write scope"),
-  POSTHOG_PROJECT_ID: z.string().min(1).optional().describe("PostHog project ID"),
-  POSTHOG_API_HOST: z
-    .url()
-    .optional()
-    .describe("PostHog app host for private API requests, e.g. https://us.posthog.com"),
   // Version retention
   ...versionRetentionConfigSchema.shape,
   ...assetConfigSchema.shape

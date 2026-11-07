@@ -2,7 +2,6 @@ import { instanceContract } from "./instance";
 import { DEFAULT_MAX_UPLOAD_BYTES } from "../assets/values";
 import { createAssetsContract } from "./assets";
 import { authContract } from "./auth";
-import { billingContract } from "./billing";
 import { collectionsContract } from "./collections";
 import { contentContract } from "./content";
 import { entriesContract } from "./entries";
@@ -35,7 +34,6 @@ const createAPIContract = (options: APIContractOptions = {}) => ({
   groups: groupsContract,
   collections: collectionsContract,
   content: contentContract,
-  billing: billingContract,
   keys: keysContract,
   webhooks: webhooksContract,
   roles: rolesContract,

@@ -4,7 +4,6 @@ export * from "./collections";
 export * from "./entries";
 export * from "./groups";
 export * from "./sync";
-export * from "./billing";
 export * from "./keys";
 export * from "./roles";
 export * from "./search";

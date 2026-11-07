@@ -351,6 +351,13 @@
       "when": 1793924394812,
       "tag": "0049_add-billing-periods",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1794028356637,
+      "tag": "0050_lean-remove-billing",
+      "breakpoints": true
     }
   ]
 }

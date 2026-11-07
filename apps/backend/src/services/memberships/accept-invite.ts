@@ -7,12 +7,6 @@ import {
   workspaces
 } from "@andesine/server/database";
 import {
-  countMembers,
-  FREE_MEMBER_LIMIT,
-  getEffectivePlan,
-  throwFreeMemberLimit
-} from "#backend/lib/billing";
-import {
   toMembershipID,
   toRoleID,
   toUUID,
@@ -75,8 +69,7 @@ const acceptInvite = async (input: {
     const [workspace] = await tx
       .select({
         id: workspaces.id,
-        name: workspaces.name,
-        subscriptionPlan: workspaces.subscriptionPlan
+        name: workspaces.name
       })
       .from(workspaces)
       .where(eq(workspaces.id, inviteWorkspace.workspaceID))
@@ -102,13 +95,6 @@ const acceptInvite = async (input: {
     }
 
     if (!user) throw new ORPCError("UNAUTHORIZED", { message: "User not found" });
-
-    // Checked again; the workspace lock keeps invites accepted at the same time in order.
-    if (getEffectivePlan(workspace.subscriptionPlan) !== "pro") {
-      const members = await countMembers(tx, workspace.id);
-
-      if (members >= FREE_MEMBER_LIMIT) throwFreeMemberLimit();
-    }
 
     if (user.email.trim().toLowerCase() !== invite.email.trim().toLowerCase()) {
       throw new ORPCError("INVITE_ACCOUNT_MISMATCH", {

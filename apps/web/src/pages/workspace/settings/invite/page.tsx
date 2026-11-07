@@ -14,7 +14,6 @@ import { type Component, createEffect, createSignal, Suspense } from "solid-js";
 import { Dynamic } from "solid-js/web";
 
 import { useNotify } from "#web/context/notifications";
-import { useWorkspace } from "#web/context/workspace";
 import { client } from "#web/lib/api";
 import { Setting } from "../setting";
 import { SettingsSection } from "../settings-section";
@@ -23,7 +22,6 @@ import { rolesQuery } from "#web/lib/data";
 
 const InviteSettingsPage: Component = () => {
   const notify = useNotify();
-  const { currentWorkspace } = useWorkspace();
   const { canGrantRole } = useDelegationPermissions();
   const navigate = useNavigate();
   const params = useParams<{ workspaceID?: string }>();
@@ -33,12 +31,8 @@ const InviteSettingsPage: Component = () => {
   const [selectedRoleID, setSelectedRoleID] = createSignal("");
   const [inviteLink, setInviteLink] = createSignal("");
   const [delivery, setDelivery] = createSignal<"sent" | "manual" | "failed">("sent");
-  const isPro = () => currentWorkspace()?.subscriptionPlan === "pro";
-  // On the Free plan, every member is an admin.
   const availableRoles = () => {
-    return (roles() || []).filter((role) => {
-      return canGrantRole(role) && (isPro() || role.baseRole === "admin");
-    });
+    return (roles() || []).filter((role) => canGrantRole(role));
   };
   const roleOptions = () => {
     return availableRoles().map((role) => ({ label: role.name, value: role.id }));
@@ -135,11 +129,7 @@ const InviteSettingsPage: Component = () => {
           </Setting>
           <Setting
             label="Role"
-            description={
-              isPro()
-                ? "Role assigned when the invitation is accepted"
-                : "On the Free plan, every member is an admin"
-            }
+            description="Role assigned when the invitation is accepted"
             fade={false}
           >
             <Select

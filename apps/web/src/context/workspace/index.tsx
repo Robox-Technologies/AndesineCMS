@@ -27,8 +27,6 @@ interface WorkspaceInfo {
   exampleCollectionID?: string;
   permissions: Permission[];
   admin: boolean;
-  subscriptionPlan: string;
-  billingEnabled: boolean;
 }
 
 interface OpenedEntry {

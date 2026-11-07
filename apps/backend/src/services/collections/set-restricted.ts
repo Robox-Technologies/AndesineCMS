@@ -16,7 +16,6 @@ const setCollectionRestricted = withAuthorization<SetCollectionRestrictedInput>(
     actions: ({ input }) => ({
       collections: [{ action: "collection:set-restricted", collectionID: input.id }]
     }),
-    plan: (input) => (input.restricted ? "pro" : undefined),
     transaction: "locked-workspace"
   },
   async ({ database, input, workspaceID }) => {

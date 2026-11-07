@@ -20,10 +20,6 @@ const getAssetStorageUsage = async (database: Database, workspaceID: string): Pr
 
   return Number(files.bytes) + Number(uploads.bytes);
 };
-const getAssetStorageLimit = (plan: string): number => {
-  return !config.BILLING_ENABLED || plan === "pro"
-    ? config.PRO_ASSET_STORAGE_BYTES
-    : config.ASSET_STORAGE_BYTES;
-};
+const getAssetStorageLimit = (): number => config.ASSET_STORAGE_BYTES;
 
 export { getAssetStorageLimit, getAssetStorageUsage };

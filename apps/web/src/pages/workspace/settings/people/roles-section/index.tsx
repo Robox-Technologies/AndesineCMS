@@ -186,15 +186,13 @@ const RolesSection: Component = () => {
   const navigate = useNavigate();
   const params = useParams<{ workspaceID?: string }>();
   const invites = createAsync(async () => {
-    return currentWorkspace()?.subscriptionPlan === "pro" && hasPermission("memberships")
-      ? invitesQuery()
-      : [];
+    return hasPermission("memberships") ? invitesQuery() : [];
   });
   const members = createAsync(() => membershipsQuery());
   const roles = createAsync(() => rolesQuery());
   const [refreshing, startRefresh] = useTransition();
   const canManage = () => {
-    return hasPermission("roles") && currentWorkspace()?.subscriptionPlan === "pro";
+    return hasPermission("roles");
   };
   const refresh = (onRevalidated = () => {}) => {
     void startRefresh(() => {

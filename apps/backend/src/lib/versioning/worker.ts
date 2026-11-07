@@ -220,11 +220,7 @@ const deleteExpiredAutomaticVersions = async (): Promise<void> => {
           and ${publishingSnapshotEntries.versionID} = ${entryVersions.id}
       )
       and ${entryVersions.createdAt} < now() - (
-        case
-          when ${!config.BILLING_ENABLED} or ${workspaces.subscriptionPlan} = 'pro'
-            then ${config.PRO_VERSION_RETENTION_DAYS}::integer
-          else ${config.VERSION_RETENTION_DAYS}::integer
-        end * interval '1 day'
+        ${config.VERSION_RETENTION_DAYS}::integer * interval '1 day'
       )
     limit ${VERSION_CLEANUP_WORKSPACE_BATCH_SIZE}
   `);
@@ -232,18 +228,16 @@ const deleteExpiredAutomaticVersions = async (): Promise<void> => {
   for (const candidate of candidates.rows) {
     const deleted = await db.transaction(async (transaction) => {
       const [workspace] = await transaction
-        .select({ subscriptionPlan: workspaces.subscriptionPlan })
+        .select({ id: workspaces.id })
         .from(workspaces)
         .where(eq(workspaces.id, candidate.workspaceID))
         .for("update", { skipLocked: true });
 
       if (!workspace) return [];
 
-      const retentionDays =
-        !config.BILLING_ENABLED || workspace.subscriptionPlan === "pro"
-          ? config.PRO_VERSION_RETENTION_DAYS
-          : config.VERSION_RETENTION_DAYS;
-      const expiresBefore = new Date(Date.now() - retentionDays * 24 * 60 * 60 * 1000);
+      const expiresBefore = new Date(
+        Date.now() - config.VERSION_RETENTION_DAYS * 24 * 60 * 60 * 1000
+      );
 
       return transaction
         .delete(entryVersions)

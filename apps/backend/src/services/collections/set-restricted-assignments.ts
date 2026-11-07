@@ -37,7 +37,6 @@ const setRestrictedAssignments = withAuthorization<
         }
       ]
     }),
-    plan: "pro",
     transaction: "locked-workspace"
   },
   async ({ auth, database, input, workspaceID }) => {

@@ -1,7 +1,6 @@
 import { entries, memberships, roles, workspaces } from "@andesine/server/database";
 import { getProfileImageURL } from "@andesine/server/assets";
 import { config } from "#backend/lib/config";
-import { getEffectivePlan } from "#backend/lib/billing";
 import { type Permission, type Workspace } from "@andesine/contracts/entities";
 import {
   toCollectionID,
@@ -22,8 +21,6 @@ interface WorkspaceListItem extends Pick<Workspace, "id" | "name" | "logo"> {
   exampleCollectionID?: string;
   permissions: Permission[];
   admin: boolean;
-  subscriptionPlan: string;
-  billingEnabled: boolean;
 }
 
 const listWorkspaces = async (input: {
@@ -46,7 +43,6 @@ const listWorkspaces = async (input: {
       permissions: roles.permissions,
       roleID: roles.id,
       baseRole: roles.baseRole,
-      subscriptionPlan: workspaces.subscriptionPlan,
       exampleCollectionID: workspaces.exampleCollectionID
     })
     .from(memberships)
@@ -62,16 +58,12 @@ const listWorkspaces = async (input: {
     )
     .where(and(inArray(memberships.userID, userIDs), isNull(workspaces.deletingAt)));
 
-  const availableRows = rows.filter((row) => {
-    return row.baseRole === "admin" || getEffectivePlan(row.subscriptionPlan) === "pro";
-  });
   const items = await Promise.all(
-    availableRows.map(async (row): Promise<WorkspaceListItem> => {
+    rows.map(async (row): Promise<WorkspaceListItem> => {
       const auth: SessionData = {
         id: `workspace-list:${row.membershipID}`,
         type: "session",
         workspaceID: toWorkspaceID(row.id),
-        subscriptionPlan: getEffectivePlan(row.subscriptionPlan),
         session: {
           admin: row.baseRole === "admin",
           memberID: toMembershipID(row.membershipID),
@@ -105,9 +97,7 @@ const listWorkspaces = async (input: {
           ? toCollectionID(row.exampleCollectionID)
           : undefined,
         permissions: row.permissions,
-        admin: row.baseRole === "admin",
-        subscriptionPlan: getEffectivePlan(row.subscriptionPlan),
-        billingEnabled: config.BILLING_ENABLED
+        admin: row.baseRole === "admin"
       };
     })
   );

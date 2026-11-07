@@ -1,7 +1,6 @@
 import { instanceRouter } from "./instance";
 import { assetsRouter } from "./assets";
 import { authRouter } from "./auth";
-import { billingRouter } from "./billing";
 import { collectionsRouter } from "./collections";
 import { contentRouter } from "./content";
 import { entriesRouter } from "./entries";
@@ -31,7 +30,6 @@ const router = api.router({
   groups: groupsRouter,
   collections: collectionsRouter,
   content: contentRouter,
-  billing: billingRouter,
   keys: keysRouter,
   webhooks: webhooksRouter,
   roles: rolesRouter,

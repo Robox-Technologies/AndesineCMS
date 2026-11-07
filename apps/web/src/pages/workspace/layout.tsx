@@ -32,7 +32,6 @@ import {
 import { VerticalResizeHandle } from "./vertical-resize-handle";
 import { SnapshotErrorDialog } from "./snapshot-error-dialog";
 import { SearchDialog } from "./search-dialog";
-import { WorkspaceAnalytics } from "#web/components/analytics";
 import { ExtensionLoader } from "#web/components/extensions/extension-loader";
 import { ExtensionMember } from "#web/components/extensions/extension-member";
 import { ExtensionNotices } from "#web/components/extensions/extension-notices";
@@ -213,7 +212,6 @@ const WorkspaceLayout: Component<RouteSectionProps> = (props) => {
   return (
     <WorkspaceProvider>
       <PublishingProvider>
-        <WorkspaceAnalytics />
         {/* Tint Safari's top and bottom bars; the bottom one stays below the toolbar's shadow */}
         <div class="pointer-events-none fixed left-0 top-0 z-100 h-1.5 w-full bg-gray-50 md:hidden" />
         <div

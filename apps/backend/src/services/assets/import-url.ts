@@ -45,8 +45,8 @@ const importAssetURL = withAuthorization<
       key: workspaceID,
       limit: { max: 10, window: 60 }
     });
-    const workspace = await loadAssetWorkspace(database, workspaceID);
-    const limitBytes = getAssetStorageLimit(workspace.subscriptionPlan);
+    await loadAssetWorkspace(database, workspaceID);
+    const limitBytes = getAssetStorageLimit();
     const usedBytes = await getAssetStorageUsage(database, workspaceID);
     const availableBytes = limitBytes - usedBytes;
 

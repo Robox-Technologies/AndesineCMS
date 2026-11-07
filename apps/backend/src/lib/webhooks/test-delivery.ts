@@ -1,6 +1,5 @@
 import { getWebhookActor } from "@andesine/server/webhooks/recording";
 import {
-  workspaces,
   outboundDeliveries,
   outboundDeliveryRuns,
   outboundEvents,
@@ -18,7 +17,6 @@ import {
   toWebhookOperationID,
   toWorkspaceID
 } from "@andesine/contracts/primitives";
-import { eq } from "drizzle-orm";
 import { webhookCatalog } from "./catalog";
 import { webhookRetentionPolicy } from "./policy";
 
@@ -30,16 +28,8 @@ const createWebhookTestDelivery = async (
   endpoint: WebhookEndpointRow,
   type: WebhookEventName
 ): Promise<string> => {
-  const [workspace] = await database
-    .select({ subscriptionPlan: workspaces.subscriptionPlan })
-    .from(workspaces)
-    .where(eq(workspaces.id, endpoint.workspaceID));
   const now = await getDeliveryTime(database);
-  const retention = getWebhookDeliveryRetention(
-    workspace!.subscriptionPlan,
-    now,
-    webhookRetentionPolicy
-  );
+  const retention = getWebhookDeliveryRetention(now, webhookRetentionPolicy);
   const deliveryID = generateUUID();
   const event = webhookEventType.parse({
     ...webhookCatalog[type].sample,

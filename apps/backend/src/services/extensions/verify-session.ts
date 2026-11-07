@@ -9,7 +9,6 @@ import { toUUID } from "@andesine/contracts/primitives";
 import { getProfileImageURL } from "@andesine/server/assets";
 import { memberships, users } from "@andesine/server/database";
 import { db, redis } from "#backend/lib/adapters";
-import { getEffectivePlan } from "#backend/lib/billing";
 import { config } from "#backend/lib/config";
 import {
   getSessionTokenKey,
@@ -106,7 +105,7 @@ const verifySession = withAuthorization<VerifySessionInput, undefined, Extension
 
     return {
       workspaceID: session.workspaceID,
-      workspacePlan: getEffectivePlan(auth.subscriptionPlan),
+      workspacePlan: "pro",
       version: session.version,
       member: {
         id: session.membershipID,

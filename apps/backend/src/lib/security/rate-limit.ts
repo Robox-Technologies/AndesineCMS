@@ -1,7 +1,6 @@
 import { createHash } from "node:crypto";
 import { ORPCError } from "@orpc/server";
 import { incrementWithExpiry, redis } from "#backend/lib/adapters/redis";
-import { getEffectivePlan } from "#backend/lib/billing";
 
 interface RateLimit {
   max: number;
@@ -26,16 +25,14 @@ const RATE_LIMITS = {
   inviteAcceptance: { max: 20, window: 60 },
   collaboration: { max: 30, window: 60 }
 } as const;
-// Only a last resort against abuse; monthly quotas limit normal use.
-const PLAN_RATE_LIMITS = {
-  api: { free: { max: 600, window: 60 }, pro: { max: 6000, window: 60 } },
-  answer: { free: { max: 60, window: 60 }, pro: { max: 600, window: 60 } },
-  semanticSearch: { free: { max: 300, window: 60 }, pro: { max: 3000, window: 60 } }
+// Only a last resort against abuse.
+const API_RATE_LIMITS = {
+  api: { max: 6000, window: 60 },
+  answer: { max: 600, window: 60 },
+  semanticSearch: { max: 3000, window: 60 }
 } as const;
 
-const getPlanRateLimit = (name: keyof typeof PLAN_RATE_LIMITS, plan?: string | null): RateLimit => {
-  return PLAN_RATE_LIMITS[name][getEffectivePlan(plan) === "pro" ? "pro" : "free"];
-};
+const getAPIRateLimit = (name: keyof typeof API_RATE_LIMITS): RateLimit => API_RATE_LIMITS[name];
 const consumeRateLimit = async (input: RateLimitInput) => {
   const keyHash = createHash("sha256").update(input.key).digest("hex");
   const { count, ttl } = await incrementWithExpiry(
@@ -70,4 +67,4 @@ const enforceRateLimit = async (input: EnforceRateLimitInput): Promise<void> => 
   });
 };
 
-export { RATE_LIMITS, consumeRateLimit, enforceRateLimit, getPlanRateLimit };
+export { RATE_LIMITS, consumeRateLimit, enforceRateLimit, getAPIRateLimit };

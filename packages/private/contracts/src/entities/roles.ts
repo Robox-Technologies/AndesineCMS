@@ -6,8 +6,6 @@ const permissionType = z.enum([
   "publishing",
   "api_keys",
   "read:api_keys",
-  "billing",
-  "read:billing",
   "restricted_collections",
   "read:restricted_collections",
   "memberships",

@@ -318,8 +318,7 @@ const commitCollectionsPublishing = withAuthorization<
         channel: PUBLISHED_CHANNEL_CODE,
         contributorIDs: input.contributorIDs,
         creatorID: getUserAuthorization(auth)?.userID,
-        snapshotOperations,
-        subscriptionPlan: auth.subscriptionPlan
+        snapshotOperations
       });
       const publicationResult = results[publicationResultIndex];
 

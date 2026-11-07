@@ -51,17 +51,12 @@ const SettingsLayout: Component<RouteSectionProps> = (props) => {
     if (route === "workspace") return true;
 
     if (route === "group" || route === "invite" || route === "role") {
-      return (
-        currentWorkspace()?.subscriptionPlan === "pro" &&
-        hasPermission(route === "role" ? "roles" : "memberships")
-      );
+      return hasPermission(route === "role" ? "roles" : "memberships");
     }
 
     if (route === "people") return true;
 
     if (route === "publishing") return true;
-
-    if (route === "billing") return hasPermission("read:billing");
 
     if (route === "api") return hasPermission("read:api_keys") || hasPermission("read:webhooks");
 
@@ -172,11 +167,6 @@ const SettingsLayout: Component<RouteSectionProps> = (props) => {
       queryKeys.add("api-key");
     }
 
-    if (route === "billing" && event.action.startsWith("membership:")) {
-      queryKeys.add("billing-subscription");
-      queryKeys.add("billing-usage");
-    }
-
     if (queryKeys.size > 0) {
       void revalidate([...queryKeys]);
     }
@@ -194,8 +184,7 @@ const SettingsLayout: Component<RouteSectionProps> = (props) => {
 
     if (
       (route === "group" || route === "invite" || route === "role") &&
-      (currentWorkspace()?.subscriptionPlan !== "pro" ||
-        !hasPermission(route === "role" ? "roles" : "memberships"))
+      !hasPermission(route === "role" ? "roles" : "memberships")
     ) {
       const fallbackRoute = "people";
 

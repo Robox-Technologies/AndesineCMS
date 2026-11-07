@@ -14,9 +14,7 @@ const workspaceListItemType = workspaceSummaryType.extend({
   currentEntryID: id().optional().describe("ID of the member's latest active entry"),
   exampleCollectionID: id().optional().describe("ID of the collection with the example content"),
   permissions: z.array(permissionType).describe("Permissions granted to the current member"),
-  admin: z.boolean().describe("Whether the current member has the system admin role"),
-  subscriptionPlan: z.string().describe("Effective feature plan identifier"),
-  billingEnabled: z.boolean().describe("Whether cloud billing is configured")
+  admin: z.boolean().describe("Whether the current member has the system admin role")
 });
 const workspacesContract = baseContract.router({
   list: baseContract
@@ -30,8 +28,7 @@ const workspacesContract = baseContract.router({
     })
     .meta({
       required: { session: true, oauth: true },
-      requireWorkspace: false,
-      trackUsage: false
+      requireWorkspace: false
     })
     .output(z.array(workspaceListItemType)),
   create: sessionContract

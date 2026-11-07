@@ -37,7 +37,7 @@ const connectedAppType = z.object({
   lastUsedAt: z.iso.datetime().nullable().describe("When the application last got a token")
 });
 
-const deviceContract = sessionContract.meta({ requireWorkspace: false, trackUsage: false });
+const deviceContract = sessionContract.meta({ requireWorkspace: false });
 const authContract = baseContract.router({
   getDeviceRequest: deviceContract.input(z.object({ userCode: deviceUserCodeType })).output(
     z.object({
@@ -75,8 +75,7 @@ const authContract = baseContract.router({
     })
     .meta({
       required: { session: true, oauth: true, key: true },
-      requireWorkspace: false,
-      trackUsage: false
+      requireWorkspace: false
     })
     .output(identityType),
   session: baseContract
@@ -92,7 +91,6 @@ const authContract = baseContract.router({
     .output(
       z.object({
         workspaceID: id(),
-        subscriptionPlan: z.string(),
         memberID: id(),
         userID: id(),
         roleID: id(),

@@ -56,10 +56,7 @@ const CollectionPage: Component = () => {
     return content.hasActiveSchemaMigration(collectionID(), true);
   };
   const canManage = () => {
-    return (
-      currentWorkspace()?.subscriptionPlan === "pro" &&
-      content.canCollection(collectionID(), "collection:manage-restricted-access")
-    );
+    return content.canCollection(collectionID(), "collection:manage-restricted-access");
   };
   const accessStatus = createMemo<AccessStatus>(() => {
     if (!currentWorkspace() || content.loading()) return "loading";

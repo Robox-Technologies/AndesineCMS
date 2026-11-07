@@ -7,7 +7,6 @@ import { ActionConfirmationContent } from "#web/components/action-confirmation-d
 import { useNotify } from "#web/context/notifications";
 import { useWorkspace } from "#web/context/workspace";
 import { clearPersistenceData } from "#web/context/workspace/indexeddb";
-import { pauseAnalytics } from "#web/lib/analytics";
 import { authClient, client } from "#web/lib/api";
 import { isSessionNotFreshError, soleAdminWorkspacesQuery } from "#web/lib/data";
 import { ConfirmDeletionContent } from "../../confirm-deletion-dialog";
@@ -57,9 +56,6 @@ const AccountDeletionDialog: Component<AccountDeletionDialogProps> = (props) => 
   );
   const deleteAccountMutation = createMutation(() => ({
     mutationFn: async (userID: string) => {
-      // Data that PostHog gets after the request isn't erased, so capture pauses first.
-      const resumeAnalytics = await pauseAnalytics();
-
       try {
         await client.auth.deleteAccount({ userID });
       } catch (error) {
@@ -68,7 +64,6 @@ const AccountDeletionDialog: Component<AccountDeletionDialogProps> = (props) => 
 
         if (!sessionError && !data) return;
 
-        resumeAnalytics();
         throw error;
       }
     },

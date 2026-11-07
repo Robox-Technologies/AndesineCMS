@@ -1,11 +1,4 @@
 import { invitations, memberships, roles, users, workspaces } from "@andesine/server/database";
-import {
-  countMembers,
-  countPendingInvites,
-  FREE_MEMBER_LIMIT,
-  getEffectivePlan,
-  throwFreeMemberLimit
-} from "#backend/lib/billing";
 import { getUserAuthorization, withAuthorization } from "#backend/lib/policy";
 import { assertRoleDelegation } from "#backend/lib/policy/delegation";
 import type { SessionData } from "#backend/lib/policy/session";
@@ -32,8 +25,7 @@ const inviteMemberOperation = async (
     const [workspace] = await tx
       .select({
         name: workspaces.name,
-        deletingAt: workspaces.deletingAt,
-        subscriptionPlan: workspaces.subscriptionPlan
+        deletingAt: workspaces.deletingAt
       })
       .from(workspaces)
       .where(eq(workspaces.id, workspaceID))
@@ -60,20 +52,6 @@ const inviteMemberOperation = async (
 
     if (!role) throw new ORPCError("BAD_REQUEST", { message: "Role not found" });
     assertRoleDelegation(input.auth, role);
-
-    if (getEffectivePlan(workspace.subscriptionPlan) !== "pro") {
-      if (role.baseRole !== "admin") {
-        throw new ORPCError("FORBIDDEN", {
-          message: "On the Free plan, every member is an admin",
-          data: { requiredPlan: "pro", hints: ["Invite the member with the Admin role."] }
-        });
-      }
-
-      const members = await countMembers(tx, workspaceID);
-      const invites = await countPendingInvites(tx, workspaceID);
-
-      if (members + invites >= FREE_MEMBER_LIMIT) throwFreeMemberLimit();
-    }
 
     const [existingUser] = await tx
       .select({ id: users.id })

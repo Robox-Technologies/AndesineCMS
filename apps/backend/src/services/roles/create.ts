@@ -43,7 +43,7 @@ const createRoleOperation = async (
   }
 };
 const createRole = withAuthorization<CreateRoleInput, undefined, Role>(
-  { permissions: { session: ["roles"], key: ["roles"] }, plan: "pro" },
+  { permissions: { session: ["roles"], key: ["roles"] } },
   async ({ auth, input, workspaceID }) => createRoleOperation({ ...input, auth, workspaceID })
 );
 

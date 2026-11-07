@@ -15,7 +15,6 @@ import {
   schemaVersions
 } from "./content-schemas";
 import { contents } from "./contents";
-import { stripeWebhookEvents } from "./stripe-webhook-events";
 import { entries } from "./entries";
 import {
   collectionGroupRoles,
@@ -34,7 +33,6 @@ import {
   publishingSnapshots
 } from "./publishing";
 import { roles } from "./roles";
-import { analyticsUsageCursor, billingPeriods, dailyUsage, usageLedger } from "./usage";
 import { users } from "./users";
 import {
   entryVersionActivity,
@@ -106,11 +104,6 @@ const schema = {
   publishingSnapshotCollections,
   publishingSnapshotEntries,
   apiKeys,
-  dailyUsage,
-  analyticsUsageCursor,
-  billingPeriods,
-  usageLedger,
-  stripeWebhookEvents,
   webhookEndpoints,
   webhookEndpointRevisions,
   outboundEvents,

@@ -10,7 +10,6 @@ import {
   createWebhookRecorder
 } from "@andesine/server/webhooks/recording";
 import { webhookRetentionPolicy } from "#backend/lib/webhooks/policy";
-import { getEffectivePlan } from "#backend/lib/billing";
 import { config } from "#backend/lib/config";
 import { toSnapshotID, toUUID, toWorkspaceID } from "@andesine/contracts/primitives";
 import { ORPCError } from "@orpc/server";
@@ -109,13 +108,8 @@ const createInitialPublishingChannel = async (
 
   return { ...channel, currentSnapshotID: snapshot.id, updatedAt: now };
 };
-const getPublishingSnapshotExpiry = (subscriptionPlan: string, from: Date): Date => {
-  const retentionDays =
-    getEffectivePlan(subscriptionPlan) === "pro"
-      ? config.PRO_VERSION_RETENTION_DAYS
-      : config.VERSION_RETENTION_DAYS;
-
-  return new Date(from.getTime() + retentionDays * 24 * 60 * 60 * 1000);
+const getPublishingSnapshotExpiry = (from: Date): Date => {
+  return new Date(from.getTime() + config.VERSION_RETENTION_DAYS * 24 * 60 * 60 * 1000);
 };
 const resolvePublishingSnapshot = async (
   database: DatabaseClient,

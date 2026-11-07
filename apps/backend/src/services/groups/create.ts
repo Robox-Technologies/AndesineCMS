@@ -5,7 +5,7 @@ import { saveGroup, type SaveGroupInput, type SaveGroupResult } from "./update";
 type CreateGroupInput = Omit<SaveGroupInput, "workspaceID">;
 
 const createGroup = withAuthorization<CreateGroupInput, undefined, SaveGroupResult>(
-  { permissions: { session: ["memberships"] }, plan: "pro" },
+  { permissions: { session: ["memberships"] } },
   async ({ auth, input, workspaceID }) => {
     return saveGroup({ ...input, auth, workspaceID: toWorkspaceID(workspaceID) });
   }

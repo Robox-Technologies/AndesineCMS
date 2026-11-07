@@ -81,8 +81,7 @@ const unpublishEntry = withAuthorization<
       creatorID: getUserAuthorization(auth)?.userID,
       entryRemovals,
       expectedSnapshotID: snapshot.id,
-      reason: "unpublish",
-      subscriptionPlan: auth.subscriptionPlan
+      reason: "unpublish"
     });
 
     return {

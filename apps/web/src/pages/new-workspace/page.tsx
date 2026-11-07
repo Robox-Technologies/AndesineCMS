@@ -11,7 +11,6 @@ import {
 import { authClient, client } from "#web/lib/api";
 import { getPostAuthRedirectPath } from "#web/lib/navigation";
 import { createMutation } from "@tanstack/solid-query";
-import { resetAnalytics } from "#web/lib/analytics";
 
 const workspacesQuery = query(() => client.workspaces.list(), "workspaces");
 
@@ -27,9 +26,7 @@ const NewWorkspacePage: Component = () => {
   }));
   const signOutMutation = createMutation(() => ({
     mutationFn: async () => {
-      const { error } = await authClient.signOut();
-
-      if (!error) resetAnalytics();
+      await authClient.signOut();
 
       return true;
     }
