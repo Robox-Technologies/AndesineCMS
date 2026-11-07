@@ -1,6 +1,6 @@
 import { entryVersionProperties as properties } from "@andesine/server/database";
 import { normalizePropertyDate, normalizePropertyText } from "@andesine/server/content";
-import { type PropertyFilter } from "@andesine/contracts/search";
+import { type PropertyFilter } from "@andesine/contracts/property-filters";
 import {
   and,
   eq,

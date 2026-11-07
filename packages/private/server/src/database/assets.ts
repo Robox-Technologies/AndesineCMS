@@ -1,15 +1,10 @@
-import {
-  assetFileFormatType,
-  assetAnalysisStatusType,
-  assetStatusType
-} from "@andesine/contracts/assets";
+import { assetFileFormatType, assetStatusType } from "@andesine/contracts/assets";
 import { sql } from "drizzle-orm";
 import {
   check,
   foreignKey,
   index,
   integer,
-  jsonb,
   pgEnum,
   pgTable,
   primaryKey,
@@ -65,44 +60,6 @@ const assets = pgTable(
       .on(table.workspaceID, table.sourceChecksum)
       .where(sql`${table.sourceChecksum} is not null`),
     index("assets_status_updated_idx").on(table.status, table.updatedAt)
-  ]
-);
-
-const assetAnalysisStatusEnum = pgEnum("asset_analysis_status", assetAnalysisStatusType.enum);
-const assetAnalyses = pgTable(
-  "asset_analyses",
-  {
-    assetID: uuid("asset_id")
-      .primaryKey()
-      .references(() => assets.id, { onDelete: "cascade" }),
-    status: assetAnalysisStatusEnum("status").notNull().default("pending"),
-    description: text("description"),
-    extractedText: text("extracted_text"),
-    analysisModel: text("analysis_model"),
-    embedding: jsonb("embedding").$type<number[]>(),
-    embeddingModel: text("embedding_model"),
-    embeddingDimensions: integer("embedding_dimensions"),
-    indexedAt: timestamp("indexed_at", { withTimezone: true }),
-    attempts: integer("attempts").notNull().default(0),
-    // Also acts as the lease deadline while a worker is processing the image.
-    nextAttemptAt: timestamp("next_attempt_at", { withTimezone: true }).notNull().defaultNow(),
-    ...timestamps
-  },
-  (table) => [
-    index("asset_analyses_pending_idx")
-      .on(table.nextAttemptAt)
-      .where(sql`${table.status} in ('pending', 'processing')`),
-    check("asset_analyses_attempts_valid", sql`${table.attempts} >= 0`),
-    check(
-      "asset_analyses_ready_fields",
-      sql`${table.status} <> 'ready' or (
-    ${table.description} is not null and ${table.extractedText} is not null
-    and ${table.analysisModel} is not null and ${table.embedding} is not null
-    and ${table.embeddingModel} is not null and ${table.embeddingDimensions} is not null
-    and ${table.embeddingDimensions} > 0
-    and jsonb_array_length(${table.embedding}) = ${table.embeddingDimensions}
-  )`
-    )
   ]
 );
 
@@ -186,8 +143,6 @@ const entryVersionAssets = pgTable(
 );
 
 export {
-  assetAnalyses,
-  assetAnalysisStatusEnum,
   assetFileFormatEnum,
   assetFiles,
   assetFileVariantEnum,

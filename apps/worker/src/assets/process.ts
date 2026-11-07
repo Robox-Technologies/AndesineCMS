@@ -1,5 +1,4 @@
 import {
-  assetAnalyses,
   assetFiles,
   assets,
   assetUploads,
@@ -103,7 +102,6 @@ const processAsset = async (data: AssetProcessJobData, storage: AssetStorage): P
       .update(assets)
       .set({ status: "ready", sourceChecksum: checksum, updatedAt: new Date() })
       .where(eq(assets.id, data.assetID));
-    await database.insert(assetAnalyses).values({ assetID: data.assetID }).onConflictDoNothing();
     // Keep the staging reservation until cleanup succeeds.
     await database
       .update(assetUploads)

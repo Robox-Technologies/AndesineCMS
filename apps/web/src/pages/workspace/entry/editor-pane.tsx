@@ -1,27 +1,16 @@
-import { createRef, IconButton } from "@andesine/components";
+import { createRef } from "@andesine/components";
 import type { EditorInstance, EditorSchemaField } from "@andesine/editor";
-import { createAsync, revalidate, useLocation, useNavigate, useParams } from "@solidjs/router";
-import { type Component, createEffect, createMemo, createSignal, on, Show } from "solid-js";
+import { createAsync, revalidate, useNavigate, useParams } from "@solidjs/router";
+import { type Component, createEffect, createMemo, createSignal, on } from "solid-js";
 import { useWorkspace } from "#web/context/workspace";
-import {
-  getSearchNavigationTarget,
-  scrollToSearchTarget,
-  type SearchNavigationTarget
-} from "#web/lib/search-navigation";
 import { schemaDraftQuery } from "#web/lib/data/schema-versions";
 import { CollaborativeEditorPane } from "../editor/collaborative-editor-pane";
-import type { DocumentLoadState } from "../editor/document-load-state";
 
 const EditorPane: Component = () => {
   const { currentWorkspace, currentSession, content } = useWorkspace();
   const params = useParams();
-  const location = useLocation();
   const navigate = useNavigate();
   const [editorInstance, setEditorInstance] = createRef<EditorInstance | null>(null);
-  const [documentLoadState, setDocumentLoadState] = createRef<DocumentLoadState | null>(null);
-  const [handledSearchTarget, setHandledSearchTarget] = createRef<SearchNavigationTarget | null>(
-    null
-  );
   const [openedEntryID, setOpenedEntryID] = createRef<string | null>(null);
   const [schemaFields, setSchemaFields] = createSignal<EditorSchemaField[]>();
   const selectedEntryID = () => params.slug;
@@ -90,30 +79,6 @@ const EditorPane: Component = () => {
       navigate(`/${workspaceID()}`, { replace: true });
     }
   });
-  createEffect(() => {
-    const editor = editorInstance();
-    const loadState = documentLoadState();
-    const target = getSearchNavigationTarget(location.state);
-    const contentReady = Boolean(
-      loadState?.editorReady && (loadState.initialSyncComplete || loadState.hasLocalSnapshot)
-    );
-
-    if (
-      !editor ||
-      !target ||
-      target === handledSearchTarget() ||
-      target.entryID !== selectedEntryID() ||
-      !contentReady
-    ) {
-      return;
-    }
-
-    queueMicrotask(() => {
-      if (editorInstance() !== editor) return;
-      if (scrollToSearchTarget(editor, target)) setHandledSearchTarget(target);
-    });
-  });
-
   return (
     <CollaborativeEditorPane
       documentID={selectedEntryID()}
@@ -133,7 +98,6 @@ const EditorPane: Component = () => {
       notFoundTitle="Entry not found"
       notFoundDescription="The entry was deleted or moved, or you don't have access to it."
       onBack={() => navigate(`/${workspaceID()}`)}
-      onLoadStateChange={setDocumentLoadState}
       onEditor={(editor) => {
         setEditorInstance(editor);
 

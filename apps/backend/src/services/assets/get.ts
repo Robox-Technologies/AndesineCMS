@@ -1,5 +1,4 @@
 import {
-  assetAnalyses,
   assetFiles,
   assetUploads,
   assets,
@@ -23,11 +22,6 @@ interface AssetDetails {
   filename: string;
   status: typeof assets.$inferSelect.status;
   failureReason: string | null;
-  analysis: {
-    status: typeof assetAnalyses.$inferSelect.status;
-    description: string | null;
-    extractedText: string | null;
-  } | null;
   files: Array<{
     variant: (typeof assetDeliveryVariants)[number];
     format: typeof assetFiles.$inferSelect.format;
@@ -100,14 +94,6 @@ const getAsset = withAuthorization<AssetInput, undefined, AssetDetails>(
       .select({ failureReason: assetUploads.failureReason })
       .from(assetUploads)
       .where(eq(assetUploads.assetID, assetID));
-    const [analysis] = await database
-      .select({
-        status: assetAnalyses.status,
-        description: assetAnalyses.description,
-        extractedText: assetAnalyses.extractedText
-      })
-      .from(assetAnalyses)
-      .where(eq(assetAnalyses.assetID, assetID));
     const files =
       asset.status === "ready"
         ? await database.select().from(assetFiles).where(eq(assetFiles.assetID, assetID))
@@ -120,7 +106,6 @@ const getAsset = withAuthorization<AssetInput, undefined, AssetDetails>(
       filename: asset.filename,
       status: asset.status,
       failureReason: upload?.failureReason || null,
-      analysis: analysis || null,
       files: await Promise.all(
         getDeliveryFiles(files).map(async (file) => ({
           variant: file.variant,

@@ -28,7 +28,6 @@ interface MenuProps {
   class?: string;
   direction?: "horizontal" | "vertical";
   bottomNavigation?: boolean;
-  openSearch(): void;
   openPanel(panel: PrimaryPanel, currentEntryID?: string): void;
 }
 interface IconScopeProps {
@@ -75,13 +74,6 @@ const Menu: Component<MenuProps> = (props) => {
       onClick() {
         props.openPanel("explorer", currentEntryID());
       }
-    },
-    {
-      label: "Search",
-      onlineOnly: true,
-      shortcut: "$mod+k",
-      icon: "i-tabler:search",
-      onClick: props.openSearch
     },
     { separator: true },
     {

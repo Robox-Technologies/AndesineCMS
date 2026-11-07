@@ -44,10 +44,6 @@
       "types": "./src/schema/index.ts",
       "default": "./src/schema/index.ts"
     },
-    "./search": {
-      "types": "./src/search/index.ts",
-      "default": "./src/search/index.ts"
-    },
     "./security": {
       "types": "./src/security/index.ts",
       "default": "./src/security/index.ts"
@@ -83,10 +79,6 @@
     "./assets/config": {
       "types": "./src/assets/config-schema.ts",
       "default": "./src/assets/config-schema.ts"
-    },
-    "./search/config": {
-      "types": "./src/search/config-schema.ts",
-      "default": "./src/search/config-schema.ts"
     },
     "./security/config": {
       "types": "./src/security/encryption-config.ts",

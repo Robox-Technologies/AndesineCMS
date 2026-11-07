@@ -1,6 +1,6 @@
 import { publishingSnapshotEntries, entryVersions } from "@andesine/server/database";
 import { loadPublishedContentPaths } from "@andesine/server/content";
-import { type PropertyFilter } from "@andesine/contracts/search";
+import { type PropertyFilter } from "@andesine/contracts/property-filters";
 import { loadPublishedContentItems } from "#backend/lib/publishing/content-items";
 import { getVersionPropertyFilter } from "#backend/lib/versioning/property-filters";
 import { ORPCError } from "@orpc/server";

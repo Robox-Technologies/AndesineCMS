@@ -7,12 +7,6 @@ import {
   emitPublishingEvent
 } from "#backend/events";
 import { toSchemaMigrationID } from "@andesine/contracts/primitives";
-import {
-  enqueueCurrentCollectionSync,
-  enqueueCurrentEntrySync,
-  enqueuePublishedCollectionSync,
-  enqueuePublishedEntrySync
-} from "#backend/lib/queue";
 import { authorized } from "#backend/lib/transport/middleware/authorized";
 import { Collections } from "#backend/services/collections";
 import { api } from "./implement";
@@ -85,16 +79,6 @@ const collectionsRouter = handlers.router({
         data: { ids: deleted.entryIDs },
         memberID: getUserAuthorization(context.auth)?.memberID
       });
-      await Promise.all([
-        enqueueCurrentEntrySync({
-          workspaceID: context.auth.workspaceID,
-          entryIDs: deleted.entryIDs
-        }),
-        enqueuePublishedEntrySync({
-          workspaceID: context.auth.workspaceID,
-          entryIDs: deleted.entryIDs
-        })
-      ]);
     }
   }),
   delete: authorizedHandlers.delete.handler(async ({ context, input }) => {
@@ -123,16 +107,6 @@ const collectionsRouter = handlers.router({
         data: { ids: deleted.entryIDs },
         memberID: getUserAuthorization(context.auth)?.memberID
       });
-      await Promise.all([
-        enqueueCurrentEntrySync({
-          workspaceID: context.auth.workspaceID,
-          entryIDs: deleted.entryIDs
-        }),
-        enqueuePublishedEntrySync({
-          workspaceID: context.auth.workspaceID,
-          entryIDs: deleted.entryIDs
-        })
-      ]);
     }
   }),
   update: authorizedHandlers.update.handler(async ({ context, input }) => {
@@ -148,19 +122,6 @@ const collectionsRouter = handlers.router({
       data: { id: input.id, name: input.name },
       memberID: getUserAuthorization(context.auth)?.memberID
     });
-
-    if (input.name !== undefined) {
-      await Promise.all([
-        enqueueCurrentCollectionSync({
-          workspaceID: context.auth.workspaceID,
-          collectionID: input.id
-        }),
-        enqueuePublishedCollectionSync({
-          workspaceID: context.auth.workspaceID,
-          collectionID: input.id
-        })
-      ]);
-    }
   }),
   setRestricted: authorizedHandlers.setRestricted.handler(async ({ context, input }) => {
     await Collections.setRestricted({
@@ -173,10 +134,6 @@ const collectionsRouter = handlers.router({
       action: "collection:update",
       data: { id: input.id, restricted: input.restricted },
       memberID: getUserAuthorization(context.auth)?.memberID
-    });
-    await enqueueCurrentCollectionSync({
-      workspaceID: context.auth.workspaceID,
-      collectionID: input.id
     });
   }),
   move: authorizedHandlers.move.handler(async ({ context, input }) => {
@@ -201,23 +158,6 @@ const collectionsRouter = handlers.router({
       },
       memberID: getUserAuthorization(context.auth)?.memberID
     });
-
-    const targetsParent = [input.newParentID, input.newParentPath, input.newParentSlugPath].some(
-      (value) => value !== undefined
-    );
-
-    if (targetsParent) {
-      await Promise.all([
-        enqueueCurrentCollectionSync({
-          workspaceID: context.auth.workspaceID,
-          collectionID: input.id
-        }),
-        enqueuePublishedCollectionSync({
-          workspaceID: context.auth.workspaceID,
-          collectionID: input.id
-        })
-      ]);
-    }
 
     if (result.publishingEntries.length > 0) {
       emitPublishingEntryUpdates({

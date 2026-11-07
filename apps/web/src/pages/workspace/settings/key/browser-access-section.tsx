@@ -1,6 +1,5 @@
-import { TagInput, ToggleGroup } from "@andesine/components";
+import { TagInput } from "@andesine/components";
 import { type Component } from "solid-js";
-import { useDelegationPermissions } from "#web/lib/policy/delegation";
 import { Setting } from "../setting";
 import { SettingsSection } from "../settings-section";
 import type { Webhook } from "#web/lib/data";
@@ -10,18 +9,14 @@ interface BrowserAccessSectionProps {
   disabled: boolean;
   collections: Webhook["collections"];
   allowedOrigins: string[];
-  answers: boolean;
   setCollections(collections: Webhook["collections"]): void;
   setAllowedOrigins(allowedOrigins: string[]): void;
-  setAnswers(answers: boolean): void;
 }
 
 const originPattern = /^https?:\/\/[a-z\d.-]+(?::\d{1,5})?$/i;
 
-/** The scope of a publishable key: the published collections, browser origins, and AI answers. */
+/** The scope of a publishable key: the published collections and browser origins. */
 const BrowserAccessSection: Component<BrowserAccessSectionProps> = (props) => {
-  const { canGrantKeyPermission } = useDelegationPermissions();
-
   return (
     <SettingsSection label="Browser access">
       <Setting
@@ -54,17 +49,6 @@ const BrowserAccessSection: Component<BrowserAccessSectionProps> = (props) => {
               ? undefined
               : "Use origins without a path, e.g. https://docs.example.com";
           }}
-        />
-      </Setting>
-      <Setting label="AI answers" description="Answer questions about the content" fade={false}>
-        <ToggleGroup
-          disabled={props.disabled}
-          value={props.answers ? "on" : "off"}
-          setValue={(value) => props.setAnswers(value === "on")}
-          options={[
-            { value: "off", label: "None" },
-            ...(canGrantKeyPermission("ai-answers") ? [{ value: "on", label: "Allow" }] : [])
-          ]}
         />
       </Setting>
     </SettingsSection>

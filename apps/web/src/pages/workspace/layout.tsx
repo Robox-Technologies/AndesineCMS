@@ -31,7 +31,6 @@ import {
 } from "./side-panel";
 import { VerticalResizeHandle } from "./vertical-resize-handle";
 import { SnapshotErrorDialog } from "./snapshot-error-dialog";
-import { SearchDialog } from "./search-dialog";
 import { ExtensionLoader } from "#web/components/extensions/extension-loader";
 import { ExtensionMember } from "#web/components/extensions/extension-member";
 import { ExtensionNotices } from "#web/components/extensions/extension-notices";
@@ -115,7 +114,6 @@ const WorkspaceLayout: Component<RouteSectionProps> = (props) => {
   const md = createMediaQuery("(min-width: 768px)");
   const [, setSearchParams] = useSearchParams();
   const panel = usePrimaryPanel();
-  const [searchOpened, setSearchOpened] = createSignal(false);
   const [mobilePanel, setMobilePanel] = createSignal<PrimaryPanel>(panel());
   const [mobilePanelOpened, setMobilePanelOpened] = createSignal(false);
   const workspacePath = () => `/${params.workspaceID || ""}`;
@@ -156,15 +154,6 @@ const WorkspaceLayout: Component<RouteSectionProps> = (props) => {
     }
   };
   createEffect(() => {
-    const unregisterSearch = registerShortcuts(
-      {
-        "$mod+k": () => {
-          if (!isOffline()) setSearchOpened(true);
-          return true;
-        }
-      },
-      { ignore: () => false }
-    );
     const unregister = registerShortcuts({
       "$mod+,": () => {
         openPanel("settings");
@@ -173,7 +162,6 @@ const WorkspaceLayout: Component<RouteSectionProps> = (props) => {
     });
 
     onCleanup(() => {
-      unregisterSearch();
       unregister();
     });
   });
@@ -224,7 +212,6 @@ const WorkspaceLayout: Component<RouteSectionProps> = (props) => {
               <Menu
                 class="p-3 py-2"
                 activePanel={activePanel()}
-                openSearch={() => setSearchOpened(true)}
                 openPanel={openPanel}
                 direction="vertical"
               />
@@ -237,12 +224,7 @@ const WorkspaceLayout: Component<RouteSectionProps> = (props) => {
               }}
             >
               <div class="flex h-full w-full flex-col p-2">
-                <Menu
-                  activePanel={activePanel()}
-                  openSearch={() => setSearchOpened(true)}
-                  openPanel={openPanel}
-                  class="w-full px-1"
-                />
+                <Menu activePanel={activePanel()} openPanel={openPanel} class="w-full px-1" />
                 <SidePanel />
                 <ProfileMenu class="p-1" />
               </div>
@@ -275,12 +257,7 @@ const WorkspaceLayout: Component<RouteSectionProps> = (props) => {
                 class="min-h-12 relative grid grid-flow-col auto-cols-fr items-center overflow-hidden rounded-2xl"
                 aria-label="Workspace navigation"
               >
-                <Menu
-                  activePanel={activePanel()}
-                  openSearch={() => setSearchOpened(true)}
-                  openPanel={openPanel}
-                  bottomNavigation
-                />
+                <Menu activePanel={activePanel()} openPanel={openPanel} bottomNavigation />
                 <ProfileMenu class="h-full w-full p-0" compact />
               </nav>
             </div>
@@ -307,10 +284,6 @@ const WorkspaceLayout: Component<RouteSectionProps> = (props) => {
             <SidePanel selectedPanel={mobilePanel()} />
           </div>
         </Dropdown>
-        <SearchDialog
-          opened={searchOpened() && !isOffline()}
-          onClose={() => setSearchOpened(false)}
-        />
         <SnapshotErrorDialog />
         <Show when={config.PUBLIC_EXTENSIONS_ENABLED}>
           <ExtensionMember />

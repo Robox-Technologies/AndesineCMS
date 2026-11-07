@@ -102,7 +102,7 @@ const resolveKeyScope = async (workspaceID: string, input: KeyScopeInput): Promi
     input.permissions.every((permission) => publishablePermissions.includes(permission));
 
   if (!hasValidPermissions) {
-    throw badRequest("Publishable keys have read:publishing, and optionally ai-answers.");
+    throw badRequest("Publishable keys have read:publishing only.");
   }
 
   if (!allowedOrigins.length) throw badRequest("Publishable keys need an allowed origin.");

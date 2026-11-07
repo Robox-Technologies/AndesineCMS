@@ -2,16 +2,9 @@ import { type AuthorizationRequirements } from "../permissions/requirements";
 import { oc } from "@orpc/contract";
 import { commonErrors } from "./errors";
 
-interface AIUsage {
-  kind: "answer" | "semanticSearch";
-  /** Gets the validated input. */
-  when?(input: never): boolean;
-}
-
 interface ORPCMeta {
   example?: Record<string, unknown>;
   requireWorkspace?: boolean;
-  aiUsage?: AIUsage;
   required?: AuthorizationRequirements;
   /** Publishable keys can call the operation, from their allowed origins. */
   publishable?: boolean;
@@ -50,4 +43,4 @@ export {
   extensionContract,
   isPublicAPI
 };
-export type { AIUsage, ORPCMeta };
+export type { ORPCMeta };

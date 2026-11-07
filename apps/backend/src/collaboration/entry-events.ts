@@ -1,6 +1,5 @@
 import { toEntryID, toWorkspaceID } from "@andesine/contracts/primitives";
 import { emitEntryEvent, emitPublishingEntryContentUpdates } from "#backend/events";
-import { enqueueCurrentEntrySync } from "#backend/lib/queue";
 
 interface StoredEntry {
   contentChanged: boolean;
@@ -39,10 +38,6 @@ const emitStoredEntryUpdates = (stored: StoredEntry): void => {
   }
 
   if (stored.contentChanged || stored.title !== null) {
-    void enqueueCurrentEntrySync({
-      workspaceID: toWorkspaceID(stored.entry.workspaceID),
-      entryIDs: [toEntryID(stored.entry.id)]
-    });
   }
 };
 

@@ -8,15 +8,14 @@ interface GrantChanges {
 }
 
 const RESOURCE_LABELS: Record<string, string> = {
-  "entries": "entries",
-  "versions": "versions",
-  "publishing": "publishing",
-  "collections": "collections",
-  "memberships": "people",
-  "roles": "roles",
-  "webhooks": "webhooks",
-  "ai-answers": "AI answers",
-  "restricted_collections": "restricted collections"
+  entries: "entries",
+  versions: "versions",
+  publishing: "publishing",
+  collections: "collections",
+  memberships: "people",
+  roles: "roles",
+  webhooks: "webhooks",
+  restricted_collections: "restricted collections"
 };
 
 /** A permission in the words of the API key settings, e.g. “Read entries”, “Manage roles”. */
@@ -25,7 +24,6 @@ const describeExtensionPermission = (permission: ExtensionPermission): string =>
     ? ["Read", permission.slice(5)]
     : ["Manage", permission];
 
-  if (permission === "ai-answers") return "Generate AI answers";
   if (permission === "publishable-keys") return "Create publishable keys for published content";
 
   return `${action} ${RESOURCE_LABELS[resource] ?? resource}`;

@@ -108,9 +108,9 @@
       "types": "./src/schema/index.ts",
       "default": "./src/schema/index.ts"
     },
-    "./search": {
-      "types": "./src/search/index.ts",
-      "default": "./src/search/index.ts"
+    "./property-filters": {
+      "types": "./src/property-filters/index.ts",
+      "default": "./src/property-filters/index.ts"
     },
     "./type-metadata": {
       "types": "./src/type-metadata/index.ts",

@@ -4,10 +4,8 @@ import {
   schemaMigrationEntries,
   schemaMigrations
 } from "@andesine/server/database";
-import { createCurrentEntrySyncJobs, createPublishedEntrySyncJobs } from "@andesine/server/queue";
 import {
   toCollectionID,
-  toEntryID,
   toSchemaID,
   toSchemaMigrationID,
   toUUID,
@@ -114,51 +112,6 @@ const publishMigrationStatus = async (
       migrationID: input.migrationID
     });
   }
-};
-const enqueueEntrySync = async (
-  entryIDs: string[],
-  workspaceID: string,
-  queue: Queue
-): Promise<void> => {
-  const syncInput = {
-    workspaceID: toWorkspaceID(workspaceID),
-    entryIDs: entryIDs.map(toEntryID)
-  };
-  const jobs = [
-    ...createCurrentEntrySyncJobs(syncInput),
-    ...createPublishedEntrySyncJobs(syncInput)
-  ];
-
-  if (jobs.length === 0) return;
-
-  try {
-    await queue.addBulk(jobs);
-  } catch (error) {
-    console.error("Failed to submit migrated entries for search indexing", {
-      error,
-      entryCount: jobs.length,
-      workspaceID
-    });
-  }
-};
-const getChangedCompletedEntryIDs = async (migrationID: string): Promise<string[]> => {
-  const entries = await db
-    .select({
-      entryID: schemaMigrationEntries.entryID,
-      sourceHash: schemaMigrationEntries.sourceHash,
-      targetHash: schemaMigrationEntries.targetHash
-    })
-    .from(schemaMigrationEntries)
-    .where(
-      and(
-        eq(schemaMigrationEntries.migrationID, migrationID),
-        eq(schemaMigrationEntries.status, "completed")
-      )
-    );
-
-  return entries
-    .filter(({ sourceHash, targetHash }) => sourceHash !== targetHash)
-    .map(({ entryID }) => entryID);
 };
 const failMigration = async (
   input: {
@@ -356,14 +309,7 @@ const reconcileFailedSchemaMigrationJob = async (
   if (!migration || migration.status === "failed") return;
 
   if (migration.status === "completed") {
-    const changedEntryIDs = [
-      ...(await getChangedCompletedEntryIDs(migrationID)),
-      ...(migration.entryMove ? [migration.entryMove.entryID] : []),
-      ...(migration.collectionMove?.entryIDs || [])
-    ];
-
     await publishSchemaDeletion(migration, dependencies.publish);
-    await enqueueEntrySync(changedEntryIDs, workspaceID, dependencies.queue);
     await publishMigrationRecoveryVersionEvents(migrationID, workspaceID, dependencies.publish);
     return;
   }
@@ -372,7 +318,7 @@ const reconcileFailedSchemaMigrationJob = async (
     .select({ collectionID: schemaMigrationCollections.collectionID })
     .from(schemaMigrationCollections)
     .where(eq(schemaMigrationCollections.migrationID, migrationID));
-  const rolledBackEntryIDs = await failMigration(
+  await failMigration(
     {
       collectionIDs: collectionRows.map(({ collectionID }) => collectionID),
       moveSourceCollectionID: getMoveSourceCollectionID(migration),
@@ -386,8 +332,6 @@ const reconcileFailedSchemaMigrationJob = async (
     },
     dependencies
   );
-
-  await enqueueEntrySync(rolledBackEntryIDs, workspaceID, dependencies.queue);
 };
 const executeSchemaMigration = async (
   input: ExecuteSchemaMigrationInput,
@@ -405,14 +349,7 @@ const executeSchemaMigration = async (
   if (!migration || migration.status === "failed") return;
 
   if (migration.status === "completed") {
-    const changedEntryIDs = [
-      ...(await getChangedCompletedEntryIDs(migrationID)),
-      ...(migration.entryMove ? [migration.entryMove.entryID] : []),
-      ...(migration.collectionMove?.entryIDs || [])
-    ];
-
     await publishSchemaDeletion(migration, dependencies.publish);
-    await enqueueEntrySync(changedEntryIDs, workspaceID, dependencies.queue);
     return;
   }
 
@@ -423,7 +360,7 @@ const executeSchemaMigration = async (
   const collectionIDs = collectionRows.map(({ collectionID }) => collectionID);
 
   if (migration.status === "rolling_back") {
-    const rolledBackEntryIDs = await failMigration(
+    await failMigration(
       {
         collectionIDs,
         moveSourceCollectionID: getMoveSourceCollectionID(migration),
@@ -438,7 +375,6 @@ const executeSchemaMigration = async (
       dependencies
     );
 
-    await enqueueEntrySync(rolledBackEntryIDs, workspaceID, dependencies.queue);
     return;
   }
 
@@ -476,11 +412,6 @@ const executeSchemaMigration = async (
     dependencies.publish
   );
 
-  const changedEntryIDs = [
-    ...(await getChangedCompletedEntryIDs(migrationID)),
-    ...(migration.entryMove ? [migration.entryMove.entryID] : []),
-    ...(migration.collectionMove?.entryIDs || [])
-  ];
   const entryRows = await db
     .select({ entryID: schemaMigrationEntries.entryID })
     .from(schemaMigrationEntries)
@@ -506,8 +437,6 @@ const executeSchemaMigration = async (
       if (result.processed) {
         processedEntries += 1;
 
-        if (result.changed) changedEntryIDs.push(result.entryID);
-
         await publishMigrationStatus(
           {
             collectionIDs,
@@ -528,7 +457,6 @@ const executeSchemaMigration = async (
 
     await activateMigration(migrationID, workspaceID);
     await publishSchemaDeletion(migration, dependencies.publish);
-    await enqueueEntrySync(changedEntryIDs, workspaceID, dependencies.queue);
     await publishMigrationRecoveryVersionEvents(migrationID, workspaceID, dependencies.publish);
     await publishMigrationStatus(
       {
@@ -546,7 +474,7 @@ const executeSchemaMigration = async (
   } catch (error) {
     if (!input.rollbackOnFailure) throw error;
 
-    const rolledBackEntryIDs = await failMigration(
+    await failMigration(
       {
         collectionIDs,
         moveSourceCollectionID: getMoveSourceCollectionID(migration),
@@ -560,8 +488,6 @@ const executeSchemaMigration = async (
       },
       dependencies
     );
-
-    await enqueueEntrySync(rolledBackEntryIDs, workspaceID, dependencies.queue);
   }
 };
 

@@ -1,7 +1,8 @@
 import type { DefaultJobOptions } from "bullmq";
 
-const SEARCH_INDEXING_QUEUE_NAME = "search-indexing";
-const SEARCH_INDEXING_DEFAULT_JOB_OPTIONS = {
+// The queue kept the name it had when it only held search indexing jobs, so queued jobs survive.
+const BACKGROUND_QUEUE_NAME = "search-indexing";
+const BACKGROUND_JOB_OPTIONS = {
   attempts: 5,
   backoff: {
     type: "exponential",
@@ -17,4 +18,4 @@ const SEARCH_INDEXING_DEFAULT_JOB_OPTIONS = {
   }
 } satisfies DefaultJobOptions;
 
-export { SEARCH_INDEXING_DEFAULT_JOB_OPTIONS, SEARCH_INDEXING_QUEUE_NAME };
+export { BACKGROUND_JOB_OPTIONS, BACKGROUND_QUEUE_NAME };

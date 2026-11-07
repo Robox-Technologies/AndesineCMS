@@ -1,4 +1,4 @@
-import { assetStatusType, assetAnalysisStatusType, assetFileFormatType } from "../../assets/values";
+import { assetStatusType, assetFileFormatType } from "../../assets/values";
 import { assetDeliveryVariants } from "../../assets/variants";
 import { publicID } from "../../primitives/id";
 import * as z from "zod";
@@ -7,20 +7,15 @@ const assetVariantType = z.enum(assetDeliveryVariants);
 const assetHeadersType = z.object({
   "Cache-Control": z.literal("private, no-store")
 });
-const assetSearchResultType = z.object({
+/** An image already in the workspace with the same content, found when importing a URL. */
+const assetDuplicateType = z.object({
   assetID: publicID("ast"),
   entryID: publicID("ent"),
   entryName: z.string(),
   filename: z.string(),
-  description: z.string(),
   thumbnailURL: z.url(),
   width: z.number(),
   height: z.number()
-});
-const assetAnalysisType = z.object({
-  status: assetAnalysisStatusType,
-  description: z.string().nullable(),
-  extractedText: z.string().nullable()
 });
 const assetFileType = z.object({
   variant: assetVariantType,
@@ -36,7 +31,6 @@ const assetDetailsType = z.object({
   filename: z.string(),
   status: assetStatusType,
   failureReason: z.string().nullable(),
-  analysis: assetAnalysisType.nullable(),
   files: z.array(assetFileType)
 });
 const assetUploadRegistrationType = z.object({
@@ -46,12 +40,10 @@ const assetUploadRegistrationType = z.object({
 
 export {
   assetStatusType,
-  assetAnalysisStatusType,
   assetFileFormatType,
   assetVariantType,
   assetHeadersType,
-  assetSearchResultType,
-  assetAnalysisType,
+  assetDuplicateType,
   assetFileType,
   assetDetailsType,
   assetUploadRegistrationType

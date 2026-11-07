@@ -9,12 +9,6 @@ import {
   emitVersionCreationEvents
 } from "#backend/events";
 import { type CommitPublishingSnapshotResult } from "#backend/lib/publishing";
-import {
-  enqueueCurrentCollectionSync,
-  enqueueCurrentEntrySync,
-  enqueuePublishedChannelPurge,
-  enqueuePublishedEntrySync
-} from "#backend/lib/queue";
 import { authorized } from "#backend/lib/transport/middleware/authorized";
 import { Publishing } from "#backend/services/publishing";
 import { ORPCError } from "@orpc/server";
@@ -25,10 +19,6 @@ interface PublishingSnapshotUpdateInput {
   memberID?: string;
   snapshot: CommitPublishingSnapshotResult | null;
   workspaceID: string;
-}
-interface PublishResult {
-  publishedEntries: number;
-  snapshot: CommitPublishingSnapshotResult | null;
 }
 const getContributorIDs = (auth: SessionData): string[] => {
   const memberID = getUserAuthorization(auth)?.memberID;
@@ -51,14 +41,6 @@ const handlePublishingSnapshotUpdate = async (
     previousSnapshotID: snapshot.previousSnapshotID,
     snapshotID: snapshot.snapshotID
   });
-  await enqueuePublishedEntrySync({
-    workspaceID: input.workspaceID,
-    entryIDs: snapshot.searchSyncEntryIDs
-  });
-};
-const trackPublish = (auth: SessionData, result: PublishResult): void => {
-  if (result.snapshot?.created && result.publishedEntries > 0) {
-  }
 };
 const handlers = api.publishing;
 const authorizedHandlers = handlers.use(authorized);
@@ -179,7 +161,6 @@ const publishingRouter = handlers.router({
       memberID: getUserAuthorization(context.auth)?.memberID,
       snapshot: result.snapshot
     });
-    trackPublish(context.auth, result);
 
     return { publishedEntries: result.publishedEntries };
   }),
@@ -211,7 +192,6 @@ const publishingRouter = handlers.router({
         memberID: getUserAuthorization(context.auth)?.memberID,
         snapshot: result.snapshot
       });
-      trackPublish(context.auth, result);
 
       return { publishedEntries: result.publishedEntries };
     }
@@ -293,7 +273,6 @@ const publishingRouter = handlers.router({
       memberID: getUserAuthorization(context.auth)?.memberID,
       snapshot: result.snapshot
     });
-    trackPublish(context.auth, result);
   }),
   bulkPublishEntries: authorizedHandlers.bulkPublishEntries.handler(async ({ context, input }) => {
     const result = await Publishing.Entries.publish({
@@ -322,7 +301,6 @@ const publishingRouter = handlers.router({
       memberID: getUserAuthorization(context.auth)?.memberID,
       snapshot: result.snapshot
     });
-    trackPublish(context.auth, result);
   }),
   unpublishEntry: authorizedHandlers.unpublishEntry.handler(async ({ context, input }) => {
     const result = await Publishing.Entries.unpublish({
@@ -539,21 +517,6 @@ const publishingRouter = handlers.router({
         ...result.movedEntryIDs
       ])
     ];
-    const affectedCollectionIDs = [
-      ...new Set([
-        ...result.deletedCollectionIDs,
-        ...result.restoredCollectionIDs,
-        ...result.updatedCollectionIDs,
-        ...result.movedCollectionIDs
-      ])
-    ];
-
-    await Promise.all([
-      enqueueCurrentEntrySync({ workspaceID, entryIDs: affectedEntryIDs }),
-      ...affectedCollectionIDs.map((collectionID) => {
-        return enqueueCurrentCollectionSync({ workspaceID, collectionID });
-      })
-    ]);
 
     return {
       affectedEntryIDs,
@@ -623,14 +586,10 @@ const publishingRouter = handlers.router({
     return channel;
   }),
   deleteChannel: authorizedHandlers.deleteChannel.handler(async ({ context, input }) => {
-    const { channelID } = await Publishing.Channels.delete({
+    await Publishing.Channels.delete({
       auth: context.auth,
       code: input.code,
       expectedSnapshotID: input.expectedSnapshotID
-    });
-    await enqueuePublishedChannelPurge({
-      workspaceID: context.auth.workspaceID,
-      channelID
     });
 
     emitPublishingEvent(context.auth.workspaceID, {

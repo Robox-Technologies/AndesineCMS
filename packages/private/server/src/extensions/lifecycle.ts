@@ -20,7 +20,7 @@ import {
   createWebhookRecorder,
   type WebhookEventData
 } from "@andesine/server/webhooks/recording";
-import { and, arrayContains, eq, isNull, sql } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import { type WebhookRetentionPolicy } from "../webhooks/retention";
 import { isDeepStrictEqual } from "node:util";
 import { getMissingConfiguration } from "./configuration";
@@ -170,18 +170,7 @@ const syncManagedKeys = async (
 
   if (!canKeepKeys) {
     await database.delete(apiKeys).where(eq(apiKeys.extensionID, extension.id));
-
-    return;
   }
-
-  if (isGranted("ai-answers")) return;
-
-  await database
-    .update(apiKeys)
-    .set({ permissions: sql`array_remove(${apiKeys.permissions}, 'ai-answers')` })
-    .where(
-      and(eq(apiKeys.extensionID, extension.id), arrayContains(apiKeys.permissions, ["ai-answers"]))
-    );
 };
 /** Lifecycle operations, bound to the retention policy of the running app (backend or worker). */
 const createExtensionLifecycle = (options: ExtensionLifecycleOptions): ExtensionLifecycle => {

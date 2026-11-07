@@ -1,5 +1,3 @@
-import { createComponent } from "solid-js";
-import { ImagePicker } from "../image-search";
 import type { EditorImageAsset, EditorImages } from "@andesine/editor";
 import { client } from "#web/lib/api";
 import { fromUUID, generateUUID } from "#web/lib/primitives";
@@ -69,9 +67,6 @@ const createEntryImages = (options: EntryImagesOptions): EditorImages => {
 
   return {
     enabled,
-    renderPicker: (props) => {
-      return createComponent(ImagePicker, { ...props, workspaceID: options.workspaceID });
-    },
     async load(assetID, signal, onCached) {
       signal.throwIfAborted();
 
@@ -161,11 +156,7 @@ const createEntryImages = (options: EntryImagesOptions): EditorImages => {
       assertEnabled();
 
       if (onDuplicate) {
-        const { body: duplicates } = await client.assets.search(
-          { query: "", checksum, limit: 1 },
-          { context, signal }
-        );
-        const duplicate = duplicates[0];
+        const duplicate = await client.assets.findDuplicate({ checksum }, { context, signal });
 
         signal.throwIfAborted();
         if (duplicate) {

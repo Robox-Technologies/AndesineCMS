@@ -34,14 +34,7 @@ import { getScopeItems } from "../webhook/configuration";
 import { BrowserAccessSection, originPattern } from "./browser-access-section";
 
 type Resource =
-  | "ai-answers"
-  | "collections"
-  | "entries"
-  | "memberships"
-  | "publishing"
-  | "roles"
-  | "versions"
-  | "webhooks";
+  "collections" | "entries" | "memberships" | "publishing" | "roles" | "versions" | "webhooks";
 type ResourceAccess = Record<Resource, AccessLevel>;
 
 const resources: Array<{ id: Resource; label: string; description: string }> = [
@@ -55,11 +48,6 @@ const resources: Array<{ id: Resource; label: string; description: string }> = [
     id: "webhooks",
     label: "Webhooks",
     description: "View or manage webhooks"
-  },
-  {
-    id: "ai-answers",
-    label: "AI answers",
-    description: "Generate AI answers"
   }
 ];
 
@@ -80,8 +68,7 @@ const { accessToPermissions, permissionsToAccess } = createPermissionAccessMappe
     { id: "collections", read: "read:collections", write: "collections" },
     { id: "memberships", read: "read:memberships", write: "memberships" },
     { id: "roles", read: "read:roles", write: "roles" },
-    { id: "webhooks", read: "read:webhooks", write: "webhooks" },
-    { id: "ai-answers", write: "ai-answers" }
+    { id: "webhooks", read: "read:webhooks", write: "webhooks" }
   ]
 });
 
@@ -115,7 +102,6 @@ const KeySettingsPage: Component = () => {
   const [resourceAccess, setResourceAccess] = createSignal<ResourceAccess>(permissionsToAccess([]));
   const [collections, setCollections] = createSignal<Webhook["collections"]>({ mode: "all" });
   const [allowedOrigins, setAllowedOrigins] = createSignal<string[]>([]);
-  const [answers, setAnswers] = createSignal(false);
   const [revealedKey, setRevealedKey] = createSignal<{ value: string; kind: KeyKind }>();
   const { createKeyMutation, updateKeyMutation } = useKeyMutations({
     keyID,
@@ -133,11 +119,11 @@ const KeySettingsPage: Component = () => {
       updateKeyMutation.isPending
     );
   };
-  // Publishable keys always read published content, and can answer questions about it.
+  // Publishable keys only read published content.
   const permissions = (): KeyPermission[] => {
     if (!publishable()) return accessToPermissions(resourceAccess());
 
-    return answers() ? ["read:publishing", "ai-answers"] : ["read:publishing"];
+    return ["read:publishing"];
   };
   const permissionsChanged = createMemo(() => {
     const currentPermissions = key()?.permissions;
@@ -201,7 +187,6 @@ const KeySettingsPage: Component = () => {
           : { mode: "all" }
       );
       setAllowedOrigins(currentKey.allowedOrigins);
-      setAnswers(currentKey.permissions.includes("ai-answers"));
     }
   });
 
@@ -262,10 +247,8 @@ const KeySettingsPage: Component = () => {
             disabled={disabled()}
             collections={collections()}
             allowedOrigins={allowedOrigins()}
-            answers={answers()}
             setCollections={setCollections}
             setAllowedOrigins={setAllowedOrigins}
-            setAnswers={setAnswers}
           />
         </Show>
         <Show when={!publishable()}>
@@ -287,13 +270,7 @@ const KeySettingsPage: Component = () => {
                         [resource.id]: value as AccessLevel
                       }));
                     }}
-                    options={(resource.id === "ai-answers"
-                      ? [
-                          { value: "default" as const, label: "None" },
-                          { value: "write" as const, label: "Allow" }
-                        ]
-                      : accessLevels
-                    ).filter(
+                    options={accessLevels.filter(
                       (option) =>
                         option.value === "default" ||
                         canGrantKeyPermission(

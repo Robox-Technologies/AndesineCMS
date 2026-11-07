@@ -1,7 +1,4 @@
-import {
-  SEARCH_INDEXING_DEFAULT_JOB_OPTIONS,
-  SEARCH_INDEXING_QUEUE_NAME
-} from "@andesine/server/queue";
+import { BACKGROUND_JOB_OPTIONS, BACKGROUND_QUEUE_NAME } from "@andesine/server/queue";
 import { config } from "#backend/lib/config";
 import { Queue, createNodeRedisClient } from "bullmq";
 import { createClient } from "redis";
@@ -15,21 +12,21 @@ queueRedisClient.on("error", (error) => {
 await queueRedisClient.connect();
 
 const queueRedisConnection = createNodeRedisClient(queueRedisClient);
-const searchIndexingQueue = new Queue(SEARCH_INDEXING_QUEUE_NAME, {
+const backgroundQueue = new Queue(BACKGROUND_QUEUE_NAME, {
   connection: queueRedisConnection,
-  defaultJobOptions: SEARCH_INDEXING_DEFAULT_JOB_OPTIONS,
+  defaultJobOptions: BACKGROUND_JOB_OPTIONS,
   skipWaitingForReady: true
 });
 const closeQueues = async (): Promise<void> => {
-  await searchIndexingQueue.close();
+  await backgroundQueue.close();
 
   if (queueRedisClient.isOpen) {
     await queueRedisConnection.quit();
   }
 };
 
-searchIndexingQueue.on("error", (error) => {
-  console.error("Search indexing queue error", { error });
+backgroundQueue.on("error", (error) => {
+  console.error("Background queue error", { error });
 });
 
-export { closeQueues, searchIndexingQueue };
+export { closeQueues, backgroundQueue };

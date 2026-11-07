@@ -15,13 +15,12 @@ const keyPermissionType = z.enum([
   "roles",
   "read:roles",
   "webhooks",
-  "read:webhooks",
-  "ai-answers"
+  "read:webhooks"
 ]);
 /** A secret key stays on servers; a publishable key is safe in browsers, for published content. */
 const keyKindType = z.enum(["secret", "publishable"]);
-/** Permissions that a publishable key can have. It always needs `read:publishing`. */
-const publishableKeyPermissionType = z.enum(["read:publishing", "ai-answers"]);
+/** Permissions that a publishable key can have. */
+const publishableKeyPermissionType = z.enum(["read:publishing"]);
 /** An origin without a path, e.g. `https://docs.example.com`. */
 const keyOriginType = z
   .string()

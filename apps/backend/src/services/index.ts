@@ -6,7 +6,6 @@ export * from "./groups";
 export * from "./sync";
 export * from "./keys";
 export * from "./roles";
-export * from "./search";
 export * from "./schemas";
 export * from "./memberships";
 export * from "./publishing";

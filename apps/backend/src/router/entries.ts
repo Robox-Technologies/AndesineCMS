@@ -7,7 +7,6 @@ import {
   emitVersionEvent
 } from "#backend/events";
 import { toSchemaMigrationID } from "@andesine/contracts/primitives";
-import { enqueueCurrentEntrySync, enqueuePublishedEntrySync } from "#backend/lib/queue";
 import { authorized } from "#backend/lib/transport/middleware/authorized";
 import { idempotent } from "#backend/lib/transport/middleware/idempotent";
 import { toVersionSummary } from "#backend/lib/versioning/details";
@@ -47,10 +46,6 @@ const entriesRouter = handlers.router({
       entries: publishingEntries,
       memberID: getUserAuthorization(context.auth)?.memberID
     });
-    await enqueueCurrentEntrySync({
-      workspaceID: context.auth.workspaceID,
-      entryIDs: [newEntry.id]
-    });
 
     return newEntry;
   }),
@@ -65,16 +60,6 @@ const entriesRouter = handlers.router({
       data: { ids: entryIDs },
       memberID: getUserAuthorization(context.auth)?.memberID
     });
-    await Promise.all([
-      enqueueCurrentEntrySync({
-        workspaceID: context.auth.workspaceID,
-        entryIDs
-      }),
-      enqueuePublishedEntrySync({
-        workspaceID: context.auth.workspaceID,
-        entryIDs
-      })
-    ]);
   }),
   delete: authorizedHandlers.delete.handler(async ({ context, input }) => {
     const { entryIDs } = await Entries.delete({
@@ -90,16 +75,6 @@ const entriesRouter = handlers.router({
       action: "entry:delete",
       data: { ids: entryIDs }
     });
-    await Promise.all([
-      enqueueCurrentEntrySync({
-        workspaceID: context.auth.workspaceID,
-        entryIDs
-      }),
-      enqueuePublishedEntrySync({
-        workspaceID: context.auth.workspaceID,
-        entryIDs
-      })
-    ]);
   }),
   update: authorizedHandlers.update.handler(async ({ context, input }) => {
     const memberID = getUserAuthorization(context.auth)?.memberID;
@@ -131,10 +106,6 @@ const entriesRouter = handlers.router({
       action: "entry:update",
       data: { id: input.id, name: input.name! },
       memberID
-    });
-    await enqueueCurrentEntrySync({
-      workspaceID: context.auth.workspaceID,
-      entryIDs: [input.id]
     });
 
     return { hash: titleHash };
@@ -194,19 +165,6 @@ const entriesRouter = handlers.router({
       memberID: getUserAuthorization(context.auth)?.memberID
     });
 
-    if (targetsCollection) {
-      await Promise.all([
-        enqueueCurrentEntrySync({
-          workspaceID: context.auth.workspaceID,
-          entryIDs: [input.id]
-        }),
-        enqueuePublishedEntrySync({
-          workspaceID: context.auth.workspaceID,
-          entryIDs: [input.id]
-        })
-      ]);
-    }
-
     if (result.publishingEntries.length > 0) {
       emitPublishingEntryUpdates({
         workspaceID: context.auth.workspaceID,
@@ -245,15 +203,6 @@ const entriesRouter = handlers.router({
         },
         memberID
       });
-    }
-
-    if (changedIDs.length > 0) {
-      const entryIDs = changedIDs.map(({ id }) => id);
-
-      await Promise.all([
-        enqueueCurrentEntrySync({ workspaceID: context.auth.workspaceID, entryIDs }),
-        enqueuePublishedEntrySync({ workspaceID: context.auth.workspaceID, entryIDs })
-      ]);
     }
 
     if (publishingEntries.length > 0) {

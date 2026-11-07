@@ -1,19 +1,14 @@
 import { createAssetStorage } from "@andesine/server/assets";
 import {
-  ASSET_ANALYSIS_JOB_NAME,
   ASSET_PROCESS_JOB_NAME,
   PROFILE_IMAGE_JOB_NAME,
   type ProfileImageJobData,
   type AssetProcessJobData,
-  SEARCH_INDEXING_DEFAULT_JOB_OPTIONS,
-  SEARCH_INDEXING_QUEUE_NAME,
+  BACKGROUND_JOB_OPTIONS,
+  BACKGROUND_QUEUE_NAME,
   SCHEMA_MIGRATION_JOB_NAME,
   type SchemaMigrationJobData
 } from "@andesine/server/queue";
-import { ensureSearchCollections } from "@andesine/server/search";
-import { searchCollectionDefinitions, typesenseClient } from "./search/client";
-import { indexAssetSearch } from "./assets/search";
-import { analyzeAsset, scheduleAssetAnalyses } from "./assets/analyze";
 import { processProfileImage } from "./assets/process-profile";
 import { processAsset } from "./assets/process";
 import { maintainAssets } from "./assets/maintenance";
@@ -26,8 +21,6 @@ import { startWebhookScheduler } from "./webhooks/scheduler";
 import { startWebhookConsumer } from "./webhooks/consumer";
 import { startWebhookMaintenance } from "./webhooks/maintenance";
 import { removeUnusedOAuthClients } from "./oauth/maintenance";
-import { createCurrentSearchJobHandlers } from "./search/current";
-import { createPublishedSearchJobHandlers } from "./search/published";
 import {
   createSchemaMigrationJobHandlers,
   recoverAbandonedSchemaMigrations,
@@ -41,6 +34,8 @@ import {
 
 const MAINTENANCE_QUEUE_NAME = "maintenance";
 const MAINTENANCE_INTERVAL_MS = 60_000;
+// Search indexing and image analysis were removed; their schedulers may still exist in Redis.
+const RETIRED_MAINTENANCE_JOBS = ["asset-search-indexing", "asset-analysis-recovery"];
 const queueRedisClient = createClient({ url: config.QUEUE_REDIS_URL });
 
 queueRedisClient.on("error", (error) => {
@@ -51,34 +46,26 @@ await queueRedisClient.connect();
 
 const queueRedisConnection = createNodeRedisClient(queueRedisClient);
 const eventsRedisClient = createClient({ url: config.REDIS_URL });
-const searchIndexingQueue = new Queue(SEARCH_INDEXING_QUEUE_NAME, {
+const backgroundQueue = new Queue(BACKGROUND_QUEUE_NAME, {
   connection: queueRedisConnection,
-  defaultJobOptions: SEARCH_INDEXING_DEFAULT_JOB_OPTIONS,
+  defaultJobOptions: BACKGROUND_JOB_OPTIONS,
   skipWaitingForReady: true
 });
 const maintenanceQueue = new Queue(MAINTENANCE_QUEUE_NAME, {
   connection: queueRedisConnection,
-  defaultJobOptions: SEARCH_INDEXING_DEFAULT_JOB_OPTIONS,
+  defaultJobOptions: BACKGROUND_JOB_OPTIONS,
   skipWaitingForReady: true
 });
-const jobDependencies = {
-  queue: searchIndexingQueue,
-  typesense: typesenseClient
-};
 const publishEvent = (channel: string, message: string) => {
   return eventsRedisClient.publish(channel, message);
 };
 const schemaMigrationDependencies = {
-  queue: searchIndexingQueue,
+  queue: backgroundQueue,
   publish: publishEvent
 };
-const jobHandlers = new Map([
-  ...createCurrentSearchJobHandlers(jobDependencies),
-  ...createPublishedSearchJobHandlers(jobDependencies),
-  ...createSchemaMigrationJobHandlers(schemaMigrationDependencies)
-]);
+const jobHandlers = new Map([...createSchemaMigrationJobHandlers(schemaMigrationDependencies)]);
 const maintenanceHandlers = new Map([
-  ["schema-migration-recovery", () => recoverAbandonedSchemaMigrations(searchIndexingQueue)],
+  ["schema-migration-recovery", () => recoverAbandonedSchemaMigrations(backgroundQueue)],
   ["oauth-client-cleanup", removeUnusedOAuthClients]
 ]);
 const maintenanceIntervals = new Map<string, number>([["oauth-client-cleanup", 60 * 60 * 1000]]);
@@ -94,25 +81,16 @@ if (isExtensionRegistryEnabled()) {
 
 const assetStorage = createAssetStorage(config);
 if (assetStorage) {
-  maintenanceHandlers.set("asset-search-indexing", () => indexAssetSearch(typesenseClient));
-  jobHandlers.set(ASSET_ANALYSIS_JOB_NAME, (job) =>
-    analyzeAsset(job.data.assetID as string, assetStorage)
-  );
-  maintenanceHandlers.set("asset-analysis-recovery", () =>
-    scheduleAssetAnalyses(searchIndexingQueue)
-  );
   jobHandlers.set(PROFILE_IMAGE_JOB_NAME, (job) =>
     processProfileImage(job.data as unknown as ProfileImageJobData, assetStorage)
   );
   jobHandlers.set(ASSET_PROCESS_JOB_NAME, (job) =>
     processAsset(job.data as unknown as AssetProcessJobData, assetStorage)
   );
-  maintenanceHandlers.set("asset-maintenance", () =>
-    maintainAssets(searchIndexingQueue, assetStorage, typesenseClient)
-  );
+  maintenanceHandlers.set("asset-maintenance", () => maintainAssets(backgroundQueue, assetStorage));
 }
 const worker = new Worker(
-  SEARCH_INDEXING_QUEUE_NAME,
+  BACKGROUND_QUEUE_NAME,
   (job, token) => processJob(job, jobHandlers, token),
   {
     autorun: false,
@@ -221,10 +199,10 @@ const shutdown = (): Promise<void> => {
     await Promise.allSettled([...reconciliations]);
 
     try {
-      await searchIndexingQueue.close();
+      await backgroundQueue.close();
     } catch (error) {
       exitCode = 1;
-      console.error("Failed to close the search indexing queue", error);
+      console.error("Failed to close the background queue", error);
     }
 
     if (queueRedisClient.isOpen) {
@@ -262,22 +240,15 @@ process.on("SIGTERM", shutdown);
 process.on("SIGINT", shutdown);
 
 // Webhooks start independently; install shutdown handlers before waiting for
-// Redis, event messaging, or search initialization.
+// Redis or event messaging.
 const startBackgroundWorkers = async (): Promise<void> => {
-  const [, , , outdatedSearchAliases] = await Promise.all([
+  await Promise.all([
     worker.waitUntilReady(),
     maintenanceWorker.waitUntilReady(),
-    eventsRedisClient.connect(),
-    ensureSearchCollections(typesenseClient, searchCollectionDefinitions)
+    eventsRedisClient.connect()
   ]);
 
   if (shutdownPromise) return;
-
-  if (outdatedSearchAliases.length) {
-    console.warn("Search aliases point to older collections; run search:activate", {
-      aliases: outdatedSearchAliases
-    });
-  }
 
   // Set the shared limit before any replica starts consuming maintenance jobs.
   await maintenanceQueue.setGlobalConcurrency(1);
@@ -287,12 +258,12 @@ const startBackgroundWorkers = async (): Promise<void> => {
     await maintenanceQueue.upsertJobScheduler(
       name,
       { every: maintenanceIntervals.get(name) ?? MAINTENANCE_INTERVAL_MS },
-      { name, data: {}, opts: SEARCH_INDEXING_DEFAULT_JOB_OPTIONS }
+      { name, data: {}, opts: BACKGROUND_JOB_OPTIONS }
     );
   }
-  // A refresh scheduled before the registry was turned off would have no handler.
-  if (!maintenanceHandlers.has(EXTENSION_REGISTRY_JOB_NAME)) {
-    await maintenanceQueue.removeJobScheduler(EXTENSION_REGISTRY_JOB_NAME);
+  // Jobs scheduled by earlier versions, or before the registry was turned off, have no handler.
+  for (const name of [EXTENSION_REGISTRY_JOB_NAME, ...RETIRED_MAINTENANCE_JOBS]) {
+    if (!maintenanceHandlers.has(name)) await maintenanceQueue.removeJobScheduler(name);
   }
   if (shutdownPromise) return;
 

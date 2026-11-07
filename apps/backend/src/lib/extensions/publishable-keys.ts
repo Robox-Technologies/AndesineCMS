@@ -22,15 +22,9 @@ const assertKeyManager = (auth: SessionData): string => {
   return toUUID(auth.extension.extensionID);
 };
 const getManagedKeyPermissions = (auth: SessionData, answers: boolean): KeyPermission[] => {
-  if (!answers) return ["read:publishing"];
+  if (answers) throw new ORPCError("FORBIDDEN", { message: "AI answers aren't available" });
 
-  if (!auth.extension?.permissions.includes("ai-answers")) {
-    throw new ORPCError("FORBIDDEN", {
-      message: "AI answers need the extension's ai-answers permission"
-    });
-  }
-
-  return ["read:publishing", "ai-answers"];
+  return ["read:publishing"];
 };
 /** Keys never read restricted collections, so restricted access doesn't count. */
 const assertReadableCollections = async (

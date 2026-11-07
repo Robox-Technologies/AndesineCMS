@@ -7,10 +7,9 @@ import { api } from "./implement";
 const handlers = api.assets;
 const authorizedHandlers = handlers.use(authorized);
 const assetsRouter = handlers.router({
-  search: authorizedHandlers.search.handler(async ({ input, context }) => ({
-    headers: { "Cache-Control": "private, no-store" as const },
-    body: await Asset.search({ ...input, auth: context.auth })
-  })),
+  findDuplicate: authorizedHandlers.findDuplicate.handler(({ input, context }) => {
+    return Asset.findDuplicate({ ...input, auth: context.auth });
+  }),
   getProfile: handlers.getProfile.handler(async ({ input }) => ({
     headers: {
       "Cache-Control": "private, no-store" as const,

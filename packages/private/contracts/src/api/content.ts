@@ -1,4 +1,4 @@
-import { propertyFilterType } from "./schemas/search";
+import { propertyFilterType } from "./schemas/property-filters";
 import {
   collectionSelectorShape,
   publishedEntrySelectorShape,

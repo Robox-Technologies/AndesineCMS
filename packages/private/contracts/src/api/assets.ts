@@ -1,4 +1,3 @@
-import { MAX_SEARCH_RESULTS } from "../limits";
 import { schemaMigrationErrors, assetErrors } from "./errors";
 import { publicID } from "../primitives/id";
 import * as z from "zod";
@@ -6,51 +5,17 @@ import { authenticatedContract, baseContract, sessionContract } from "./base";
 import {
   assetDetailsType,
   assetHeadersType,
-  assetSearchResultType,
+  assetDuplicateType,
   assetStatusType,
   assetUploadRegistrationType
 } from "./schemas/assets";
 
 const createAssetsContract = (maxUploadBytes: number) => {
   return baseContract.prefix("/assets").router({
-    search: authenticatedContract
-      .route({
-        summary: "Search assets",
-        description:
-          "Finds workspace images by text or SHA-256 checksum. Semantic search defaults to true and uses 1 AI credit for a text query. Returns up to 50 results.",
-        tags: ["assets"],
-        method: "GET",
-        path: "/search",
-        outputStructure: "detailed"
-      })
-      .meta({ example: { query: "mountains", limit: 10 } })
-      .meta({ required: { session: true, key: ["read:entries", "read:collections"] } })
-      .meta({
-        aiUsage: {
-          kind: "semanticSearch",
-          // Only text queries make an embedding.
-          when: (input: { query: string; checksum?: string; semantic: boolean }) => {
-            return input.semantic && Boolean(input.query) && !input.checksum;
-          }
-        }
-      })
-      .input(
-        z.object({
-          query: z.string().trim().max(500).default(""),
-          checksum: z
-            .string()
-            .regex(/^[a-f0-9]{64}$/)
-            .optional(),
-          semantic: z.boolean().default(true),
-          limit: z.number().int().min(1).max(MAX_SEARCH_RESULTS).default(24)
-        })
-      )
-      .output(
-        z.object({
-          headers: assetHeadersType,
-          body: z.array(assetSearchResultType)
-        })
-      ),
+    findDuplicate: sessionContract
+      .meta({ required: { session: true } })
+      .input(z.object({ checksum: z.string().regex(/^[a-f0-9]{64}$/) }))
+      .output(assetDuplicateType.nullable()),
     getProfile: baseContract
       .route({ method: "GET", path: "/profiles/{assetID}", outputStructure: "detailed" })
       .input(z.object({ assetID: publicID("ast") }))
@@ -131,7 +96,7 @@ const createAssetsContract = (maxUploadBytes: number) => {
           headers: assetHeadersType,
           body: z.union([
             z.object({ assetID: publicID("ast") }),
-            z.object({ duplicate: assetSearchResultType })
+            z.object({ duplicate: assetDuplicateType })
           ])
         })
       ),

@@ -1,12 +1,10 @@
 export { DEFAULT_MAX_UPLOAD_BYTES } from "./values";
 export {
   assetStatusType,
-  assetAnalysisStatusType,
   assetFileFormatType,
   assetVariantType,
   assetHeadersType,
-  assetSearchResultType,
-  assetAnalysisType,
+  assetDuplicateType,
   assetFileType,
   assetDetailsType,
   assetUploadRegistrationType

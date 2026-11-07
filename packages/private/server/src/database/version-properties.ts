@@ -1,4 +1,4 @@
-import type { PropertyFilter } from "@andesine/contracts/search";
+import type { PropertyFilter } from "@andesine/contracts/property-filters";
 import { sql } from "drizzle-orm";
 import {
   bigint,

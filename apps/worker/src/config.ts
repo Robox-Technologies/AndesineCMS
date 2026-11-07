@@ -1,6 +1,5 @@
 import { encryptionConfigSchema } from "@andesine/server/security/config";
 import { webhookDestinationConfigSchema } from "@andesine/server/webhooks/destination/config";
-import { searchConfigSchema } from "@andesine/server/search/config";
 import { versionRetentionConfigSchema } from "@andesine/server/versioning/config";
 import { createWebhookRetentionPolicy } from "@andesine/server/webhooks/retention";
 import { assetConfigSchema } from "@andesine/server/assets/config";
@@ -14,7 +13,6 @@ const configSchema = z
     REDIS_URL: z.string().describe("Redis connection URL"),
     ...encryptionConfigSchema.shape,
     ...webhookDestinationConfigSchema.shape,
-    ...searchConfigSchema.omit({ SEARCH_ASK_REASONING_EFFORT: true }).shape,
     ...versionRetentionConfigSchema.shape
   })
   .extend({

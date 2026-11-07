@@ -5,24 +5,13 @@ import { webhookEndpointType } from "./webhooks";
 import { webhookDeliveryType, webhookRunType, webhookAttemptType } from "./webhook-deliveries";
 import { workspaceListItemType } from "../workspaces";
 import {
-  answerEventType,
-  publishedAnswerEventType,
-  publishedSearchResultItemType,
-  answerSourceType,
-  publishedAnswerSourceType,
-  askResultType,
-  publishedAskResultType,
-  historyMessageType,
   propertyFilterType,
   textPropertyFilterType,
   numberPropertyFilterType,
   booleanPropertyFilterType,
   datePropertyFilterType,
-  comparisonOperatorType,
-  propertyValueType,
-  searchResultItemType,
-  searchResultType
-} from "./search";
+  comparisonOperatorType
+} from "./property-filters";
 import { publicCollectionType } from "./collections";
 import { contentSchemaMetadataType, schemaRevisionType } from "../../schema/recorded";
 import {
@@ -98,13 +87,11 @@ import {
 import { paginationType } from "./pagination";
 import {
   assetDetailsType,
-  assetAnalysisType,
-  assetAnalysisStatusType,
   assetStatusType,
   assetFileType,
   assetFileFormatType,
   assetVariantType,
-  assetSearchResultType,
+  assetDuplicateType,
   assetUploadRegistrationType
 } from "./assets";
 import { memberDetailsType, inviteDetailsType, membershipInviteResultType } from "./memberships";
@@ -143,13 +130,6 @@ const publicSchemas = {
   TypeMetadataTree: { schema: typeMetadataTreeType, strategy: "output" },
   Identity: { schema: identityType, strategy: "output" },
   WorkspaceListItem: { schema: workspaceListItemType, strategy: "output" },
-  AnswerEvent: { schema: answerEventType, strategy: "output" },
-  PublishedAnswerEvent: { schema: publishedAnswerEventType, strategy: "output" },
-  AnswerSource: { schema: answerSourceType, strategy: "output" },
-  PublishedAnswerSource: { schema: publishedAnswerSourceType, strategy: "output" },
-  Answer: { schema: askResultType, strategy: "output" },
-  PublishedAnswer: { schema: publishedAskResultType, strategy: "output" },
-  AnswerHistoryMessage: { schema: historyMessageType, strategy: "input" },
   ContentSchemaMetadata: { schema: contentSchemaMetadataType, strategy: "output" },
   SchemaRevision: { schema: schemaRevisionType, strategy: "output" },
   ContentSchemaIssue: { schema: contentSchemaIssueType, strategy: "output" },
@@ -224,13 +204,11 @@ const publicSchemas = {
   EntryPropertyValue: { schema: entryPropertyValueType, strategy: "output" },
   Pagination: { schema: paginationType, strategy: "output" },
   Asset: { schema: assetDetailsType, strategy: "output" },
-  AssetAnalysis: { schema: assetAnalysisType, strategy: "output" },
-  AssetAnalysisStatus: { schema: assetAnalysisStatusType, strategy: "output" },
   AssetStatus: { schema: assetStatusType, strategy: "output" },
   AssetFile: { schema: assetFileType, strategy: "output" },
   AssetFileFormat: { schema: assetFileFormatType, strategy: "output" },
   AssetVariant: { schema: assetVariantType, strategy: "output" },
-  AssetSearchResult: { schema: assetSearchResultType, strategy: "output" },
+  AssetDuplicate: { schema: assetDuplicateType, strategy: "output" },
   AssetUploadRegistration: { schema: assetUploadRegistrationType, strategy: "output" },
   Membership: { schema: memberDetailsType, strategy: "output" },
   Invite: { schema: inviteDetailsType, strategy: "output" },
@@ -258,11 +236,7 @@ const publicSchemas = {
   NumberPropertyFilter: { schema: numberPropertyFilterType, strategy: "input" },
   BooleanPropertyFilter: { schema: booleanPropertyFilterType, strategy: "input" },
   DatePropertyFilter: { schema: datePropertyFilterType, strategy: "input" },
-  ComparisonOperator: { schema: comparisonOperatorType, strategy: "input" },
-  SearchPropertyValue: { schema: propertyValueType, strategy: "output" },
-  PublishedSearchResult: { schema: publishedSearchResultItemType, strategy: "output" },
-  SearchResult: { schema: searchResultItemType, strategy: "output" },
-  SearchResults: { schema: searchResultType, strategy: "output" }
+  ComparisonOperator: { schema: comparisonOperatorType, strategy: "input" }
 } satisfies NonNullable<OpenAPIGeneratorGenerateOptions["commonSchemas"]>;
 
 export { publicSchemas };

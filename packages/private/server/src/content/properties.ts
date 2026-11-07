@@ -2,7 +2,7 @@ import type {
   PropertyFilter,
   DatePropertyFilter,
   NumberPropertyFilter
-} from "@andesine/contracts/search";
+} from "@andesine/contracts/property-filters";
 import {
   getContentBlocks,
   type ContentProperty,

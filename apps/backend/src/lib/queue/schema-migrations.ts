@@ -21,8 +21,7 @@ import {
 } from "@andesine/contracts/primitives";
 import { ORPCError } from "@orpc/server";
 import { eq } from "drizzle-orm";
-import { searchIndexingQueue } from "./client";
-import { enqueueCurrentEntrySync, enqueuePublishedEntrySync } from "./search-indexing";
+import { backgroundQueue } from "./client";
 
 interface SubmitSchemaMigrationInput extends EffectiveSchemaChangePlan {
   prepareAffectedContent?(): Promise<void>;
@@ -40,7 +39,7 @@ const enqueueSchemaMigration = async (data: SchemaMigrationJobData): Promise<str
 
   for (let attempt = 1; attempt <= SCHEMA_MIGRATION_SUBMISSION_ATTEMPTS; attempt += 1) {
     try {
-      const queuedJob = await searchIndexingQueue.add(job.name, job.data, job.opts);
+      const queuedJob = await backgroundQueue.add(job.name, job.data, job.opts);
 
       return queuedJob.id || job.opts.jobId!;
     } catch (error) {
@@ -124,16 +123,11 @@ const submitSchemaMigration = async (input: SubmitSchemaMigrationInput): Promise
     });
 
     if (restoredMove) {
-      const syncInput = { workspaceID, entryIDs: [restoredMove.move.id] };
-
       emitEntryEvent(workspaceID, { action: "entry:move", data: restoredMove.move });
       emitPublishingEntryContentUpdates({ workspaceID, entries: [restoredMove.publishingContent] });
-      await Promise.all([enqueueCurrentEntrySync(syncInput), enqueuePublishedEntrySync(syncInput)]);
     }
 
     if (restoredCollectionMove) {
-      const syncInput = { workspaceID, entryIDs: restoredCollectionMove.entryIDs.map(toEntryID) };
-
       emitCollectionEvent(workspaceID, {
         action: "collection:move",
         data: restoredCollectionMove.move
@@ -142,7 +136,6 @@ const submitSchemaMigration = async (input: SubmitSchemaMigrationInput): Promise
         workspaceID,
         entries: restoredCollectionMove.publishingContent
       });
-      await Promise.all([enqueueCurrentEntrySync(syncInput), enqueuePublishedEntrySync(syncInput)]);
     }
     emitSchemaMigrationEvent(workspaceID, {
       action: "schema-migration:update",

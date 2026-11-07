@@ -66,7 +66,6 @@ interface CommitPublishingSnapshotResult {
   affectedEntryIDs: string[];
   created: boolean;
   previousSnapshotID: string;
-  searchSyncEntryIDs: string[];
   snapshotID: string;
 }
 
@@ -271,7 +270,6 @@ const commitPublishingSnapshot = async (
       affectedEntryIDs: [],
       created: false,
       previousSnapshotID: toSnapshotID(currentSnapshot.id),
-      searchSyncEntryIDs: [],
       snapshotID: toSnapshotID(currentSnapshot.id)
     };
   }
@@ -348,8 +346,6 @@ const commitPublishingSnapshot = async (
     affectedEntryIDs: [...affectedEntryIDs].map(toEntryID),
     created: true,
     previousSnapshotID: toSnapshotID(currentSnapshot.id),
-    // Every retained entry must be indexed with the new snapshot ID; removed entries need cleanup.
-    searchSyncEntryIDs: [...new Set([...entriesByID.keys(), ...affectedEntryIDs])].map(toEntryID),
     snapshotID: toSnapshotID(snapshot.id)
   };
 };

@@ -1,5 +1,4 @@
 import { versionRetentionConfigSchema } from "@andesine/server/versioning/config";
-import { searchConfigSchema } from "@andesine/server/search/config";
 import { assetConfigSchema } from "@andesine/server/assets/config";
 import { encryptionConfigSchema } from "@andesine/server/security/config";
 import { webhookDestinationConfigSchema } from "@andesine/server/webhooks/destination/config";
@@ -53,8 +52,6 @@ const configSchema = z.object({
   DATABASE_URL: z.string().describe("PostgreSQL connection URL"),
   QUEUE_REDIS_URL: z.string().describe("Background job Redis connection URL"),
   REDIS_URL: z.string().describe("Redis connection URL"),
-  // Search
-  ...searchConfigSchema.shape,
   // Version retention
   ...versionRetentionConfigSchema.shape,
   ...assetConfigSchema.shape

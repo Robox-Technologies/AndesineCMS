@@ -26,9 +26,7 @@ const RATE_LIMITS = {
 } as const;
 // Only a last resort against abuse.
 const API_RATE_LIMITS = {
-  api: { max: 6000, window: 60 },
-  answer: { max: 600, window: 60 },
-  semanticSearch: { max: 3000, window: 60 }
+  api: { max: 6000, window: 60 }
 } as const;
 
 const getAPIRateLimit = (name: keyof typeof API_RATE_LIMITS): RateLimit => API_RATE_LIMITS[name];

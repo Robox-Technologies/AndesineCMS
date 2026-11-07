@@ -1,4 +1,4 @@
-import { searchAssets, type AssetSearchResult } from "./search";
+import { findDuplicateAsset, type AssetDuplicate } from "./find-duplicate";
 import { registerAsset } from "./register";
 import { storeAssetUpload } from "./upload";
 import { downloadImage } from "#backend/lib/assets/download";
@@ -29,7 +29,7 @@ let activeDownloads = 0;
 const importAssetURL = withAuthorization<
   ImportAssetURLInput,
   EntryAuthorizationSource[],
-  { assetID: string } | { duplicate: AssetSearchResult }
+  { assetID: string } | { duplicate: AssetDuplicate }
 >(
   {
     resolve: ({ database, workspaceID, input }) =>
@@ -95,13 +95,7 @@ const importAssetURL = withAuthorization<
       const checksum = createHash("sha256").update(body).digest("hex");
 
       if (input.checkDuplicates) {
-        const [duplicate] = await searchAssets({
-          checksum,
-          query: "",
-          semantic: false,
-          limit: 1,
-          auth
-        });
+        const duplicate = await findDuplicateAsset({ checksum, auth });
 
         if (duplicate) return { duplicate };
       }

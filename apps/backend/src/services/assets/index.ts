@@ -1,4 +1,4 @@
-import { searchAssets } from "./search";
+import { findDuplicateAsset } from "./find-duplicate";
 import { Profile } from "./profile";
 import { getPublishedAsset } from "./get-published";
 import { importAssetURL } from "./import-url";
@@ -11,7 +11,7 @@ import { storeAssetUpload } from "./upload";
 
 const Asset = {
   Profile,
-  search: searchAssets,
+  findDuplicate: findDuplicateAsset,
   attach: attachAsset,
   grantContent: grantContentAssets,
   importContentImages,

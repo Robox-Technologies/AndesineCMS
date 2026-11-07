@@ -1,6 +1,5 @@
 import {
   users,
-  assetAnalyses,
   assets,
   entryAssets,
   entryVersionAssets,
@@ -9,7 +8,6 @@ import {
   workspaces,
   entries
 } from "@andesine/server/database";
-import { IMAGE_SEARCH_COLLECTION_ALIAS, type TypesenseClient } from "@andesine/server/search";
 import {
   lockProfileOwner,
   getOwnedAssetPrefix,
@@ -40,8 +38,7 @@ const hasAssetReferences = sql`(exists (
 const maintainAsset = async (
   assetID: string,
   owner: AssetOwner,
-  storage: AssetStorage,
-  typesense: TypesenseClient
+  storage: AssetStorage
 ): Promise<void> => {
   const deleting = await db.transaction(async (database) => {
     await lockProfileOwner(database, owner);
@@ -112,25 +109,12 @@ const maintainAsset = async (
     // Retain the records and quota reservation until physical deletion succeeds.
     await storage.removePrefix(getOwnedAssetPrefix(owner, assetID));
     await storage.removePrefix(getOwnedAssetStagingPrefix(owner, assetID));
-    const [analysis] = await database
-      .select({ assetID: assetAnalyses.assetID })
-      .from(assetAnalyses)
-      .where(eq(assetAnalyses.assetID, assetID));
-
-    if (analysis) {
-      await typesense.deleteDocuments(IMAGE_SEARCH_COLLECTION_ALIAS, `assetID:=${assetID}`);
-    }
-
     await database.delete(assets).where(eq(assets.id, assetID));
   });
 
-  if (deleting) await maintainAsset(assetID, owner, storage, typesense);
+  if (deleting) await maintainAsset(assetID, owner, storage);
 };
-const maintainAssets = async (
-  queue: Queue,
-  storage: AssetStorage,
-  typesense: TypesenseClient
-): Promise<void> => {
+const maintainAssets = async (queue: Queue, storage: AssetStorage): Promise<void> => {
   const deletions = await db
     .select()
     .from(assetStorageDeletions)
@@ -140,14 +124,6 @@ const maintainAssets = async (
   for (const deletion of deletions) {
     try {
       await storage.removePrefix(deletion.prefix);
-      const workspaceID = deletion.prefix.match(/^workspaces\/([a-f0-9-]{36})\/assets\/$/)?.[1];
-
-      if (workspaceID) {
-        await typesense.deleteDocuments(
-          IMAGE_SEARCH_COLLECTION_ALIAS,
-          `workspaceID:=${workspaceID}`
-        );
-      }
       await db.delete(assetStorageDeletions).where(eq(assetStorageDeletions.id, deletion.id));
     } catch (error) {
       await db
@@ -264,8 +240,7 @@ const maintainAssets = async (
       await maintainAsset(
         row.assetID,
         { workspaceID: row.workspaceID, userID: row.userID },
-        storage,
-        typesense
+        storage
       );
     } catch (error) {
       console.error("Failed to maintain image upload; will retry", { error, assetID: row.assetID });

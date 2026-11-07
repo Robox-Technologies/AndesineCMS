@@ -14,7 +14,6 @@ import { rolesRouter } from "./roles";
 import { schemaMigrationsRouter } from "./schema-migrations";
 import { schemaVersionsRouter } from "./schema-versions";
 import { schemasRouter } from "./schemas";
-import { searchRouter } from "./search";
 import { syncRouter } from "./sync";
 import { versionsRouter } from "./versions";
 import { typeMetadataRouter } from "./type-metadata";
@@ -33,7 +32,6 @@ const router = api.router({
   keys: keysRouter,
   webhooks: webhooksRouter,
   roles: rolesRouter,
-  search: searchRouter,
   schemas: schemasRouter,
   schemaMigrations: schemaMigrationsRouter,
   schemaVersions: schemaVersionsRouter,

@@ -1,9 +1,4 @@
 import type { SessionData } from "#backend/lib/policy";
-import {
-  enqueueCurrentEntrySync,
-  enqueueCurrentWorkspacePurge,
-  enqueuePublishedWorkspacePurge
-} from "#backend/lib/queue";
 import { Auth } from "#backend/services/auth";
 import { beginWorkspaceDeletion } from "./begin-deletion";
 import { cancelWorkspaceDeletion } from "./cancel-deletion";
@@ -27,12 +22,6 @@ const destroyWorkspace = async (input: { auth: SessionData }): Promise<DestroyWo
   }
 
   const result = await deleteWorkspace({ auth: input.auth });
-
-  await Promise.all([
-    enqueueCurrentEntrySync({ workspaceID, entryIDs: result.entryIDs }),
-    enqueueCurrentWorkspacePurge({ workspaceID }),
-    enqueuePublishedWorkspacePurge({ workspaceID })
-  ]);
 
   return result;
 };
