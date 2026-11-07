@@ -11,19 +11,13 @@ const authorizedHandlers = handlers.use(authorized);
 const workspacesRouter = handlers.router({
   list: authorizedHandlers.list.handler(async ({ context }) => {
     const userID = getUserAuthorization(context.auth)!.userID;
-    const sessions =
-      context.auth.type === "oauth"
-        ? []
-        : await auth.api.listDeviceSessions({
-            headers: new Headers({ cookie: context.reqHeaders?.get("cookie") || "" })
-          });
+    const sessions = await auth.api.listDeviceSessions({
+      headers: new Headers({ cookie: context.reqHeaders?.get("cookie") || "" })
+    });
 
     const { workspaces } = await Workspaces.list({
       activeUserID: userID,
-      userIDs:
-        context.auth.type === "oauth"
-          ? [userID]
-          : sessions.map((session) => toUserID(toUUID(session.user.id)))
+      userIDs: sessions.map((session) => toUserID(toUUID(session.user.id)))
     });
 
     context.resHeaders?.set("Cache-Control", "private, no-store");

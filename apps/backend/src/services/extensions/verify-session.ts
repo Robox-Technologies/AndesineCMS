@@ -86,7 +86,6 @@ const verifySession = withAuthorization<VerifySessionInput, undefined, Extension
       ? await Promise.all([
           resolveUserAuthorization({
             userID: session.userID,
-            type: "session",
             headers: new Headers({ "x-workspace-id": session.workspaceID })
           }).then((memberAuth) => loadAuthorizedCollectionTree({ auth: memberAuth })),
           loadAuthorizedCollectionTree({ auth })

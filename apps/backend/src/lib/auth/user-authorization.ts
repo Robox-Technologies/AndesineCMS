@@ -5,27 +5,16 @@ import {
   toRoleID,
   toUserID,
   toUUID,
-  toWorkspaceID,
-  publicID
+  toWorkspaceID
 } from "@andesine/contracts/primitives";
 import { getUserSessionCacheKey, parseSessionData, type SessionData } from "#backend/lib/policy";
 import { and, eq, isNull } from "drizzle-orm";
 import { ORPCError } from "@orpc/server";
-import { CLI_CLIENT_ID } from "./oauth";
 
 interface UserAuthorizationInput {
   userID: string;
-  type: "session" | "oauth";
   headers: Headers;
   requireWorkspace?: boolean;
-  oauth?: OAuthTokenDetails;
-}
-interface OAuthTokenDetails {
-  clientID: string;
-  clientName?: string;
-  scopes: string[];
-  /** Set for MCP tokens, which belong to one workspace. */
-  workspaceID?: string;
 }
 
 const SESSION_TTL = 300;
@@ -37,73 +26,35 @@ const tryResolveUUID = (id: string | undefined | null) => {
     return null;
   }
 };
-const resolveOAuthWorkspaceID = (value: string | null, tokenWorkspaceID?: string): string => {
-  const requestedWorkspaceID = value ?? tokenWorkspaceID ?? null;
-  const otherWorkspace =
-    tokenWorkspaceID !== undefined && requestedWorkspaceID !== tokenWorkspaceID;
-  const workspaceID =
-    requestedWorkspaceID && publicID("ws").safeParse(requestedWorkspaceID).success
-      ? tryResolveUUID(requestedWorkspaceID)
-      : null;
-
-  if (otherWorkspace) {
-    throw new ORPCError("FORBIDDEN", {
-      message: "The access token belongs to another workspace",
-      data: { hints: ["Connect the MCP server of this workspace to get a token for it."] }
-    });
-  }
-
-  if (!workspaceID) {
-    throw new ORPCError("BAD_REQUEST", {
-      message: "OAuth requests require a valid x-workspace-id header",
-      data: {
-        hints: ["List your workspaces and send the selected workspace ID in x-workspace-id."]
-      }
-    });
-  }
-
-  return workspaceID;
-};
+/** The signed-in user's authorization in the selected (or current) workspace. */
 const resolveUserAuthorization = async (input: UserAuthorizationInput): Promise<SessionData> => {
   const userID = toUUID(input.userID);
   const [user] = await db.select().from(users).where(eq(users.id, userID));
 
   if (!user || user.deletingAt) throw new ORPCError("UNAUTHORIZED");
 
-  const oauthDetails = {
-    clientID: input.oauth?.clientID ?? CLI_CLIENT_ID,
-    clientName: input.oauth?.clientName,
-    ...(input.oauth?.clientID !== CLI_CLIENT_ID && {
-      scopes: input.oauth?.scopes,
-      workspaceID: input.oauth?.workspaceID
-    })
-  };
-  const basicSessionData = (): SessionData => ({
-    id: `${input.type}:user:${userID}:no-workspace`,
-    type: input.type,
-    workspaceID: "",
-    [input.type]: {
-      ...(input.type === "oauth" && oauthDetails),
-      userID: toUserID(userID),
-      memberID: "",
-      roleID: "",
-      permissions: [],
-      admin: false
-    }
-  });
-
-  if (input.requireWorkspace === false) return basicSessionData();
+  if (input.requireWorkspace === false) {
+    return {
+      id: `session:user:${userID}:no-workspace`,
+      type: "session",
+      workspaceID: "",
+      session: {
+        userID: toUserID(userID),
+        memberID: "",
+        roleID: "",
+        permissions: [],
+        admin: false
+      }
+    };
+  }
 
   const requestedWorkspaceID = input.headers.get("x-workspace-id");
-  const workspaceID =
-    input.type === "oauth"
-      ? resolveOAuthWorkspaceID(requestedWorkspaceID, input.oauth?.workspaceID)
-      : tryResolveUUID(requestedWorkspaceID) || user.currentWorkspaceID || null;
+  const workspaceID = tryResolveUUID(requestedWorkspaceID) || user.currentWorkspaceID || null;
 
   if (!workspaceID) throw new ORPCError("UNAUTHORIZED");
 
   const cacheKey = getUserSessionCacheKey(userID, workspaceID);
-  const cached = input.type === "session" ? await redis.get(cacheKey) : null;
+  const cached = await redis.get(cacheKey);
 
   if (cached) {
     const cachedData = parseSessionData(cached);
@@ -135,14 +86,10 @@ const resolveUserAuthorization = async (input: UserAuthorizationInput): Promise<
   if (!row) throw new ORPCError("UNAUTHORIZED");
 
   const data: SessionData = {
-    id:
-      input.type === "session"
-        ? cacheKey
-        : `oauth:${oauthDetails.clientID}:${userID}:${workspaceID}`,
-    type: input.type,
+    id: cacheKey,
+    type: "session",
     workspaceID: toWorkspaceID(row.workspaceID),
-    [input.type]: {
-      ...(input.type === "oauth" && oauthDetails),
+    session: {
       userID: toUserID(userID),
       memberID: toMembershipID(row.memberID),
       roleID: toRoleID(row.roleID),
@@ -151,9 +98,7 @@ const resolveUserAuthorization = async (input: UserAuthorizationInput): Promise<
     }
   };
 
-  if (input.type === "session") {
-    await redis.set(cacheKey, JSON.stringify(data), { EX: SESSION_TTL });
-  }
+  await redis.set(cacheKey, JSON.stringify(data), { EX: SESSION_TTL });
 
   return data;
 };

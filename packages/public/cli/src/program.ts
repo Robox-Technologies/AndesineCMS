@@ -8,7 +8,6 @@ import { init } from "./init";
 import { registerAPI } from "./api/register";
 import { registerTypes } from "./types/register";
 import { registerExtensions } from "./extensions/register";
-import { serveMCP } from "./mcp/serve";
 
 /** Register custom commands and the generated public API group. */
 const createProgram = (signal: AbortSignal) => {
@@ -101,19 +100,6 @@ const createProgram = (signal: AbortSignal) => {
     )
     .action(async (_options, command) => {
       await logout(await createCommandContext(command.optsWithGlobals(), signal));
-    });
-
-  program
-    .command("mcp")
-    .description(
-      "Run an MCP server over stdio for AI agents, with the selected profile or ANDESINE_API_KEY"
-    )
-    .option("--read-only", "List only the tools that read content")
-    .action(async (options, command) => {
-      await serveMCP(
-        await createCommandContext({ ...command.optsWithGlobals(), interactive: false }, signal),
-        options
-      );
     });
 
   program.addHelpText(

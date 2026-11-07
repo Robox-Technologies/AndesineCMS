@@ -1,6 +1,5 @@
 export * from "./account";
 export * from "./api-keys";
-export * from "./connected-apps";
 export * from "./session";
 export * from "./people";
 export * from "./publishing";

@@ -18,9 +18,7 @@ interface ORPCMeta {
 
 const isPublicAPI = (meta: ORPCMeta): boolean => {
   return Boolean(
-    meta.required &&
-    meta.required !== true &&
-    (meta.required.key || meta.required.oauth || meta.required.extension)
+    meta.required && meta.required !== true && (meta.required.key || meta.required.extension)
   );
 };
 
@@ -28,7 +26,7 @@ const baseContract = oc.$meta<ORPCMeta>({}).errors(commonErrors);
 const authenticatedContract = baseContract.meta({ required: true });
 const sessionContract = baseContract.meta({ required: { session: true } });
 /** Web operations for the CLI's local extension development; members sign in with OAuth. */
-const cliContract = baseContract.meta({ required: { session: true, oauth: true }, cli: true });
+const cliContract = baseContract.meta({ required: { session: true }, cli: true });
 /** The extension API: extension JWTs only; the workspace comes from the token. */
 const extensionContract = baseContract.meta({
   required: { extension: true },

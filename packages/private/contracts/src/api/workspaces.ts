@@ -26,7 +26,7 @@ const workspacesContract = baseContract.router({
       tags: ["workspaces"]
     })
     .meta({
-      required: { session: true, oauth: true },
+      required: { session: true },
       requireWorkspace: false
     })
     .output(z.array(workspaceListItemType)),

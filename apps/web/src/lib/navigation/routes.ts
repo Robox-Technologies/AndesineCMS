@@ -32,8 +32,6 @@ import ExtensionInstallPage from "../../pages/workspace/settings/extension-insta
 import ExtensionWebhookEventsPage from "../../pages/workspace/settings/extension-webhook-events/page";
 
 const AuthLayout = lazy(() => import("../../pages/auth/layout"));
-const DevicePage = lazy(() => import("../../pages/auth/device/page"));
-const ConnectPage = lazy(() => import("../../pages/auth/connect/page"));
 const SignInPage = lazy(() => import("../../pages/auth/sign-in/page"));
 const InvitePage = lazy(() => import("../../pages/invite/page"));
 const NewWorkspacePage = lazy(() => import("../../pages/new-workspace/page"));
@@ -239,9 +237,7 @@ const routes: RouteDefinition[] = [
       {
         path: ["/sign-up", "/email"],
         component: () => Navigate({ href: ({ location }) => `/auth/sign-in${location.search}` })
-      },
-      { path: "/device", component: DevicePage },
-      { path: "/connect", component: ConnectPage }
+      }
     ]
   },
   { path: "/invite", component: InvitePage },

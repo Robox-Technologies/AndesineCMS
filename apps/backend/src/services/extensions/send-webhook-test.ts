@@ -22,7 +22,7 @@ const TEST_EVENT_LIMIT = { max: 10, window: 60 };
 
 const sendWebhookTest = withAuthorization<SendWebhookTestInput, undefined, SendWebhookTestResult>(
   {
-    permissions: { session: ["extensions"], oauth: ["extensions"] },
+    permissions: { session: ["extensions"] },
     transaction: "locked-workspace"
   },
   async ({ auth, database, input, workspaceID }) => {

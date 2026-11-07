@@ -48,7 +48,7 @@ const prepareAccountDeletion = async (
 
         headers.set("x-workspace-id", workspaceID);
 
-        return resolveUserAuthorization({ userID, type: "session", headers });
+        return resolveUserAuthorization({ userID, headers });
       })
   );
 

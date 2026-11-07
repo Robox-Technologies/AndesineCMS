@@ -40,17 +40,9 @@ interface ExtensionAuthorization {
 
 interface SessionData {
   id: string;
-  type: "key" | "session" | "oauth" | "extension";
+  type: "key" | "session" | "extension";
   workspaceID: string;
   session?: UserAuthorization;
-  /** For MCP clients, scopes limit the role's permissions. */
-  oauth?: UserAuthorization & {
-    clientID: string;
-    /** Registered client name, for webhook actors. */
-    clientName?: string;
-    scopes?: string[];
-    workspaceID?: string;
-  };
   key?: { keyID: string; permissions: KeyPermission[]; publishable?: PublishableKeyScope };
   extension?: ExtensionAuthorization;
 }
@@ -63,7 +55,7 @@ const userAuthorizationType = z.object({
   admin: z.boolean().optional()
 });
 const getUserAuthorization = (auth: SessionData): UserAuthorization | undefined => {
-  return auth.type === "oauth" ? auth.oauth : auth.session;
+  return auth.session;
 };
 
 const sessionDataBaseType = z.object({
@@ -74,15 +66,6 @@ const sessionDataType: z.ZodType<SessionData> = z.discriminatedUnion("type", [
   sessionDataBaseType.extend({
     type: z.literal("session"),
     session: userAuthorizationType
-  }),
-  sessionDataBaseType.extend({
-    type: z.literal("oauth"),
-    oauth: userAuthorizationType.extend({
-      clientID: z.string(),
-      clientName: z.string().optional(),
-      scopes: z.array(z.string()).optional(),
-      workspaceID: z.string().optional()
-    })
   }),
   sessionDataBaseType.extend({
     type: z.literal("key"),

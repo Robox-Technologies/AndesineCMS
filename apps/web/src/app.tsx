@@ -27,19 +27,10 @@ const rootRedirectQuery = query(async () => {
   }
 
   const url = new URL(event ? event.request.url : window.location.href);
-  const pathname = url.pathname.replace(/\/$/, "");
-  const isDeviceRoute = pathname === "/auth/device";
-  const isConnectRoute = pathname === "/auth/connect";
-  // The OAuth server sends people to sign in with a signed request for the consent page.
-  const isOAuthSignIn =
-    pathname === "/auth/sign-in" &&
-    url.searchParams.has("sig") &&
-    url.searchParams.has("client_id");
-  const consentPath = `/auth/connect${url.search}`;
   const offlineState = readOfflineState();
   const offlinePath = typeof window !== "undefined" ? window.location.pathname : "";
 
-  if (isOffline() && offlineState && !isDeviceRoute && !isConnectRoute) {
+  if (isOffline() && offlineState) {
     if (
       !offlineState.workspaces.some(
         (workspace) =>
@@ -65,9 +56,7 @@ const rootRedirectQuery = query(async () => {
   const redirectTo = normalizeRedirectTo(url.searchParams.get("redirectTo"));
 
   if (!data?.session) {
-    if (isOAuthSignIn) throw redirect(appendRedirectTo("/auth/sign-in", consentPath));
-
-    if (!isAuthRoute || isConnectRoute) {
+    if (!isAuthRoute) {
       throw redirect(appendRedirectTo("/auth/sign-in", `${url.pathname}${url.search}`));
     }
 
@@ -75,9 +64,7 @@ const rootRedirectQuery = query(async () => {
   } else {
     const { currentWorkspaceID } = data.user;
 
-    if (isOAuthSignIn) throw redirect(consentPath);
-
-    if (isDeviceRoute || isConnectRoute || (isAuthRoute && isAddAccount)) {
+    if (isAuthRoute && isAddAccount) {
       return { success: true };
     }
 

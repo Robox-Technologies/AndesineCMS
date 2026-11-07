@@ -142,16 +142,6 @@ const getWebhookActor = (auth: SessionData): WebhookActor | null => {
 
   if (auth.type === "key" && auth.key) return { type: "key", keyID: auth.key.keyID };
 
-  if (auth.type === "oauth" && auth.oauth?.memberID) {
-    return {
-      type: "app",
-      memberID: auth.oauth.memberID,
-      clientID: auth.oauth.clientID,
-      // Registered names have no length limit; the webhook actor schema does.
-      name: (auth.oauth.clientName ?? auth.oauth.clientID).slice(0, 200)
-    };
-  }
-
   return auth.session?.memberID ? { type: "member", memberID: auth.session.memberID } : null;
 };
 function withAuthorization<Input, Resolved = undefined, Result = void>(

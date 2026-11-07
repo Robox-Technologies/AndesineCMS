@@ -20,10 +20,10 @@ const assertWebhookReadAccess = (auth: SessionData): void => {
 const assertWebhookManageAccess = (auth: SessionData): void => {
   assertAuthorizationRequirements(auth, webhookManageRequirements);
 };
-// Session/OAuth users have baseline public-content read access. Keys need explicit
+// Session users have baseline public-content read access. Keys need explicit
 // resource permissions. Collection restrictions are checked separately, never here.
 const canReadWebhookResource = (auth: SessionData, permission: WebhookReadPermission): boolean =>
-  hasAuthorizationRequirements(auth, { session: true, oauth: true, key: [permission] });
+  hasAuthorizationRequirements(auth, { session: true, key: [permission] });
 
 // A webhook can read exactly the resource types its selected events describe.
 const getWebhookRequiredPermissions = (eventTypes: WebhookEventName[]): WebhookReadPermission[] => [

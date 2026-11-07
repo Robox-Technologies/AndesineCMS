@@ -5,7 +5,6 @@ import { resolveUserAuthorization } from "#backend/lib/auth/user-authorization";
 import { ORPCError } from "@orpc/server";
 import { getExtensionSessionData, isExtensionToken } from "./get-extension-session-data";
 import { getKeySessionData } from "./get-key-session-data";
-import { OAuth } from "./oauth";
 
 interface GetSessionDataInput {
   headers: Headers;
@@ -21,9 +20,7 @@ const getSessionData = async (input: GetSessionDataInput): Promise<SessionData> 
 
     if (!token) throw new ORPCError("UNAUTHORIZED");
 
-    if (token.startsWith("and_at_")) {
-      data = await OAuth.getSessionData({ ...input, token });
-    } else if (isExtensionToken(token)) {
+    if (isExtensionToken(token)) {
       data = await getExtensionSessionData(token);
     } else {
       data = await getKeySessionData(token);
@@ -35,8 +32,7 @@ const getSessionData = async (input: GetSessionDataInput): Promise<SessionData> 
 
     data = await resolveUserAuthorization({
       ...input,
-      userID: toUserID(result.session.userId),
-      type: "session"
+      userID: toUserID(result.session.userId)
     });
   }
 

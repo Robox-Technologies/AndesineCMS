@@ -8,8 +8,6 @@ import { db } from "./postgres";
 import { config } from "#backend/lib/config";
 import { incrementWithExpiry, redis } from "./redis";
 import { RATE_LIMITS } from "#backend/lib/security";
-import { createOAuthPlugins, OAUTH_DISABLED_PATHS } from "#backend/lib/auth/oauth";
-import { Auth } from "#backend/services/auth";
 
 const auth = betterAuth({
   appName: "Andesine",
@@ -17,7 +15,6 @@ const auth = betterAuth({
   secret: config.SECRET,
   basePath: "/auth",
   disabledPaths: [
-    ...OAUTH_DISABLED_PATHS,
     // Email + password: sign-in only; accounts are created with `pnpm user:create`
     "/sign-up/email",
     // Passwords are reset with `pnpm user:create`
@@ -35,12 +32,7 @@ const auth = betterAuth({
     storage: "secondary-storage",
     ...RATE_LIMITS.authentication,
     customRules: {
-      "/sign-in/*": RATE_LIMITS.signIn,
-      "/device/code": RATE_LIMITS.oauthDevice,
-      "/device": RATE_LIMITS.oauthDevice,
-      "/device/approve": RATE_LIMITS.oauthDevice,
-      "/device/deny": RATE_LIMITS.oauthDevice,
-      "/oauth2/token": RATE_LIMITS.oauthToken
+      "/sign-in/*": RATE_LIMITS.signIn
     }
   },
   database: drizzleAdapter(db, {
@@ -142,28 +134,7 @@ const auth = betterAuth({
       }
     }
   },
-  plugins: [
-    ...createOAuthPlugins({
-      apiURL: config.PUBLIC_API_URL,
-      appURL: config.PUBLIC_APP_URL,
-      // Read when called: services/auth imports this module, so Auth isn't ready at load time.
-      prepareMCPResource: (input) => Auth.OAuth.prepareMCPResource(input),
-      consentWorkspace: {
-        select: (input) => {
-          return Auth.OAuth.selectConsentWorkspace({ ...input, userID: toUserID(input.userID) });
-        },
-        get: (sessionID) => Auth.OAuth.getConsentWorkspace(sessionID),
-        clear: (sessionID) => Auth.OAuth.clearConsentWorkspace(sessionID)
-      }
-    }),
-    {
-      id: "andesine-oauth-client",
-      init: async (): Promise<void> => {
-        await Auth.OAuth.provision();
-      }
-    },
-    multiSession()
-  ]
+  plugins: [multiSession()]
 });
 
 export { auth };

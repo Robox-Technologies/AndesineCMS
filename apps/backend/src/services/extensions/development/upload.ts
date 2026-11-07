@@ -101,7 +101,7 @@ const writeBuild = async (
 /** Installs or reloads a member's development extension, whose grant the member must give. */
 const upload = withAuthorization<ExtensionDevelopmentUpload, undefined, ExtensionStateResult>(
   {
-    permissions: { session: ["extensions"], oauth: ["extensions"] },
+    permissions: { session: ["extensions"] },
     transaction: "locked-workspace"
   },
   async ({ auth, database, input, workspaceID }) => {

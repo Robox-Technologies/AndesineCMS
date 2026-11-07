@@ -20,10 +20,6 @@
       "types": "./src/assets/index.ts",
       "default": "./src/assets/index.ts"
     },
-    "./auth": {
-      "types": "./src/auth/index.ts",
-      "default": "./src/auth/index.ts"
-    },
     "./collections": {
       "types": "./src/collections/index.ts",
       "default": "./src/collections/index.ts"

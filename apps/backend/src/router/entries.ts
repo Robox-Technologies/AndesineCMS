@@ -189,7 +189,6 @@ const entriesRouter = handlers.router({
       order: move.order,
       collectionID: move.collectionID
     }));
-    const changedIDs = items.filter((_item, index) => moves[index].collectionChanged);
     const publishingEntries = moves.flatMap((move) => move.publishingEntries);
 
     for (const [index, item] of items.entries()) {

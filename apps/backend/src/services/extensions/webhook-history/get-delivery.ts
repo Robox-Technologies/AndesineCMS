@@ -12,7 +12,7 @@ interface GetDeliveryInput {
 /** Content payloads follow the manager's read access; lifecycle payloads are always readable. */
 const getDelivery = withAuthorization<GetDeliveryInput, undefined, ExtensionWebhookDeliveryDetails>(
   {
-    permissions: { session: ["extensions"], oauth: ["extensions"] },
+    permissions: { session: ["extensions"] },
     transaction: "snapshot"
   },
   async ({ auth, database, input, workspaceID }) => {

@@ -5,7 +5,6 @@ import "./events";
 import { collab, shutdownCollaboration } from "#backend/collaboration";
 import { config } from "#backend/lib/config";
 import { authPlugin } from "#backend/lib/transport/auth";
-import { mcpPlugin } from "#backend/lib/transport/mcp";
 import { endEventStreams } from "#backend/lib/transport/shutdown";
 import { hasOriginSecret } from "#backend/lib/transport/origin";
 import Fastify, { type FastifyRequest } from "fastify";
@@ -177,7 +176,6 @@ app.get(
 );
 app.register(authPlugin, { baseURL: config.PUBLIC_API_URL, handler: auth.handler });
 app.register(routerPlugin);
-app.register(mcpPlugin, { publicURL: config.PUBLIC_API_URL });
 
 await app.listen({
   host,

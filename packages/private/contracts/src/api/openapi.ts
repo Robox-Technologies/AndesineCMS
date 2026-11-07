@@ -26,16 +26,9 @@ const generateOpenAPI = async (contract: APIContract, baseURL: string) => {
       license: { name: "MIT", identifier: "MIT" }
     },
     servers: [{ url: baseURL }],
-    security: [{ apiKey: [] }, { oauth: [] }],
+    security: [{ apiKey: [] }],
     components: {
       securitySchemes: {
-        oauth: {
-          type: "http",
-          scheme: "bearer",
-          bearerFormat: "Andesine OAuth access token",
-          description:
-            "Use an OAuth access token with andesine:api scope. Send x-workspace-id for workspace operations. Current user permissions apply."
-        },
         apiKey: {
           type: "http",
           scheme: "bearer",
@@ -62,10 +55,7 @@ const generateOpenAPI = async (contract: APIContract, baseURL: string) => {
       const permissions = meta?.required && meta.required !== true ? meta.required.key : undefined;
       const example = meta?.example;
       const required = meta?.required;
-      const oauthOnly = required && required !== true && required.oauth && !required.key;
       const extensionOnly = required && required !== true && required.extension;
-
-      if (oauthOnly) operation.security = [{ oauth: [] }];
 
       if (meta?.idempotent) Object.assign(operation, { "x-idempotent": true });
 
@@ -79,8 +69,7 @@ const generateOpenAPI = async (contract: APIContract, baseURL: string) => {
             in: "header",
             required: false,
             schema: { type: "string" },
-            description:
-              "Required for OAuth: ID of the workspace to access. API keys use their own workspace."
+            description: "ID of the workspace to access. API keys use their own workspace."
           }
         ];
       }

@@ -6,7 +6,6 @@ import {
 } from "#backend/lib/policy";
 import { ORPCError } from "@orpc/server";
 import { base } from "../orpc";
-import { isPublicAPI } from "@andesine/contracts/api/base";
 import { setErrorResponseHeaders } from "../error";
 import { enforceRateLimit, getAPIRateLimit } from "#backend/lib/security";
 
@@ -21,13 +20,6 @@ const authorized = base.middleware(async ({ procedure, context, next }) => {
     throw new ORPCError("FORBIDDEN", {
       message: "The extension is disabled or uninstalled",
       data: { hints: ["Read the extension's state with GET /extensions/self."] }
-    });
-  }
-
-  if (sessionData.type === "oauth" && !isPublicAPI(meta)) {
-    throw new ORPCError("FORBIDDEN", {
-      message: "OAuth credentials can only access public API operations",
-      data: { hints: ["Use the Andesine app for this browser-only operation."] }
     });
   }
 

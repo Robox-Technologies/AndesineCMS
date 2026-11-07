@@ -10,7 +10,7 @@ interface StopInput {
 /** Disables the member's development extension; its configuration and storage stay. */
 const stop = withAuthorization<StopInput, undefined, ExtensionStateResult>(
   {
-    permissions: { session: ["extensions"], oauth: ["extensions"] },
+    permissions: { session: ["extensions"] },
     transaction: "locked-workspace"
   },
   async ({ auth, database, input, workspaceID }) => {

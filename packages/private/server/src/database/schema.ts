@@ -2,7 +2,6 @@ import { entryVersionProperties } from "./version-properties";
 import { assetStorageDeletions, assetUploads } from "./asset-uploads";
 import { assetFiles, assets, entryAssets, entryVersionAssets } from "./assets";
 import { accounts, sessions, verifications } from "./auth";
-import * as oauth from "./oauth";
 import { collections } from "./collections";
 import {
   collectionSchemas,
@@ -61,7 +60,6 @@ import {
 } from "./outbound-deliveries";
 
 const schema = {
-  ...oauth,
   users,
   sessions,
   accounts,

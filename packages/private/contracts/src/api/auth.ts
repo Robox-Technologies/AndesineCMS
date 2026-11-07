@@ -4,7 +4,6 @@ import { userProfileType } from "../entities/users";
 import { workspaceType } from "../entities/workspaces";
 import { id } from "../primitives/id";
 import * as z from "zod";
-import { deviceRequestStateType, deviceUserCodeType } from "../auth/device";
 import { baseContract, sessionContract } from "./base";
 
 const identityType = z.discriminatedUnion("type", [
@@ -15,53 +14,16 @@ const identityType = z.discriminatedUnion("type", [
     permissions: z.array(keyPermissionType).describe("Permissions of the API key")
   }),
   z.object({
-    type: z.enum(["oauth", "session"]),
-    user: userProfileType,
-    scopes: z.array(z.string()).optional().describe("Scopes of an MCP client's access token"),
-    workspaceID: id().optional().describe("Workspace that an MCP client's access token is for"),
-    client: z
-      .object({ id: z.string(), name: z.string() })
-      .optional()
-      .describe("The OAuth client of the access token, with the name it registered")
+    type: z.literal("session"),
+    user: userProfileType
   })
 ]);
-const connectedAppType = z.object({
-  clientID: z.string().describe("OAuth client ID of the application"),
-  name: z.string().describe("Name of the application, set by the application itself"),
-  type: z.enum(["cli", "mcp"]).describe("The Andesine CLI, or an MCP client"),
-  workspaces: z
-    .array(z.object({ id: id(), name: z.string() }))
-    .describe("Workspaces an MCP client can access; the CLI can access all of them"),
-  scopes: z.array(z.string()).describe("Granted scopes"),
-  connectedAt: z.iso.datetime().describe("When access was first granted"),
-  lastUsedAt: z.iso.datetime().nullable().describe("When the application last got a token")
-});
-
-const deviceContract = sessionContract.meta({ requireWorkspace: false });
+const accountContract = sessionContract.meta({ requireWorkspace: false });
 const authContract = baseContract.router({
-  getDeviceRequest: deviceContract.input(z.object({ userCode: deviceUserCodeType })).output(
-    z.object({
-      state: deviceRequestStateType,
-      userCode: z.string(),
-      user: userProfileType,
-      resource: z.string()
-    })
-  ),
-  respondToDeviceRequest: deviceContract
-    .input(
-      z.object({
-        userCode: deviceUserCodeType,
-        userID: id(),
-        decision: z.enum(["approve", "deny"])
-      })
-    )
-    .output(z.object({ state: deviceRequestStateType })),
-  listConnectedApps: deviceContract.output(z.array(connectedAppType)),
-  revokeConnectedApp: deviceContract.input(z.object({ clientID: z.string() })),
-  listSoleAdminWorkspaces: deviceContract
+  listSoleAdminWorkspaces: accountContract
     .input(z.object({ userID: id().describe("ID of the signed-in account") }))
     .output(z.array(workspaceType.pick({ id: true, name: true }))),
-  deleteAccount: deviceContract
+  deleteAccount: accountContract
     .input(z.object({ userID: id().describe("ID of the account to delete") }))
     .output(z.void()),
   getIdentity: baseContract
@@ -70,11 +32,11 @@ const authContract = baseContract.router({
       path: "/identity",
       summary: "Get credential identity",
       description:
-        "Returns the authenticated user for OAuth or browser credentials, or the key and workspace IDs and the permissions of an API key. Does not require a workspace selection and does not count toward API usage.",
+        "Returns the signed-in user for browser credentials, or the key and workspace IDs and the permissions of an API key. Does not require a workspace selection.",
       tags: ["auth"]
     })
     .meta({
-      required: { session: true, oauth: true, key: true },
+      required: { session: true, key: true },
       requireWorkspace: false
     })
     .output(identityType),

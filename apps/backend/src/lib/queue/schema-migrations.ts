@@ -14,7 +14,6 @@ import {
 import { db } from "#backend/lib/adapters/postgres";
 import {
   toCollectionID,
-  toEntryID,
   toSchemaMigrationID,
   toUUID,
   toWorkspaceID

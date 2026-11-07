@@ -6,7 +6,6 @@ export default defineConfig({
     "../../packages/private/server/src/database/asset-uploads.ts",
     "../../packages/private/server/src/database/assets.ts",
     "../../packages/private/server/src/database/auth.ts",
-    "../../packages/private/server/src/database/oauth.ts",
     "../../packages/private/server/src/database/outbound-events.ts",
     "../../packages/private/server/src/database/outbound-deliveries.ts",
     "../../packages/private/server/src/database/collections.ts",

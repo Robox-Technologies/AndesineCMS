@@ -20,7 +20,6 @@ import { pool } from "./database";
 import { startWebhookScheduler } from "./webhooks/scheduler";
 import { startWebhookConsumer } from "./webhooks/consumer";
 import { startWebhookMaintenance } from "./webhooks/maintenance";
-import { removeUnusedOAuthClients } from "./oauth/maintenance";
 import {
   createSchemaMigrationJobHandlers,
   recoverAbandonedSchemaMigrations,
@@ -34,8 +33,12 @@ import {
 
 const MAINTENANCE_QUEUE_NAME = "maintenance";
 const MAINTENANCE_INTERVAL_MS = 60_000;
-// Search indexing and image analysis were removed; their schedulers may still exist in Redis.
-const RETIRED_MAINTENANCE_JOBS = ["asset-search-indexing", "asset-analysis-recovery"];
+// Removed features (search, image analysis, OAuth apps); their schedulers may still be in Redis.
+const RETIRED_MAINTENANCE_JOBS = [
+  "asset-search-indexing",
+  "asset-analysis-recovery",
+  "oauth-client-cleanup"
+];
 const queueRedisClient = createClient({ url: config.QUEUE_REDIS_URL });
 
 queueRedisClient.on("error", (error) => {
@@ -65,10 +68,9 @@ const schemaMigrationDependencies = {
 };
 const jobHandlers = new Map([...createSchemaMigrationJobHandlers(schemaMigrationDependencies)]);
 const maintenanceHandlers = new Map([
-  ["schema-migration-recovery", () => recoverAbandonedSchemaMigrations(backgroundQueue)],
-  ["oauth-client-cleanup", removeUnusedOAuthClients]
+  ["schema-migration-recovery", () => recoverAbandonedSchemaMigrations(backgroundQueue)]
 ]);
-const maintenanceIntervals = new Map<string, number>([["oauth-client-cleanup", 60 * 60 * 1000]]);
+const maintenanceIntervals = new Map<string, number>();
 const reconciliations = new Set<Promise<void>>();
 
 if (isExtensionRegistryEnabled()) {

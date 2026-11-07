@@ -39,16 +39,11 @@ const canGrantExtensionPermission = (
 
   return auth.type === "session" && hasAuthPermission(auth, RESTRICTED_CONTENT_PERMISSION);
 };
-// Development extensions run only locally, so the CLI's OAuth member grants like a session.
+// Development extensions run only locally; the member grants as in a session.
 const canGrantDevelopmentPermission = (
   auth: SessionData,
   permission: ExtensionPermission
-): boolean => {
-  const member =
-    auth.type === "oauth" ? { ...auth, type: "session" as const, session: auth.oauth } : auth;
-
-  return canGrantExtensionPermission(member, permission);
-};
+): boolean => canGrantExtensionPermission(auth, permission);
 const canGrantRolePermission = (auth: SessionData, permission: Permission): boolean => {
   if (!isAPIAuthorization(auth)) return hasAuthPermission(auth, permission);
 
