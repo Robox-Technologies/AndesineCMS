@@ -21,11 +21,8 @@
     "db:studio": "turbo run db:studio --filter=@andesine/backend",
     "user:create": "dotenv -- pnpm --filter @andesine/backend user:create",
     "dev:email": "dotenv -- turbo run dev:email --filter=@andesine/templates",
-    "dev:edge": "dotenv -- turbo dev --filter=@andesine/edge",
     "build:worker": "dotenv -- pnpm --filter @andesine/web build:worker",
     "dev:worker": "dotenv -- pnpm --filter @andesine/web dev:worker",
-    "dev:landing": "dotenv -- turbo dev --filter=@andesine/landing",
-    "deploy:edge": "dotenv -- turbo run deploy --filter=@andesine/edge",
     "deploy:web": "dotenv -- pnpm --filter @andesine/web deploy:worker"
   },
   "devDependencies": {
@@ -36,7 +33,6 @@
     "eslint-config-prettier": "^10.1.8",
     "globals": "^17.9.0",
     "prettier": "^3.9.6",
-    "prettier-plugin-astro": "^0.14.1",
     "turbo": "^2.10.8",
     "typescript": "6.0.3",
     "typescript-eslint": "^8.66.0"

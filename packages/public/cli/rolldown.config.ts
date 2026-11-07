@@ -9,7 +9,6 @@ import { readTemplate } from "./scripts/templates";
 await generateAPI();
 
 const templates = {
-  pages: await readTemplate("pages"),
   extension: await readTemplate("extension")
 };
 // Private workspace packages are bundled; their dependencies are CLI dependencies.

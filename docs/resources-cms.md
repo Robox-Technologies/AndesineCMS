@@ -237,7 +237,7 @@ are in `src/types.ts`, which has no imports, so the website can copy it.
 | `GET /health`                                  | `{ ok: true }`                                          |
 
 Add `?status=draft` to `groups`, `content` or `issues` to read the current working copy, including unpublished
-content. Draft reads need `Authorization: Bearer <PREVIEW_TOKEN>` and are never cached.
+content. Draft reads need `Authorization: Bearer <DRAFT_TOKEN>` and are never cached.
 
 ### Response shapes
 
@@ -399,7 +399,7 @@ Not yet included: importing the old Payload "Teacher Resources" and "Student Res
 | `ANDESINE_DRAFT_KEY`            | secret, optional | `read:entries` + `read:collections` key for `?status=draft`          |
 | `ANDESINE_PUBLISH_KEY`          | secret, optional | `publishing` key used to unpublish deleted content                   |
 | `ANDESINE_WEBHOOK_SECRET`       | secret           | The webhook's `whsec_` secret                                        |
-| `PREVIEW_TOKEN`                 | secret, optional | Bearer token that unlocks draft reads                                |
+| `DRAFT_TOKEN`                   | secret, optional | Bearer token that unlocks draft reads                                |
 | `SITE_BUILD_HOOK_URL`           | secret           | The website host's deploy hook                                       |
 
 Set the secrets with `wrangler secret put <NAME>`. For local runs, copy `.dev.vars.example` to `.dev.vars`.

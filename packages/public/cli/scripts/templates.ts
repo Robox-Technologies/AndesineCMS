@@ -12,7 +12,6 @@ interface TemplateFile {
 const publicRoot = path.join(import.meta.dirname, "../..");
 const workspaceManifest = path.join(publicRoot, "../../pnpm-workspace.yaml");
 const templateRoots = {
-  pages: path.join(publicRoot, "../templates/pages"),
   extension: path.join(publicRoot, "../templates/extension")
 };
 // Workspace settings that do not belong in new projects.
@@ -82,7 +81,7 @@ const readTemplate = async (template: keyof typeof templateRoots): Promise<Templ
       const stored = storedNames[file] ?? file;
 
       if (file === "package.json") {
-        const name = template === "pages" ? "andesine-pages-site" : "andesine-extension";
+        const name = "andesine-extension";
 
         return { path: stored, source: await toProjectManifest(source.toString("utf8"), name) };
       }

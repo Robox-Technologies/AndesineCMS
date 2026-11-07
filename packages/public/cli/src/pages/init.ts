@@ -24,7 +24,7 @@ const toPackageName = (directory: string, fallback: string): string => {
 };
 /** Copies a bundled template (see `scripts/templates.ts`) into a new or empty directory. */
 const copyTemplate = async (
-  template: "pages" | "extension",
+  template: "extension",
   directory: string,
   output: ReturnType<typeof createOutput>
 ): Promise<string> => {
@@ -60,18 +60,4 @@ const copyTemplate = async (
   return target;
 };
 
-/** Creates an Andesine Pages site from the template in an empty directory. */
-const initPages = async (
-  directory: string,
-  output: ReturnType<typeof createOutput>
-): Promise<void> => {
-  const target = await copyTemplate("pages", directory, output);
-
-  await output.note("Next steps", {
-    "Open the site": `cd ${path.relative(process.cwd(), target) || "."}`,
-    "Install": "npm install",
-    "Start": "npm run dev"
-  });
-};
-
-export { copyTemplate, initPages };
+export { copyTemplate };

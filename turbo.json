@@ -70,10 +70,6 @@
       "dependsOn": ["build"],
       "cache": false
     },
-    "@andesine/usage-reporter#start": {
-      "dependsOn": ["build"],
-      "cache": false
-    },
     "@andesine/backend#openapi:export": {
       "cache": false
     },
@@ -88,17 +84,6 @@
     "andesine#typecheck": {
       "dependsOn": ["build"],
       "cache": false
-    },
-    "@andesine/edge#dev": {
-      "dependsOn": ["@andesine/landing#build"],
-      "cache": false,
-      "persistent": true,
-      "interactive": true
-    },
-    "@andesine/edge#deploy": {
-      "dependsOn": ["@andesine/landing#build", "typecheck"],
-      "cache": false,
-      "interactive": true
     }
   }
 }

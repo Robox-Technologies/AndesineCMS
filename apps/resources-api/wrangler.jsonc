@@ -19,5 +19,5 @@
   // Slug history for redirects. Create with `wrangler kv namespace create SLUGS`.
   "kv_namespaces": [{ "binding": "SLUGS", "id": "REPLACE_WITH_KV_NAMESPACE_ID" }]
   // Secrets (wrangler secret put): ANDESINE_READ_KEY, ANDESINE_DRAFT_KEY, ANDESINE_PUBLISH_KEY,
-  // ANDESINE_WEBHOOK_SECRET, PREVIEW_TOKEN, SITE_BUILD_HOOK_URL.
+  // ANDESINE_WEBHOOK_SECRET, DRAFT_TOKEN, SITE_BUILD_HOOK_URL.
 }

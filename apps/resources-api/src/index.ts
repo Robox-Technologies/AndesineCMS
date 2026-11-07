@@ -30,7 +30,7 @@ const sourceConfig = (env: Env): SourceConfig => ({
 const isPreview = (request: Request, env: Env): boolean => {
   const token = request.headers.get("Authorization")?.replace(/^Bearer\s+/i, "");
 
-  return Boolean(env.PREVIEW_TOKEN && token && token === env.PREVIEW_TOKEN);
+  return Boolean(env.DRAFT_TOKEN && token && token === env.DRAFT_TOKEN);
 };
 const requestedStatus = (url: URL): Status | null => {
   const status = url.searchParams.get("status") ?? "published";

@@ -10,7 +10,6 @@ const typescriptFiles = ["**/*.{cts,mts,ts,tsx}"];
 export default tseslint.config(
   {
     ignores: [
-      "**/.astro/**",
       "**/.next/**",
       "**/.turbo/**",
       "**/.wrangler/**",

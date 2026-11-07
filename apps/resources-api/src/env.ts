@@ -10,7 +10,7 @@ interface Env {
   /** publishing, to unpublish deleted content */
   ANDESINE_PUBLISH_KEY?: string;
   ANDESINE_WEBHOOK_SECRET?: string;
-  PREVIEW_TOKEN?: string;
+  DRAFT_TOKEN?: string;
   SITE_BUILD_HOOK_URL?: string;
   SLUGS: KVNamespace;
 }
