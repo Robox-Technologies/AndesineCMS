@@ -4,7 +4,7 @@ import { assertRoleDelegation } from "#backend/lib/policy/delegation";
 import type { SessionData } from "#backend/lib/policy/session";
 import { toInviteID, toMembershipID, toRoleID, toUUID } from "@andesine/contracts/primitives";
 import { db } from "#backend/lib/adapters";
-import { deliverInvite } from "#backend/lib/messaging";
+import { createInviteLink } from "#backend/lib/messaging";
 import { and, eq, lt } from "drizzle-orm";
 import { ORPCError } from "@orpc/server";
 
@@ -95,7 +95,7 @@ const inviteMemberOperation = async (
         message: "An invite has already been sent to this email",
         data: {
           inviteID: toInviteID(existingInvite.id),
-          hints: ["Use memberships.resendInvite to send the pending invitation again."]
+          hints: ["Copy the pending invitation's link from memberships.listInvites."]
         }
       });
     }
@@ -113,15 +113,14 @@ const inviteMemberOperation = async (
 
     return { invite, workspaceName: workspace.name };
   });
-  const { emailDelivery, inviteLink } = await deliverInvite({
-    invite: result.invite,
-    workspaceName: result.workspaceName
+  const inviteLink = createInviteLink({
+    id: toInviteID(result.invite.id),
+    expiresAt: result.invite.expiresAt
   });
 
   return {
     inviteID: toInviteID(result.invite.id),
     inviteLink,
-    emailDelivery,
     invite: {
       id: toInviteID(result.invite.id),
       email: result.invite.email,

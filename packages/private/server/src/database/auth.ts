@@ -1,14 +1,4 @@
-import {
-  boolean,
-  index,
-  integer,
-  pgTable,
-  text,
-  timestamp,
-  unique,
-  uniqueIndex,
-  uuid
-} from "drizzle-orm/pg-core";
+import { index, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
 import { users } from "./users";
 import { timestamps } from "./shared";
 
@@ -71,27 +61,4 @@ const verifications = pgTable(
   ]
 );
 
-const passkeys = pgTable(
-  "passkeys",
-  {
-    id: uuid("id").primaryKey().defaultRandom(),
-    name: text("name"),
-    publicKey: text("public_key").notNull(),
-    userId: uuid("user_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    credentialID: text("credential_id").notNull(),
-    counter: integer("counter").notNull(),
-    deviceType: text("device_type").notNull(),
-    backedUp: boolean("backed_up").notNull(),
-    transports: text("transports"),
-    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
-    aaguid: text("aaguid")
-  },
-  (table) => [
-    uniqueIndex("passkeys_credential_id_unique").on(table.credentialID),
-    index("passkeys_user_id_idx").on(table.userId)
-  ]
-);
-
-export { accounts, passkeys, sessions, verifications };
+export { accounts, sessions, verifications };

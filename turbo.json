@@ -44,11 +44,6 @@
       "cache": false,
       "interactive": true
     },
-    "dev:email": {
-      "cache": false,
-      "persistent": true,
-      "interactive": true
-    },
     "db:generate": {
       "cache": false,
       "interactive": true

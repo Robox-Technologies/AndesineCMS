@@ -1,12 +1,12 @@
 import { useSearchParams } from "@solidjs/router";
 import { Title } from "@solidjs/meta";
 import { type Component, createMemo, createSignal } from "solid-js";
-import { IconButton, Button, Input } from "@andesine/components";
+import { Button, Input } from "@andesine/components";
 import { useNotify } from "#web/context/notifications";
 import { authClient } from "#web/lib/api";
 import { normalizeRedirectTo, redirectAfterAuth } from "#web/lib/navigation";
 import { createMutation } from "@tanstack/solid-query";
-import { getPasskeyErrorMessage, validateEmail } from "#web/lib/validation";
+import { validateEmail } from "#web/lib/validation";
 
 // Accounts are created by an administrator (`pnpm user:create`); there's no sign-up.
 const SignInPage: Component = () => {
@@ -14,15 +14,6 @@ const SignInPage: Component = () => {
   const notify = useNotify();
   const [email, setEmail] = createSignal("");
   const [password, setPassword] = createSignal("");
-  const signInWithPasskeyMutation = createMutation(() => ({
-    mutationFn: async () => {
-      const { error } = await authClient.signIn.passkey();
-
-      if (error) throw error;
-
-      return true;
-    }
-  }));
   const signInWithPasswordMutation = createMutation(() => ({
     mutationFn: async (input: { email: string; password: string }) => {
       const { error } = await authClient.signIn.email({
@@ -35,7 +26,6 @@ const SignInPage: Component = () => {
       return true;
     }
   }));
-  const signingInWithPasskey = createMemo(() => signInWithPasskeyMutation.isPending);
   const signingInWithPassword = createMemo(() => signInWithPasswordMutation.isPending);
   const canSignInWithPassword = () =>
     validateEmail(email()) && password().length > 0 && !signingInWithPassword();
@@ -44,20 +34,6 @@ const SignInPage: Component = () => {
       Array.isArray(searchParams.redirectTo) ? searchParams.redirectTo[0] : searchParams.redirectTo
     );
 
-  const signInWithPasskey = async () => {
-    const startedAt = Date.now();
-
-    try {
-      await signInWithPasskeyMutation.mutateAsync();
-
-      await redirectAfterAuth(redirectTo());
-    } catch (error) {
-      notify({
-        type: "error",
-        text: getPasskeyErrorMessage(error, "sign-in", Date.now() - startedAt)
-      });
-    }
-  };
   const signInWithPassword = async () => {
     if (!canSignInWithPassword()) return;
 
@@ -111,28 +87,11 @@ const SignInPage: Component = () => {
           variant="primary"
           class="w-full mt-1"
           loading={signingInWithPassword()}
-          disabled={!canSignInWithPassword() || signingInWithPasskey()}
+          disabled={!canSignInWithPassword()}
         >
           Sign in
         </Button>
       </form>
-      <div class="flex flex-col gap-2.5">
-        <div class="flex items-center justify-start gap-2 text-gray-400 text-xs">
-          <div class="h-px flex-1 bg-gray-200"></div>
-          Or sign in with
-          <div class="h-px flex-1 bg-gray-200"></div>
-        </div>
-        <IconButton
-          icon="i-lucide:fingerprint"
-          class="w-full gap-1"
-          iconProps={{ class: "h-5 w-5 text-gray-400" }}
-          text="base"
-          size="medium"
-          label="Passkey"
-          onClick={signInWithPasskey}
-          disabled={signingInWithPasskey() || signingInWithPassword()}
-        />
-      </div>
     </div>
   );
 };

@@ -15,24 +15,10 @@ const inviteDetailsType = inviteType.extend({
 });
 const membershipInviteResultType = z.object({
   inviteID: inviteType.shape.id,
-  inviteLink: z.string().url().describe("Invite link that can be shared manually"),
-  emailDelivery: z
-    .enum(["sent", "manual", "failed"])
-    .describe("Whether the invite email was sent, must be shared manually, or failed")
-});
-const inviteDeliveryResultType = z.object({
-  emailDelivery: z
-    .enum(["sent", "manual", "failed"])
-    .describe("Whether the invitation email was sent, must be shared manually, or failed")
+  inviteLink: z.string().url().describe("Signed invite link to share with the invitee")
 });
 const acceptedInviteType = z.object({
   workspaceID: id().describe("ID of the workspace that was joined"),
   workspaceName: z.string().describe("Name of the workspace that was joined")
 });
-export {
-  memberDetailsType,
-  inviteDetailsType,
-  membershipInviteResultType,
-  inviteDeliveryResultType,
-  acceptedInviteType
-};
+export { memberDetailsType, inviteDetailsType, membershipInviteResultType, acceptedInviteType };

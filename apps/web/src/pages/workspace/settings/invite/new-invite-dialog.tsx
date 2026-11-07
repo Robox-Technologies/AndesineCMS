@@ -4,7 +4,6 @@ import { type Component, createEffect, createSignal } from "solid-js";
 import { useClipboard } from "#web/context/clipboard";
 
 interface NewInviteDialogProps {
-  delivery: "sent" | "manual" | "failed";
   link: string;
   onClose(): void;
 }
@@ -12,17 +11,6 @@ interface NewInviteDialogProps {
 const NewInviteDialog: Component<NewInviteDialogProps> = (props) => {
   const { copyText } = useClipboard();
   const [copied, setCopied] = createSignal(false);
-  const description = () => {
-    if (props.delivery === "manual") {
-      return "Email delivery is not configured. Share this link directly with the invitee.";
-    }
-
-    if (props.delivery === "failed") {
-      return "The invitation was created, but its email could not be delivered. Share this link manually.";
-    }
-
-    return "The invitation email was sent. You can also share this link directly.";
-  };
   const copyLink = async () => {
     if (!props.link || copied()) return;
 
@@ -50,7 +38,9 @@ const NewInviteDialog: Component<NewInviteDialogProps> = (props) => {
     >
       <div class="flex flex-col gap-0.5">
         <h3 class="text-lg font-semibold leading-tight">Invitation created</h3>
-        <p class="text-sm leading-tight text-gray-400">{description()}</p>
+        <p class="text-sm leading-tight text-gray-400">
+          Share this link with the invitee. They sign in with their account to accept it.
+        </p>
       </div>
       <Card
         class="flex min-h-16 items-center justify-center break-all rounded-xl border-0 p-3 font-mono text-sm select-all"

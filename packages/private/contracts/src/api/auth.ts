@@ -97,18 +97,6 @@ const authContract = baseContract.router({
         permissions: z.array(permissionType),
         admin: z.boolean()
       })
-    ),
-  verifyOTPToken: baseContract
-    .input(
-      z.object({
-        token: z.string()
-      })
-    )
-    .output(
-      z.object({
-        email: z.email(),
-        otp: z.string().length(6)
-      })
     )
 });
 

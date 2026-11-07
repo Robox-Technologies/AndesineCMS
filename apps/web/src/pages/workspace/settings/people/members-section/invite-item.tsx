@@ -17,7 +17,6 @@ const InviteItem: Component<{
   loading?: boolean;
   onCopyLink(link: string): void;
   onRevoke(ids: string[]): void;
-  onResend(ids: string[]): void;
 }> = (props) => {
   const [{ selection }, { setSelection }] = useTree();
   const [menuOpened, setMenuOpened] = createSignal(false);
@@ -44,11 +43,6 @@ const InviteItem: Component<{
           ]
         : []),
       [
-        {
-          label: isMulti ? `Resend ${selectedIDs.length} invitations` : "Resend invitation",
-          icon: "i-lucide:send",
-          onClick: () => props.onResend(targetIDs)
-        },
         {
           label: isMulti ? `Revoke ${selectedIDs.length} invitations` : "Revoke invitation",
           icon: "i-lucide:x",

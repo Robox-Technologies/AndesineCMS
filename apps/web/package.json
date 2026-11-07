@@ -25,7 +25,6 @@
     "@atlaskit/pragmatic-drag-and-drop-flourish": "3.0.3",
     "@atlaskit/pragmatic-drag-and-drop-hitbox": "2.0.0",
     "@atlaskit/pragmatic-drag-and-drop-live-region": "2.0.0",
-    "@better-auth/passkey": "1.7.5",
     "@fastify/middie": "^9.3.3",
     "@fastify/static": "^10.1.2",
     "@iconify/json": "^2.2.509",

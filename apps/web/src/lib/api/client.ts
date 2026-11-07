@@ -3,12 +3,7 @@ import { createORPCClient, onError, ORPCError } from "@orpc/client";
 import { RPCLink } from "@orpc/client/fetch";
 import type { ContractRouterClient } from "@orpc/contract";
 import { createAuthClient } from "better-auth/solid";
-import {
-  emailOTPClient,
-  inferAdditionalFields,
-  multiSessionClient
-} from "better-auth/client/plugins";
-import { passkeyClient } from "@better-auth/passkey/client";
+import { inferAdditionalFields, multiSessionClient } from "better-auth/client/plugins";
 import { config } from "./config";
 import { getRequestEvent } from "solid-js/web";
 import { validateWorkspaceID } from "#web/lib/validation";
@@ -112,8 +107,6 @@ const authClient = createAuthClient({
     }
   },
   plugins: [
-    emailOTPClient(),
-    passkeyClient(),
     multiSessionClient(),
     inferAdditionalFields({ user: { currentWorkspaceID: { type: "string", required: false } } })
   ]

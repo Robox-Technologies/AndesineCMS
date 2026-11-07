@@ -23,54 +23,6 @@ const InviteList: Component<InviteListProps> = (props) => {
       fallback: { title: "Copy invite link manually" }
     });
   };
-  const resendMutation = createMutation(() => ({
-    mutationFn: ({ ids }: { ids: string[] }) => {
-      return settleBulkAction(ids, (id) => client.memberships.resendInvite({ id }));
-    },
-    onSuccess: (result) => {
-      result.failed.forEach(({ error }) => console.error(error));
-      props.refreshInvites(() => {
-        resendMutation.reset();
-        const deliveries = result.successful.map(({ value }) => value);
-        const emailsSent = deliveries.filter(
-          (delivery) => delivery.emailDelivery === "sent"
-        ).length;
-        const emailsManual = deliveries.filter(
-          (delivery) => delivery.emailDelivery === "manual"
-        ).length;
-        const emailsFailed =
-          deliveries.filter((delivery) => delivery.emailDelivery === "failed").length +
-          result.failed.length;
-
-        if (emailsSent > 0) {
-          notify({
-            type: "success",
-            text: emailsSent > 1 ? `${emailsSent} invitations resent` : "Invitation resent"
-          });
-        }
-
-        if (emailsManual > 0) {
-          notify({
-            type: "info",
-            text:
-              emailsManual > 1
-                ? `${emailsManual} invitations require manual sending`
-                : "Invitation requires manual sending"
-          });
-        }
-
-        if (emailsFailed > 0) {
-          notify({
-            type: "error",
-            text:
-              emailsFailed > 1
-                ? `${emailsFailed} invitations failed to resend`
-                : "Invitation failed to resend"
-          });
-        }
-      });
-    }
-  }));
   const revokeMutation = createMutation(() => ({
     mutationFn: function ({ ids }: { ids: string[] }) {
       return settleBulkAction(ids, (id) => client.memberships.revokeInvite({ id }));
@@ -105,16 +57,6 @@ const InviteList: Component<InviteListProps> = (props) => {
   const optimisticInvites = createMemo<Array<InviteDetails & { optimistic?: boolean }>>(() => {
     if ((revokeMutation.isPending || props.invitesRefreshing) && revokeMutation.variables) {
       return props.invites.filter((invite) => !revokeMutation.variables!.ids.includes(invite.id));
-    }
-
-    if ((resendMutation.isPending || props.invitesRefreshing) && resendMutation.variables) {
-      return props.invites.map((invite) => {
-        if (resendMutation.variables!.ids.includes(invite.id)) {
-          return { ...invite, optimistic: true };
-        }
-
-        return invite;
-      });
     }
 
     return props.invites;
@@ -164,7 +106,6 @@ const InviteList: Component<InviteListProps> = (props) => {
                 loading={invite().optimistic}
                 onCopyLink={(link) => copyInviteLink(link)}
                 onRevoke={setPendingRevokeIDs}
-                onResend={(ids) => resendMutation.mutate({ ids })}
               />
             );
           }}

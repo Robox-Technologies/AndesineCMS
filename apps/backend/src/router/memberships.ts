@@ -86,14 +86,6 @@ const membershipsRouter = handlers.router({
   listInvites: authorizedHandlers.listInvites.handler(({ context, input }) => {
     return Memberships.listInvites({ ...input, auth: context.auth });
   }),
-  resendInvite: authorizedHandlers.resendInvite.handler(async ({ context, input }) => {
-    const { emailDelivery } = await Memberships.resendInvite({
-      id: input.id,
-      auth: context.auth
-    });
-
-    return { emailDelivery };
-  }),
   revokeInvite: authorizedHandlers.revokeInvite.handler(async ({ context, input }) => {
     const { updatedGroups } = await Memberships.revokeInvite({
       id: input.id,

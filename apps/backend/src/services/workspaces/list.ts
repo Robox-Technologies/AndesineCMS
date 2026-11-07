@@ -18,7 +18,6 @@ import { and, eq, inArray, isNull } from "drizzle-orm";
 interface WorkspaceListItem extends Pick<Workspace, "id" | "name" | "logo"> {
   userID: string;
   currentEntryID?: string;
-  exampleCollectionID?: string;
   permissions: Permission[];
   admin: boolean;
 }
@@ -42,8 +41,7 @@ const listWorkspaces = async (input: {
       currentEntryCollectionID: entries.collectionID,
       permissions: roles.permissions,
       roleID: roles.id,
-      baseRole: roles.baseRole,
-      exampleCollectionID: workspaces.exampleCollectionID
+      baseRole: roles.baseRole
     })
     .from(memberships)
     .innerJoin(workspaces, eq(workspaces.id, memberships.workspaceID))
@@ -93,9 +91,6 @@ const listWorkspaces = async (input: {
           : undefined,
         userID: toUserID(row.userID),
         currentEntryID,
-        exampleCollectionID: row.exampleCollectionID
-          ? toCollectionID(row.exampleCollectionID)
-          : undefined,
         permissions: row.permissions,
         admin: row.baseRole === "admin"
       };

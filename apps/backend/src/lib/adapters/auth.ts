@@ -3,42 +3,13 @@ import { Asset } from "#backend/services/assets";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { multiSession } from "better-auth/plugins";
-import { passkey } from "@better-auth/passkey";
 import { toUserID, toUUID, toWorkspaceID } from "@andesine/contracts/primitives";
 import { db } from "./postgres";
 import { config } from "#backend/lib/config";
-import { Workspaces } from "#backend/services/workspaces";
 import { incrementWithExpiry, redis } from "./redis";
 import { RATE_LIMITS } from "#backend/lib/security";
-import { eq } from "drizzle-orm";
-import { APIError, createAuthMiddleware, isAPIError } from "better-auth/api";
 import { createOAuthPlugins, OAUTH_DISABLED_PATHS } from "#backend/lib/auth/oauth";
 import { Auth } from "#backend/services/auth";
-
-// A new review code is the same code, so failed guesses are limited, per client IP.
-const REVIEW_ACCOUNT_FAILURES = 10;
-const REVIEW_ACCOUNT_FAILURES_SECONDS = 60 * 60;
-const OTP_VERIFICATION_PATHS = [
-  "/sign-in/email-otp",
-  "/email-otp/verify-email",
-  "/email-otp/check-verification-otp"
-];
-
-// Directory reviewers can't receive email codes, so their account has a fixed code.
-const isReviewAccount = (email: string): boolean => {
-  const reviewEmail = config.REVIEW_ACCOUNT_EMAIL?.toLowerCase();
-
-  return Boolean(reviewEmail && config.REVIEW_ACCOUNT_CODE) && email.toLowerCase() === reviewEmail;
-};
-
-const getReviewFailuresKey = (headers: Headers | undefined): string => {
-  return `review-account-failures:${headers?.get("x-client-ip") ?? "unknown"}`;
-};
-const isReviewAccountRequest = (body: unknown): boolean => {
-  const email = (body as { email?: unknown } | undefined)?.email;
-
-  return typeof email === "string" && isReviewAccount(email);
-};
 
 const auth = betterAuth({
   appName: "Andesine",
@@ -49,19 +20,14 @@ const auth = betterAuth({
     ...OAUTH_DISABLED_PATHS,
     // Email + password: sign-in only; accounts are created with `pnpm user:create`
     "/sign-up/email",
+    // Passwords are reset with `pnpm user:create`
     "/request-password-reset",
     "/reset-password/:token",
     "/reset-password",
-    "/email-otp/request-password-reset",
-    "/forget-password/email-otp",
-    "/email-otp/reset-password",
-    // Password management (to be implemented in the future)
     "/verify-password",
     "/change-password",
-    // Account email changes (to be implemented in the future)
-    "/change-email",
-    "/email-otp/request-email-change",
-    "/email-otp/change-email"
+    // Account email changes aren't supported
+    "/change-email"
   ],
   logger: { level: config.NODE_ENV === "production" ? "error" : "debug" },
   rateLimit: {
@@ -74,8 +40,7 @@ const auth = betterAuth({
       "/device": RATE_LIMITS.oauthDevice,
       "/device/approve": RATE_LIMITS.oauthDevice,
       "/device/deny": RATE_LIMITS.oauthDevice,
-      "/oauth2/token": RATE_LIMITS.oauthToken,
-      "/email-otp/*": RATE_LIMITS.otp
+      "/oauth2/token": RATE_LIMITS.oauthToken
     }
   },
   database: drizzleAdapter(db, {
@@ -135,18 +100,6 @@ const auth = betterAuth({
     minPasswordLength: 10,
     maxPasswordLength: 128
   },
-  socialProviders: {
-    google: {
-      clientId: config.GOOGLE_CLIENT_ID,
-      clientSecret: config.GOOGLE_CLIENT_SECRET,
-      disableSignUp: true
-    },
-    github: {
-      clientId: config.GITHUB_CLIENT_ID,
-      clientSecret: config.GITHUB_CLIENT_SECRET,
-      disableSignUp: true
-    }
-  },
   user: {
     additionalFields: {
       currentWorkspaceID: {
@@ -185,40 +138,10 @@ const auth = betterAuth({
               name
             }
           };
-        },
-        after: async (user, context) => {
-          try {
-            const defaultWorkspaceName = `${user.name} (Personal Workspace)`;
-            const workspaceName =
-              defaultWorkspaceName.length > 50 ? "Personal Workspace" : defaultWorkspaceName;
-            const workspace = await Workspaces.create({
-              name: workspaceName,
-              userID: toUserID(user.id)
-            });
-
-            // Update the user's currentWorkspaceID to the newly created workspace before returning the user object
-            if (context) {
-              await context.context.internalAdapter.updateUser(user.id, {
-                currentWorkspaceID: toUUID(workspace.id)
-              });
-            } else {
-              // Created outside a request, e.g. by `pnpm user:create`
-              await db
-                .update(schema.users)
-                .set({ currentWorkspaceID: toUUID(workspace.id) })
-                .where(eq(schema.users.id, user.id));
-            }
-          } catch (error) {
-            console.error("Failed to provision workspace", {
-              userID: user.id,
-              error
-            });
-          }
         }
       }
     }
   },
-  emailVerification: { autoSignInAfterVerification: true },
   plugins: [
     ...createOAuthPlugins({
       apiURL: config.PUBLIC_API_URL,
@@ -234,53 +157,11 @@ const auth = betterAuth({
       }
     }),
     {
-      id: "andesine-review-account",
-      hooks: {
-        before: [
-          {
-            matcher: (context) => OTP_VERIFICATION_PATHS.includes(context.path ?? ""),
-            handler: createAuthMiddleware(async (context) => {
-              if (!isReviewAccountRequest(context.body)) return;
-
-              const failures = Number(await redis.get(getReviewFailuresKey(context.headers)));
-
-              if (failures >= REVIEW_ACCOUNT_FAILURES) {
-                throw APIError.fromStatus("TOO_MANY_REQUESTS", {
-                  message: "Too many sign-in attempts"
-                });
-              }
-            })
-          }
-        ],
-        after: [
-          {
-            matcher: (context) => OTP_VERIFICATION_PATHS.includes(context.path ?? ""),
-            handler: createAuthMiddleware(async (context) => {
-              const failed = isAPIError(context.context.returned);
-
-              if (!failed || !isReviewAccountRequest(context.body)) return;
-
-              await incrementWithExpiry(
-                redis,
-                getReviewFailuresKey(context.headers),
-                REVIEW_ACCOUNT_FAILURES_SECONDS
-              );
-            })
-          }
-        ]
-      }
-    },
-    {
       id: "andesine-oauth-client",
       init: async (): Promise<void> => {
         await Auth.OAuth.provision();
       }
     },
-    passkey({
-      rpName: "Andesine",
-      rpID: config.PASSKEY_RP_ID,
-      origin: config.PASSKEY_ORIGIN
-    }),
     multiSession()
   ]
 });

@@ -358,6 +358,13 @@
       "when": 1794028356637,
       "tag": "0050_lean-remove-billing",
       "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1794029117392,
+      "tag": "0051_lean-auth-trim",
+      "breakpoints": true
     }
   ]
 }

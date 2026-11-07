@@ -6,7 +6,6 @@ import { inviteMember } from "./invite";
 import { acceptInvite } from "./accept-invite";
 import { type InviteDetails, listInvites } from "./list-invites";
 import { revokeInvite } from "./revoke-invite";
-import { resendInvite } from "./resend-invite";
 import { setCurrentEntry } from "./set-current-entry";
 
 const Memberships = {
@@ -18,8 +17,7 @@ const Memberships = {
   acceptInvite,
   listInvites,
   setCurrentEntry,
-  revokeInvite,
-  resendInvite
+  revokeInvite
 };
 
 export { Memberships };

@@ -2,7 +2,6 @@ import { emitMembershipEvent, emitWorkspaceStateEvent } from "#backend/events";
 import { getUserAuthorization } from "#backend/lib/policy";
 import { Auth } from "#backend/services/auth";
 import { Workspaces } from "#backend/services/workspaces";
-import { verifyOTPToken } from "#backend/lib/security";
 import { authorized } from "#backend/lib/transport";
 import { assertExpectedUser } from "#backend/lib/auth/expected-user";
 import { api } from "./implement";
@@ -90,9 +89,6 @@ const authRouter = handlers.router({
       permissions: context.auth.session!.permissions,
       admin: context.auth.session?.admin === true
     };
-  }),
-  verifyOTPToken: handlers.verifyOTPToken.handler(({ input }) => {
-    return verifyOTPToken({ token: input.token });
   })
 });
 

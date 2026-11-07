@@ -189,15 +189,8 @@ const ProfileMenu: Component<ProfileMenuProps> = (props) => {
       }
     }
 
-    // Create workspace + Add account
+    // Workspaces are created with `pnpm user:create --workspace`.
     dropdownOptions.push([
-      {
-        label: "Create workspace",
-        icon: "i-lucide:plus",
-        onClick() {
-          navigate("/new-workspace");
-        }
-      },
       {
         label: "Add account",
         icon: "i-lucide:user-plus",

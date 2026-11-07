@@ -177,11 +177,7 @@ app.get(
 );
 app.register(authPlugin, { baseURL: config.PUBLIC_API_URL, handler: auth.handler });
 app.register(routerPlugin);
-app.register(mcpPlugin, {
-  publicURL: config.PUBLIC_API_URL,
-  openAIChallenge: config.OPENAI_APPS_CHALLENGE,
-  glamaClaim: config.GLAMA_CLAIM
-});
+app.register(mcpPlugin, { publicURL: config.PUBLIC_API_URL });
 
 await app.listen({
   host,

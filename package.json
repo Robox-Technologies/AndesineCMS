@@ -20,7 +20,6 @@
     "db:migrate": "turbo run db:migrate --filter=@andesine/backend",
     "db:studio": "turbo run db:studio --filter=@andesine/backend",
     "user:create": "dotenv -- pnpm --filter @andesine/backend user:create",
-    "dev:email": "dotenv -- turbo run dev:email --filter=@andesine/templates",
     "build:worker": "dotenv -- pnpm --filter @andesine/web build:worker",
     "dev:worker": "dotenv -- pnpm --filter @andesine/web dev:worker",
     "deploy:web": "dotenv -- pnpm --filter @andesine/web deploy:worker"

@@ -10,10 +10,6 @@ import { getMCPResource, MCP_READ_SCOPE, MCP_WRITE_SCOPE } from "#backend/lib/au
 interface MCPRouteOptions {
   /** Public URL of this API: the MCP resources and the authorization server. */
   publicURL: string;
-  /** Token for the OpenAI plugin directory's domain check, set while a submission is verified. */
-  openAIChallenge?: string;
-  /** Glama ownership claim token (glama_claim_...), served while the listing is claimed. */
-  glamaClaim?: string;
 }
 interface MCPRouteParams {
   workspaceID?: string;
@@ -185,19 +181,6 @@ const mcpPlugin: FastifyPluginAsync<MCPRouteOptions> = async (app, options) => {
       });
     }
   );
-  app.get("/.well-known/openai-apps-challenge", (_request, reply) => {
-    if (!options.openAIChallenge) return reply.status(404).send();
-
-    return reply.type("text/plain").send(options.openAIChallenge);
-  });
-  app.get("/.well-known/glama.json", (_request, reply) => {
-    if (!options.glamaClaim) return reply.status(404).send();
-
-    return reply.send({
-      $schema: "https://glama.ai/mcp/schemas/connector.json",
-      claim: options.glamaClaim
-    });
-  });
   // Stateless: no server-sent event streams or sessions to end.
   app.route({
     method: ["GET", "DELETE"],

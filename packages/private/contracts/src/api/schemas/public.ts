@@ -107,12 +107,7 @@ import {
   assetSearchResultType,
   assetUploadRegistrationType
 } from "./assets";
-import {
-  memberDetailsType,
-  inviteDetailsType,
-  membershipInviteResultType,
-  inviteDeliveryResultType
-} from "./memberships";
+import { memberDetailsType, inviteDetailsType, membershipInviteResultType } from "./memberships";
 import {
   publishingChannelType,
   publishingChannelListItemType,
@@ -240,7 +235,6 @@ const publicSchemas = {
   Membership: { schema: memberDetailsType, strategy: "output" },
   Invite: { schema: inviteDetailsType, strategy: "output" },
   MembershipInviteResult: { schema: membershipInviteResultType, strategy: "output" },
-  InviteDeliveryResult: { schema: inviteDeliveryResultType, strategy: "output" },
   PublishedContent: { schema: publishedContentType, strategy: "output" },
   PublishedAsset: { schema: publishedAssetType, strategy: "output" },
   PublishedEntry: { schema: publishedTreeEntryType, strategy: "output" },

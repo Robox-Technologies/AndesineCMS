@@ -6,7 +6,6 @@ import { lockOfflineState } from "#web/lib/offline";
 
 const tips = [
   "You're one invite away from collaborating with your team in real-time across your entire workspace.",
-  "You can use a Passkey to sign in with one click, no password or email code required.",
   "You can work with multiple teams across different workspaces and accounts, easily switching between them.",
   "You can structure your content the way you like with nested collections and some drag and drop."
 ];

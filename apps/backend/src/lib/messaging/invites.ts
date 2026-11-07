@@ -1,17 +1,5 @@
-import { memberships, users } from "@andesine/server/database";
-import { sendEmail, db } from "#backend/lib/adapters";
 import { config } from "#backend/lib/config";
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { eq } from "drizzle-orm";
-import { toInviteID } from "@andesine/contracts/primitives";
-
-type InviteDelivery = "sent" | "manual" | "failed";
-interface DeliverableInvite {
-  id: string;
-  email: string;
-  invitedBy: string | null;
-  expiresAt: Date;
-}
 
 const inviteSignature = (id: string, expires: number): string => {
   return createHmac("sha256", config.SECRET).update(`${id}.${expires}`).digest("hex");
@@ -35,44 +23,4 @@ const verifyInviteLink = (input: { id: string; expires: number; signature: strin
 
   return expected.length === received.length && timingSafeEqual(expected, received);
 };
-const deliverInvite = async (input: {
-  invite: DeliverableInvite;
-  workspaceName: string;
-}): Promise<{ emailDelivery: InviteDelivery; inviteLink: string }> => {
-  const { invite, workspaceName } = input;
-  const publicInviteID = toInviteID(invite.id);
-  const inviteLink = createInviteLink({ id: publicInviteID, expiresAt: invite.expiresAt });
-  let inviterName = "Someone";
-
-  if (invite.invitedBy) {
-    const [inviter] = await db
-      .select({ name: users.name, email: users.email })
-      .from(memberships)
-      .innerJoin(users, eq(users.id, memberships.userID))
-      .where(eq(memberships.id, invite.invitedBy))
-      .limit(1);
-
-    inviterName = inviter?.name || inviter?.email || inviterName;
-  }
-
-  try {
-    const delivery = await sendEmail(invite.email, "workspace-invite", {
-      workspaceName,
-      inviterName,
-      inviteLink
-    });
-
-    return { emailDelivery: delivery.status, inviteLink };
-  } catch (error) {
-    console.error("Failed to deliver workspace invite email", {
-      inviteID: publicInviteID,
-      email: invite.email,
-      error
-    });
-
-    return { emailDelivery: "failed", inviteLink };
-  }
-};
-
-export { createInviteLink, verifyInviteLink, deliverInvite };
-export type { DeliverableInvite, InviteDelivery };
+export { createInviteLink, verifyInviteLink };

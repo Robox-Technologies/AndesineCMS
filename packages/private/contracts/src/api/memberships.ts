@@ -5,7 +5,6 @@ import * as z from "zod";
 import { authenticatedContract, baseContract, sessionContract } from "./base";
 import {
   acceptedInviteType,
-  inviteDeliveryResultType,
   inviteDetailsType,
   memberDetailsType,
   membershipInviteResultType
@@ -65,7 +64,7 @@ const membershipsContract = baseContract.prefix("/memberships").router({
     .route({
       summary: "Invite a workspace member",
       description:
-        "Creates an invitation and attempts email delivery. Check emailDelivery in the result. Requires the Pro plan and permission to delegate the selected role. Existing membership or pending invitation returns a conflict.",
+        "Creates an invitation and returns its signed link to share with the invitee. Requires permission to delegate the selected role. Existing membership or pending invitation returns a conflict.",
       tags: ["memberships"],
       method: "POST",
       path: "/"
@@ -83,7 +82,7 @@ const membershipsContract = baseContract.prefix("/memberships").router({
     .route({
       summary: "List invitations",
       description:
-        "Lists pending, unexpired workspace invitations. Use pagination.nextCursor to continue. Requires the Pro plan.",
+        "Lists pending, unexpired workspace invitations. Use pagination.nextCursor to continue.",
       tags: ["memberships"],
       method: "GET",
       path: "/invites"
@@ -92,28 +91,10 @@ const membershipsContract = baseContract.prefix("/memberships").router({
     .meta({ required: { session: true, key: ["memberships"] } })
     .input(pageInputType)
     .output(z.object({ data: z.array(inviteDetailsType), pagination: paginationType })),
-  resendInvite: authenticatedContract
-    .route({
-      summary: "Resend an invitation",
-      description:
-        "Attempts email delivery again for a pending invitation. Check emailDelivery in the result. Requires the Pro plan.",
-      tags: ["memberships"],
-      method: "POST",
-      path: "/invites/{id}/resend"
-    })
-    .meta({ example: { id: "inv_example" } })
-    .meta({ required: { session: true, key: ["memberships"] } })
-    .input(
-      z.object({
-        id: id().describe("ID of the pending invitation")
-      })
-    )
-    .output(inviteDeliveryResultType),
   revokeInvite: authenticatedContract
     .route({
       summary: "Revoke an invitation",
-      description:
-        "Revokes a pending invitation so it can no longer be accepted. Requires the Pro plan.",
+      description: "Revokes a pending invitation so it can no longer be accepted.",
       tags: ["memberships"],
       method: "DELETE",
       path: "/invites/{id}"

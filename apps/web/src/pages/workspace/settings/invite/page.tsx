@@ -30,7 +30,6 @@ const InviteSettingsPage: Component = () => {
   const [email, setEmail] = createSignal("");
   const [selectedRoleID, setSelectedRoleID] = createSignal("");
   const [inviteLink, setInviteLink] = createSignal("");
-  const [delivery, setDelivery] = createSignal<"sent" | "manual" | "failed">("sent");
   const availableRoles = () => {
     return (roles() || []).filter((role) => canGrantRole(role));
   };
@@ -50,19 +49,8 @@ const InviteSettingsPage: Component = () => {
   const inviteMutation = createMutation(() => ({
     mutationFn: (input: { email: string; roleID: string }) => client.memberships.invite(input),
     onSuccess: async (data) => {
-      setDelivery(data.emailDelivery);
       setInviteLink(data.inviteLink);
       await revalidate("invites");
-
-      notify({
-        type: data.emailDelivery === "failed" ? "error" : "success",
-        text:
-          data.emailDelivery === "sent"
-            ? "Invitation email sent"
-            : data.emailDelivery === "manual"
-              ? "Invitation created — share the link manually"
-              : "Invitation created, but its email could not be delivered"
-      });
     },
     onError: (error) => {
       console.error(error);
@@ -74,7 +62,7 @@ const InviteSettingsPage: Component = () => {
         type: "error",
         text:
           code === "INVITE_ALREADY_PENDING"
-            ? "An invitation is already pending. You can resend or copy it from People."
+            ? "An invitation is already pending. Copy its link from People."
             : code === "MEMBERSHIP_ALREADY_EXISTS"
               ? "This person is already a workspace member."
               : code === "FORBIDDEN" && error instanceof Error
@@ -100,7 +88,6 @@ const InviteSettingsPage: Component = () => {
     <>
       <NewInviteDialog
         link={inviteLink()}
-        delivery={delivery()}
         onClose={() => {
           setInviteLink("");
           navigateToPeople();

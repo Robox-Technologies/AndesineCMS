@@ -63,13 +63,11 @@ const readExplorerStateCookie = () => {
 };
 
 const ExplorerProvider: ParentComponent = (props) => {
-  const { content, currentWorkspace } = useWorkspace();
+  const { content } = useWorkspace();
   const publishing = usePublishing();
   const params = useParams<{ workspaceID?: string }>();
   const currentWorkspaceID = () => params.workspaceID || null;
   const expandedSourceKey = currentWorkspaceID;
-  const exampleCollectionID = createMemo(() => currentWorkspace()?.exampleCollectionID);
-  // Without a saved state, the explorer opens with the example collection expanded.
   const initialExpanded = () => {
     const workspaceID = currentWorkspaceID();
 
@@ -77,9 +75,7 @@ const ExplorerProvider: ParentComponent = (props) => {
       return [] as string[];
     }
 
-    const collectionID = exampleCollectionID();
-
-    return readExplorerStateCookie()[workspaceID] ?? (collectionID ? [collectionID] : []);
+    return readExplorerStateCookie()[workspaceID] ?? [];
   };
   const persistExpanded = (expanded: string[]) => {
     if (typeof document === "undefined") {
