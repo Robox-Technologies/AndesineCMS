@@ -366,6 +366,19 @@ const createElementViews = (): HostElementViews => {
           ...children
         ];
       });
+    },
+    snippets() {
+      return runningExtensions().flatMap((extension) => {
+        return extension.snippets.map((snippet) => ({
+          id: `${extension.extensionID}:${snippet.id}`,
+          label: snippet.name,
+          description: snippet.description,
+          icon:
+            snippet.icon && (() => <ScopedIcon extension={extension.name} icon={snippet.icon!} />),
+          category: snippet.category,
+          content: snippet.content
+        }));
+      });
     }
   };
 };

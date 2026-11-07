@@ -1,0 +1,408 @@
+/*
+ * Content as the Ro/Box website renders /resources articles, so the editor shows what readers see.
+ * Ported from the website (NewRoboxWebsite): src/features/docs/docs.css, DocsLayout.astro's
+ * `.docs-prose` rules and src/styles/global.css's colours. Keep them in step.
+ */
+
+$robox-black: #405c64;
+$robox-drop-shadow: #26363b;
+$robox-yellow: #ffcd44;
+$robox-red: #ff6166;
+$robox-green: #91cc31;
+$robox-primary: #f8f8f8;
+$robox-tone2: #efefef;
+$robox-secondary: #c6c6c6;
+$robox-muted: #5c6b70;
+$robox-link: #1a6fa3;
+
+/* Text */
+.prose-editor .ProseMirror {
+  :is(p, li) {
+    font-size: 18px;
+    line-height: 160%;
+    color: $robox-black;
+  }
+
+  h2 {
+    margin-top: 48px;
+    margin-bottom: 16px;
+    font-size: 30px;
+    line-height: 1.25;
+    font-weight: 800;
+    color: $robox-black;
+  }
+
+  h3 {
+    margin-top: 32px;
+    margin-bottom: 12px;
+    font-size: 22px;
+    line-height: 1.3;
+    font-weight: 700;
+    color: $robox-black;
+  }
+
+  :is(strong, b) {
+    color: inherit;
+  }
+
+  // Inline code in running text: a grey chip, without the typography plugin's backticks.
+  :is(p, li, td, th) code {
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: $robox-tone2;
+    font-size: 0.9em;
+    font-weight: 400;
+    color: $robox-black;
+
+    &::before,
+    &::after {
+      content: none;
+    }
+  }
+
+  :is(p, li) a {
+    color: $robox-link;
+    text-decoration: underline;
+  }
+}
+
+/* Tables: white card, dark header row, hard shadow */
+.prose-editor .ProseMirror table {
+  border: 0;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 6px 6px 0 $robox-drop-shadow;
+
+  th {
+    padding: 12px 20px;
+    border: 0;
+    background: $robox-black;
+    font-weight: 700;
+
+    p {
+      color: #ffffff;
+      font-weight: 700;
+    }
+  }
+
+  td {
+    padding: 10px 20px;
+    border-left: 0 !important;
+    border-top: 2px solid $robox-tone2;
+  }
+
+  tr > :is(td, th) ~ :is(td, th) {
+    border-left: 0;
+  }
+
+  tr:first-of-type > :is(td, th) {
+    border-top: 0;
+  }
+}
+
+/* Code blocks: a framed figure with the title bar; the editor's full-width layout is off */
+.prose-editor .code-block-node:not([data-element-plain]) {
+  margin: 24px 0;
+  overflow: hidden;
+  border: 3px solid $robox-black;
+  border-radius: 16px;
+  background: $robox-primary;
+  font-size: 15px;
+  color: $robox-black;
+
+  .cm-editor {
+    width: auto !important;
+    margin-left: 0 !important;
+
+    &::before {
+      display: none;
+    }
+  }
+
+  .cm-scroller {
+    padding: 16px 20px !important;
+    line-height: 1.65;
+  }
+
+  .cm-content,
+  .cm-line {
+    min-width: 0 !important;
+    line-height: 1.65 !important;
+  }
+
+  .cm-gutters,
+  .code-block-scroll-spacer,
+  > .absolute {
+    display: none !important;
+  }
+
+  .code-block-indent-guides {
+    background-image: none;
+  }
+}
+
+.prose-editor .code-block-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 16px;
+  background: $robox-black;
+  font-family: "NunitoVariable", sans-serif;
+  user-select: none;
+}
+
+.prose-editor .code-block-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  color: #ffffff;
+
+  &::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border-radius: 9999px;
+    background: $robox-yellow;
+  }
+}
+
+.prose-editor .code-block-copy {
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffff;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+}
+
+/* Output panels: what a program prints, joined under the code block before it */
+.prose-editor .code-block-node[data-language="output"]:not([data-element-plain]) {
+  background: $robox-tone2;
+  font-size: 14px;
+
+  .code-block-bar {
+    padding: 12px 16px 0;
+    background: transparent;
+  }
+
+  .code-block-title {
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: $robox-muted;
+
+    &::before {
+      display: none;
+    }
+  }
+
+  .cm-scroller {
+    padding: 4px 16px 12px !important;
+  }
+}
+
+.prose-editor
+  .code-block-node:not([data-language="output"]):has(+ .code-block-node[data-language="output"]) {
+  margin-bottom: 0;
+  border-bottom: 0;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.prose-editor
+  .code-block-node:not([data-language="output"])
+  + .code-block-node[data-language="output"] {
+  margin-top: 0;
+  border-top: 3px dashed $robox-secondary;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+/* Callouts: white card with an accent bar on the left and a hard shadow */
+.prose-editor .robox-callout {
+  position: relative;
+  margin: 24px 0;
+  overflow: hidden;
+  padding: 16px 20px 16px 32px;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 6px 6px 0 $robox-drop-shadow;
+  --callout-accent: #{$robox-yellow};
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 12px;
+    background: var(--callout-accent);
+  }
+
+  &[data-callout-type="warning"] {
+    --callout-accent: #{$robox-red};
+  }
+
+  &[data-callout-type="try"] {
+    --callout-accent: #{$robox-green};
+  }
+}
+
+.prose-editor .robox-callout-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.prose-editor .robox-callout-title {
+  margin: 0 !important;
+  font-weight: 800;
+  color: $robox-black;
+}
+
+.prose-editor .robox-callout-switcher {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.prose-editor .robox-callout:hover .robox-callout-switcher,
+.prose-editor .robox-callout-switcher:focus-within {
+  opacity: 1;
+}
+
+.prose-editor .robox-callout-type {
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: $robox-muted;
+
+  &:hover,
+  &[aria-pressed="true"] {
+    background: $robox-tone2;
+    color: $robox-black;
+  }
+}
+
+/*
+ * Spacing, as the website's `.docs-prose`. The editor spaces sibling blocks with its own rules,
+ * whose selectors are very specific, so these use `!important`. Margins collapse as on the site.
+ */
+.prose-editor .ProseMirror {
+  p:not(:is(li, td, th, .robox-callout-header) *) {
+    margin-block: 12px !important;
+  }
+
+  :is(ul, ol):not(:is(td, th) *) {
+    margin-block: 12px !important;
+  }
+
+  h2 {
+    margin-top: 48px !important;
+    margin-bottom: 16px !important;
+  }
+
+  h3 {
+    margin-top: 32px !important;
+    margin-bottom: 12px !important;
+  }
+
+  .code-block-node:not([data-element-plain]) {
+    margin-block: 24px !important;
+  }
+
+  .code-block-node:not([data-language="output"]):has(+ .code-block-node[data-language="output"]) {
+    margin-bottom: 0 !important;
+  }
+
+  .code-block-node:not([data-language="output"]) + .code-block-node[data-language="output"] {
+    margin-top: 0 !important;
+  }
+
+  // The element node carries the callout's margin, so it collapses with its neighbours'.
+  .element-node:has(> [data-element-view] .robox-callout) {
+    margin-block: 24px !important;
+  }
+}
+
+.prose-editor .robox-callout {
+  margin: 0 !important;
+}
+
+.prose-editor .robox-callout-body > .element-content {
+  min-height: 0;
+  padding-left: 0 !important;
+
+  > :last-child {
+    margin-bottom: 0 !important;
+  }
+}
+
+/* Code block bar actions: the Output switch (editor only) and Copy */
+.prose-editor .code-block-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.prose-editor .code-block-output-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.75);
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+  }
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.prose-editor .code-block-switch {
+  position: relative;
+  width: 26px;
+  height: 15px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.3);
+  transition: background 0.15s;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 11px;
+    height: 11px;
+    border-radius: 9999px;
+    background: #ffffff;
+    transition: transform 0.15s;
+  }
+}
+
+.prose-editor .code-block-output-toggle[aria-checked="true"] {
+  color: #ffffff;
+
+  .code-block-switch {
+    background: $robox-green;
+
+    &::after {
+      transform: translateX(11px);
+    }
+  }
+}

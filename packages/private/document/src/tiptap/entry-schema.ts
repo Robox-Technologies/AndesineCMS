@@ -2,7 +2,8 @@ import { Extension, getSchema } from "@tiptap/core";
 import type { ContentNode } from "../types";
 import { Blockquote } from "@tiptap/extension-blockquote";
 import { BulletList } from "@tiptap/extension-bullet-list";
-import { CodeBlock } from "@tiptap/extension-code-block";
+// The titled code block, so titles (e.g. `title="demo.py"`) survive server-side imports.
+import { CodeBlock } from "./blocks/code-block";
 import { Code } from "@tiptap/extension-code";
 import { HardBreak } from "@tiptap/extension-hard-break";
 import { Highlight } from "@tiptap/extension-highlight";

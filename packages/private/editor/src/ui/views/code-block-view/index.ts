@@ -1,5 +1,6 @@
 import { codeViews, crossingDrags, type CodeBlockBridge } from "./navigation";
 import { leaveCodeBlock } from "#editor/extensions/nodes/code-block";
+import { createCodeBlockHeader, OUTPUT_LANGUAGE } from "./header";
 import {
   Compartment,
   EditorSelection,
@@ -32,7 +33,7 @@ import { findCodeLanguage } from "../../../lib/code-languages";
 import { isPositionInInheritedField } from "../../block-utils";
 import { createBlockRangeSelection } from "../../../extensions/block-selection";
 import { getCodePresence } from "./presence";
-import { syntaxHighlightStyle } from "../../../lib/syntax-highlight";
+import { roboxCodeHighlightStyle } from "../../../lib/syntax-highlight";
 import { codeBlockScrollShadows } from "./scroll";
 import { findNextStop, selectStop } from "../../keyboard-stops";
 import { createCodeBlockViewport } from "./viewport";
@@ -189,7 +190,9 @@ const createCodeBlockViewRenderer =
       const boundary = forward ? pos + node.nodeSize : pos;
       const next = Selection.near(state.doc.resolve(boundary), dir);
 
-      if (next.$head.parent === node) return false;
+      // Nothing after the block in its fragment or element: make a paragraph to continue in.
+      if (next.$head.parent === node)
+        return forward && !extend && canEdit() && leaveCodeBlock(editor);
 
       const selection = extend
         ? TextSelection.between(state.selection.$anchor, next.$head, forward ? 1 : -1)
@@ -222,7 +225,7 @@ const createCodeBlockViewRenderer =
           EditorState.tabSize.of(2),
           EditorState.lineSeparator.of("\n"),
           indentUnit.of("  "),
-          syntaxHighlighting(syntaxHighlightStyle),
+          syntaxHighlighting(roboxCodeHighlightStyle),
           bracketMatching(),
           closeBrackets(),
           drawSelection(),
@@ -336,7 +339,7 @@ const createCodeBlockViewRenderer =
             ...defaultKeymap
           ]),
           EditorView.theme({
-            "&": { fontSize: "inherit", backgroundColor: "transparent", color: "#24292e" },
+            "&": { fontSize: "inherit", backgroundColor: "transparent", color: "#405c64" },
             "&.cm-focused": { outline: "none" },
             ".cm-scroller": { fontFamily: "inherit", overflowX: "auto" },
             // Room for the caret at the start of a line, which the gutter would cover.
@@ -347,6 +350,50 @@ const createCodeBlockViewRenderer =
         ]
       })
     });
+    // The output block straight after this one, if any.
+    const findOutput = () => {
+      const pos = getPos();
+
+      if (typeof pos !== "number") return null;
+
+      const after = pos + node.nodeSize;
+      const next = editor.state.doc.nodeAt(after);
+
+      return next?.type === node.type && next.attrs.language === OUTPUT_LANGUAGE
+        ? { pos: after, size: next.nodeSize }
+        : null;
+    };
+    const toggleOutput = () => {
+      const pos = getPos();
+
+      if (!canEdit() || typeof pos !== "number") return;
+
+      const { state } = editor;
+      const output = findOutput();
+      const tr = state.tr;
+
+      if (output) {
+        tr.delete(output.pos, output.pos + output.size);
+      } else {
+        const after = pos + node.nodeSize;
+        const $after = state.doc.resolve(after);
+
+        if (!$after.parent.canReplaceWith($after.index(), $after.index(), node.type)) return;
+
+        tr.insert(after, node.type.create({ language: OUTPUT_LANGUAGE, title: null }));
+        tr.setSelection(TextSelection.create(tr.doc, after + 1));
+      }
+
+      editor.view.dispatch(tr.scrollIntoView());
+      editor.view.focus();
+    };
+    const header = createCodeBlockHeader({
+      getCode: () => code.state.doc.toString(),
+      toggleOutput
+    });
+
+    dom.prepend(header.dom);
+
     const bridge: CodeBlockBridge = { editor, getPos, code };
     const destroyViewport = createCodeBlockViewport(editor, dom, code);
 
@@ -468,6 +515,14 @@ const createCodeBlockViewRenderer =
       } finally {
         updating = false;
       }
+
+      header.update({
+        language: node.attrs.language,
+        title: node.attrs.title,
+        hasOutput: Boolean(findOutput()),
+        editable: canEdit()
+      });
+      dom.dataset.language = String(node.attrs.language || "");
 
       const nextLanguage = String(node.attrs.language || "");
       if (nextLanguage !== languageName) {

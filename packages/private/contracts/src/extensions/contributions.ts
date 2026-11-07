@@ -1,4 +1,4 @@
-import { ELEMENT_BLOCKS, ELEMENT_TAG_NAME } from "@andesine/document";
+import { contentNodeType, ELEMENT_BLOCKS, ELEMENT_TAG_NAME } from "@andesine/document";
 import * as z from "zod";
 import { uniqueItems } from "../webhooks/events";
 import { extensionElementPropsType } from "./element-props";
@@ -6,6 +6,7 @@ import { extensionStorageLimits } from "./storage";
 
 type ExtensionElementView = z.output<typeof extensionElementViewType>;
 type ExtensionBlockAction = z.output<typeof extensionBlockActionType>;
+type ExtensionSnippet = z.output<typeof extensionSnippetType>;
 type ExtensionPanel = z.output<typeof extensionPanelType>;
 type ExtensionPage = z.output<typeof extensionPageType>;
 type ExtensionPageWhen = z.output<typeof extensionPageWhenType>;
@@ -13,6 +14,7 @@ type ExtensionPageWhen = z.output<typeof extensionPageWhenType>;
 const extensionContributionLimits = {
   elementViews: 50,
   blockActions: 20,
+  snippets: 20,
   panelsPerSide: 2,
   pages: 5,
   subPages: 20
@@ -123,6 +125,21 @@ const extensionBlockActionType = z.strictObject({
     .refine(uniqueItems, "Blocks must be unique"),
   view: extensionViewNameType
 });
+/**
+ * A slash menu item that inserts fixed content, e.g. an element with preset props or a code block
+ * with a language. The editor offers it where its first block is allowed.
+ */
+const extensionSnippetType = z.strictObject({
+  id: extensionStableIDType,
+  name: labelType,
+  /** Shown in the slash menu's tooltip. */
+  description: z.string().min(1).max(200).optional(),
+  /** The slash menu group, as for element views; without it, the "Elements" group. */
+  category: z.string().trim().min(1).max(50).optional(),
+  icon: extensionIconType.optional(),
+  /** Editor JSON blocks, e.g. `[{ type: "codeBlock", attrs: { language: "output" } }]`. */
+  content: z.array(contentNodeType).min(1).max(20)
+});
 const panelType = { id: extensionStableIDType, name: labelType, icon: extensionIconType };
 const extensionPanelType = z.discriminatedUnion("side", [
   z.strictObject({ ...panelType, side: z.literal("left"), view: extensionViewNameType }),
@@ -181,6 +198,7 @@ const extensionContributionsType = {
     .array(extensionBlockActionType)
     .max(extensionContributionLimits.blockActions)
     .default([]),
+  snippets: z.array(extensionSnippetType).max(extensionContributionLimits.snippets).default([]),
   panels: z
     .array(extensionPanelType)
     .refine((panels) => {
@@ -252,6 +270,7 @@ export {
   extensionElementViewType,
   extensionElementAcceptsType,
   extensionBlockActionType,
+  extensionSnippetType,
   extensionPanelType,
   extensionPageType,
   extensionPageWhenType,
@@ -260,6 +279,7 @@ export {
 export type {
   ExtensionElementView,
   ExtensionBlockAction,
+  ExtensionSnippet,
   ExtensionPanel,
   ExtensionPage,
   ExtensionPageWhen

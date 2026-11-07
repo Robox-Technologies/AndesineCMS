@@ -55,6 +55,7 @@ export type {
   ElementViewRenderer,
   ElementViewOption,
   ElementViews,
+  SnippetOption,
   ElementPropField,
   ElementChild,
   ChildPresentation,

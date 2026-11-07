@@ -178,6 +178,40 @@ block that the editor's drag handle is for, e.g. to outline a hovered card. Stan
 `<Block type="codeBlock">{(block) => ({ hidden })}</Block>` inside the
 `ContentSlot`.
 
+## Snippets
+
+`snippets` are slash menu items that insert fixed content, e.g. an element with its props set or
+a core block with attributes. Each has an `id`, a `name`, an optional `description`, `icon` and
+`category` (the same slash menu groups as element views), and `content`: editor JSON blocks.
+
+```ts
+snippets: [
+  {
+    id: "output",
+    name: "Output",
+    category: "Docs",
+    icon: "i-lucide:terminal",
+    content: [{ type: "codeBlock", attrs: { language: "output" } }]
+  },
+  {
+    id: "warning",
+    name: "Warning",
+    category: "Docs",
+    content: [
+      {
+        type: "element",
+        attrs: { name: "Callout", props: { type: "warning" } },
+        content: [{ type: "paragraph" }]
+      }
+    ]
+  }
+];
+```
+
+The first block decides where the item is offered, as for the editor's own blocks: e.g. not in a
+fragment that doesn't allow code blocks, or in an element whose `accepts` leaves it out. Elements
+get their tag from their `attrs`. Snippets need no view and no permission.
+
 ## Pages
 
 A page is a view in the main content area, for settings or tools too large for a

@@ -59,6 +59,7 @@ const getManifestIcons = (manifest: ExtensionManifest): string[] => {
     ...manifest.panels.map(({ icon }) => icon),
     ...manifest.pages.map(({ icon }) => icon),
     ...manifest.blockActions.map(({ icon }) => icon),
+    ...manifest.snippets.map(({ icon }) => icon),
     ...manifest.elementViews.flatMap(({ icon, children }) => [
       icon,
       ...children.map((child) => child.icon)

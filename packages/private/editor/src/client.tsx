@@ -87,12 +87,16 @@ import {
   createTableViewRenderer
 } from "./ui/views";
 import { getOwner } from "solid-js/web";
+import { withBuiltInElementViews } from "./lib/built-in-elements";
+import { ElementExit } from "./extensions/element-exit";
 
 const ClientEditor: Component<EditorProps> = (props) => {
   const [scrollableContainerRef, setScrollableContainerRef] = createRef<HTMLElement | null>(null);
   const [menuContainerRef, setMenuContainerRef] = createRef<HTMLElement | null>(null);
   const [editorContentElement, setEditorContentElement] = createSignal<HTMLElement | null>(null);
   const owner = getOwner();
+  // Built-in views, e.g. Callout, work in every workspace; extension views of an element win.
+  const elementViews = withBuiltInElementViews(untrack(() => props.elementViews));
   const instances = new Set<Editor>();
   const collaborative = () => props.content === undefined;
   const provider = useEditorProvider({
@@ -204,11 +208,12 @@ const ClientEditor: Component<EditorProps> = (props) => {
             schema: editorMode === "schema",
             user: collaborationUser,
             editable: () => props.editable ?? true,
-            elementViews: props.elementViews
+            elementViews: elementViews
           });
         }
       }),
-      Elements.configure({ notify: props.notify, elementViews: props.elementViews }),
+      Elements.configure({ notify: props.notify, elementViews: elementViews }),
+      ElementExit,
       CodeBlock.extend({
         addKeyboardShortcuts() {
           return {
@@ -478,7 +483,7 @@ const ClientEditor: Component<EditorProps> = (props) => {
           <BlockMenuArea
             editor={editableEditor()}
             blockActions={props.blockActions}
-            elementViews={props.elementViews}
+            elementViews={elementViews}
             links={props.links}
             icons={props.icons}
             menuContainerRef={menuContainerRef}
@@ -495,7 +500,7 @@ const ClientEditor: Component<EditorProps> = (props) => {
                     editor={editor()!}
                     menuContainerRef={menuContainerRef}
                     mode={props.mode || "entry"}
-                    elementViews={props.elementViews}
+                    elementViews={elementViews}
                   />
                   <BubbleMenu
                     editor={editor()!}

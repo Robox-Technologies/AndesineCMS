@@ -58,6 +58,7 @@ const ExtensionLoader: Component = () => {
       grant: extension.grant.permissions,
       elementViews: extension.elementViews,
       blockActions: extension.blockActions,
+      snippets: extension.snippets,
       panels: extension.panels,
       pages: extension.pages
     });

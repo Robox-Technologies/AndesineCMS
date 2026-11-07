@@ -166,6 +166,17 @@ interface ElementViewOption {
   /** The slash menu group, e.g. `docs`; without it, the "Elements" group. */
   category?: string;
 }
+/** A slash menu item that inserts fixed content, e.g. an extension's preset element. */
+interface SnippetOption {
+  id: string;
+  label: string;
+  description?: string;
+  icon?: string | (() => JSX.Element);
+  /** The slash menu group, e.g. `docs`; without it, the "Elements" group. */
+  category?: string;
+  /** The blocks to insert; the first one decides where the item is offered. */
+  content: JSONContent[];
+}
 /** A prop of an element's props schema: the field kinds of the props menu. */
 interface ElementPropField {
   name: string;
@@ -217,6 +228,8 @@ interface ElementViews {
   parents(name: string): string[] | null;
   /** Reactive. The element views that apply in the workspace, with named descendants. */
   list(): ElementViewOption[];
+  /** Reactive. Extension slash menu items that insert fixed content. */
+  snippets?(): SnippetOption[];
 }
 /** Entries that links can point to, as `entry:<entryID>`, e.g. the workspace's content tree. */
 interface EditorLinks {
@@ -333,6 +346,7 @@ export type {
   ElementViewOption,
   ElementViewRenderer,
   ElementViews,
+  SnippetOption,
   ElementPropField,
   ElementPropsSchema,
   BlockAction,

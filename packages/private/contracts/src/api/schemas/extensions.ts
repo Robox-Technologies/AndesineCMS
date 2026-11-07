@@ -5,7 +5,8 @@ import {
   extensionElementAcceptsType,
   extensionElementViewType,
   extensionPageType,
-  extensionPanelType
+  extensionPanelType,
+  extensionSnippetType
 } from "../../extensions/contributions";
 import {
   developmentExtensionManifestType,
@@ -123,6 +124,7 @@ const extensionRuntimeType = z.object({
   }),
   elementViews: z.array(extensionElementViewType),
   blockActions: z.array(extensionBlockActionType),
+  snippets: z.array(extensionSnippetType),
   panels: z.array(extensionPanelType),
   pages: z.array(extensionPageType)
 });

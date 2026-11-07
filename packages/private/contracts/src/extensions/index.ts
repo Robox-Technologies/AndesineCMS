@@ -16,6 +16,7 @@ export {
   extensionIconType,
   extensionElementViewType,
   extensionBlockActionType,
+  extensionSnippetType,
   extensionPanelType,
   extensionPageType,
   extensionPageWhenType
@@ -23,6 +24,7 @@ export {
 export type {
   ExtensionElementView,
   ExtensionBlockAction,
+  ExtensionSnippet,
   ExtensionPanel,
   ExtensionPage,
   ExtensionPageWhen

@@ -39,6 +39,8 @@ const listRuntime = withAuthorization<Record<never, never>, undefined, Extension
         },
         elementViews: toElementViews(manifest),
         blockActions: manifest.blockActions,
+        // Manifests stored before snippets existed have none.
+        snippets: manifest.snippets ?? [],
         panels: manifest.panels,
         pages: manifest.pages ?? []
       };

@@ -1,0 +1,23 @@
+{
+  "name": "@robox/resources-markdown",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Ro/Box Markdown dialect (callouts, titled code, output panels) for Andesine content",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "node --import tsx --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@andesine/converters": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/mdast": "^4.0.4",
+    "@types/node": "^26.1.2",
+    "tsx": "^4.23.5",
+    "typescript": "6.0.3"
+  }
+}

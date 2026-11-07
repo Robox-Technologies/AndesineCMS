@@ -1,7 +1,7 @@
 import { createRef } from "@andesine/components";
 import type { ElementViewOption, EditorMode } from "#editor/client-types";
 import { acceptsType, getAccepts, getElementViews } from "#editor/lib/element-content";
-import { capitalize, normalizeCategory } from "#editor/lib/labels";
+import { categoryLabel, normalizeCategory } from "#editor/lib/labels";
 import {
   getSchemaFields,
   getUnusedOptionalFields,
@@ -297,7 +297,7 @@ const createElementViewItems = (options: ElementViewOption[]): SlashMenuItem[] =
   const getGroup = (option: ElementViewOption) => {
     const category = normalizeCategory(option.category);
 
-    return category ? capitalize(category) : "Elements";
+    return category ? categoryLabel(category) : "Elements";
   };
   const categories = new Set(options.map(getGroup));
 
@@ -334,6 +334,10 @@ const createElementViewItems = (options: ElementViewOption[]): SlashMenuItem[] =
     }
   }));
 };
+/**
+ * Extension snippets: fixed content, e.g. a callout with its type set or an `output` code block.
+ * The first block decides where an item is offered, as for the editor's own blocks and elements.
+ */
 /** Places the element items after the block items. */
 const withElementItems = (
   items: SlashMenuItem[],

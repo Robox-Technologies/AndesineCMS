@@ -9,7 +9,13 @@ import {
 import { Element as BaseElement } from "@andesine/document/tiptap";
 import { nanoid } from "nanoid";
 import { InputRule } from "@tiptap/core";
-import { NodeSelection, Selection, TextSelection } from "@tiptap/pm/state";
+import {
+  type EditorState,
+  NodeSelection,
+  Selection,
+  TextSelection,
+  type Transaction
+} from "@tiptap/pm/state";
 import { showsView } from "../elements";
 import { Fragment, type Node as ProseMirrorNode, type ResolvedPos } from "@tiptap/pm/model";
 
@@ -226,6 +232,21 @@ const Element = BaseElement.extend({
     };
   },
   addKeyboardShortcuts() {
+    const exit = (mode: "enter" | "down" | "right") => {
+      const { state, view } = this.editor;
+
+      if (!this.editor.isEditable) return false;
+      // Arrows leave only from the last line of the block.
+      if (mode !== "enter" && !view.endOfTextblock(mode)) return false;
+
+      const tr = getElementExit(state, mode === "enter" ? "enter" : "arrow");
+
+      if (!tr) return false;
+
+      view.dispatch(tr.scrollIntoView());
+      return true;
+    };
+
     return {
       "Mod-Shift-f": () => this.editor.commands.formatElementTag(),
       // A selected element's view stays; its menu switches it to its XML.
@@ -234,10 +255,16 @@ const Element = BaseElement.extend({
         const isElement =
           selection instanceof NodeSelection && selection.node.type.name === "element";
 
-        return isElement && !showsView(this.editor.view, selection.from)
-          ? this.editor.commands.editElement()
-          : false;
+        if (isElement && !showsView(this.editor.view, selection.from)) {
+          return this.editor.commands.editElement();
+        }
+
+        // An empty last paragraph leaves the element, as in lists and quotes.
+        return exit("enter");
       },
+      // At the end of the last block, with nothing after the element, continue below it.
+      "ArrowDown": () => exit("down"),
+      "ArrowRight": () => exit("right"),
       "Backspace": () => {
         const { state, view } = this.editor;
         const { selection } = state;
@@ -309,4 +336,50 @@ const Element = BaseElement.extend({
   }
 });
 
-export { Element };
+/**
+ * Where the cursor goes to leave an element from its last block: below the element, in a new
+ * paragraph. `enter` needs an empty last paragraph (removed; one stays in the element); `arrow`
+ * needs the end of the last block and nothing after the element.
+ */
+const getElementExit = (state: EditorState, mode: "enter" | "arrow"): Transaction | null => {
+  const { selection } = state;
+  const { $from } = selection;
+
+  if (!selection.empty || $from.depth < 2) return null;
+
+  const depth = $from.depth - 1;
+  const element = $from.node(depth);
+  const block = $from.parent;
+
+  if (element.type.name !== "element" || $from.index(depth) !== element.childCount - 1) return null;
+
+  const after = $from.after(depth);
+  const $after = state.doc.resolve(after);
+  const paragraph = state.schema.nodes.paragraph;
+
+  if (!$after.parent.canReplaceWith($after.index(), $after.index(), paragraph)) return null;
+
+  const tr = state.tr;
+
+  if (mode === "enter") {
+    const isEmpty = block.type === paragraph && block.content.size === 0;
+
+    if (!isEmpty || element.childCount < 2) return null;
+
+    tr.delete($from.before(), $from.after());
+  } else {
+    const isAtEnd = $from.parentOffset === block.content.size;
+    const isLast = $after.index() === $after.parent.childCount;
+
+    if (!isAtEnd || !isLast) return null;
+  }
+
+  const insertAt = tr.mapping.map(after);
+
+  tr.insert(insertAt, paragraph.create());
+  tr.setSelection(TextSelection.create(tr.doc, insertAt + 1));
+
+  return tr;
+};
+
+export { Element, getElementExit };

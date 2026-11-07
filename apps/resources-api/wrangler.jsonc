@@ -1,0 +1,23 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "robox-resources-api",
+  "main": "./src/index.ts",
+  "compatibility_date": "2026-09-13",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "keep_vars": true,
+  "dev": { "port": 43220 },
+  "vars": {
+    // Andesine API origin, e.g. https://api.example.com (local: http://localhost:43211).
+    "ANDESINE_API_URL": "http://localhost:43211",
+    // This Worker's public origin; absolute asset and file URLs are built from it.
+    "PUBLIC_URL": "http://localhost:43220",
+    // Slug paths of the content root and the group settings collection.
+    "RESOURCES_PATH": "/resources",
+    "GROUPS_PATH": "/resource-groups"
+  },
+  // Slug history for redirects. Create with `wrangler kv namespace create SLUGS`.
+  "kv_namespaces": [{ "binding": "SLUGS", "id": "REPLACE_WITH_KV_NAMESPACE_ID" }]
+  // Secrets (wrangler secret put): ANDESINE_READ_KEY, ANDESINE_DRAFT_KEY, ANDESINE_PUBLISH_KEY,
+  // ANDESINE_WEBHOOK_SECRET, PREVIEW_TOKEN, SITE_BUILD_HOOK_URL.
+}

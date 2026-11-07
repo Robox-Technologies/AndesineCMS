@@ -3,7 +3,8 @@ import {
   type ExtensionElementView,
   type ExtensionPage,
   type ExtensionPanel,
-  type ExtensionPermission
+  type ExtensionPermission,
+  type ExtensionSnippet
 } from "@andesine/contracts/extensions";
 import { getEffectivePermissions, getExtensionMember, startExtensionContext } from "./authority";
 import { config } from "#web/lib/api";
@@ -18,6 +19,7 @@ interface RunningExtensionOptions extends Omit<
 > {
   elementViews: ExtensionElementView[];
   blockActions?: ExtensionBlockAction[];
+  snippets?: ExtensionSnippet[];
   panels?: ExtensionPanel[];
   pages?: ExtensionPage[];
   grant?: ExtensionPermission[];
@@ -34,6 +36,7 @@ interface RunningExtension {
   icon: string | null;
   elementViews: ExtensionElementView[];
   blockActions: ExtensionBlockAction[];
+  snippets: ExtensionSnippet[];
   panels: ExtensionPanel[];
   pages: ExtensionPage[];
   host: ExtensionHost;
@@ -87,6 +90,7 @@ const startExtension = async (options: RunningExtensionOptions): Promise<void> =
   const {
     elementViews,
     blockActions = [],
+    snippets = [],
     panels = [],
     pages = [],
     grant = [],
@@ -132,6 +136,7 @@ const startExtension = async (options: RunningExtensionOptions): Promise<void> =
       icon,
       elementViews,
       blockActions,
+      snippets,
       panels,
       pages,
       host,

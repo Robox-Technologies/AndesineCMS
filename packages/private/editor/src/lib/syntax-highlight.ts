@@ -39,4 +39,39 @@ const syntaxHighlightStyle = HighlightStyle.define([
   { tag: t.invalid, color: "#cb2431" }
 ]);
 
-export { syntaxHighlightStyle };
+/**
+ * The Ro/Box website's code theme (src/features/docs/codeTheme.ts there: the Python editor's
+ * palette, darkened for WCAG AA on #f8f8f8), mapped from its TextMate scopes to Lezer tags.
+ */
+const roboxCodeHighlightStyle = HighlightStyle.define([
+  { tag: [t.comment, t.lineComment, t.blockComment], color: "#636363", fontStyle: "italic" },
+  { tag: [t.string, t.special(t.string), t.docString], color: "#4f7619" },
+  { tag: [t.escape], color: "#ff6166" },
+  { tag: [t.number, t.bool, t.null, t.atom], color: "#7a5a00", fontWeight: "bold" },
+  {
+    tag: [
+      t.keyword,
+      t.controlKeyword,
+      t.definitionKeyword,
+      t.moduleKeyword,
+      t.operatorKeyword,
+      t.modifier,
+      t.self
+    ],
+    color: "#1a6fa3",
+    fontWeight: "bold"
+  },
+  {
+    tag: [
+      t.function(t.variableName),
+      t.function(t.propertyName),
+      t.function(t.definition(t.variableName)),
+      t.standard(t.variableName)
+    ],
+    color: "#b8323a"
+  },
+  { tag: [t.className, t.typeName, t.definition(t.className)], color: "#1a6fa3" },
+  { tag: [t.punctuation, t.bracket, t.operator, t.separator, t.derefOperator], color: "#5c6b70" }
+]);
+
+export { roboxCodeHighlightStyle, syntaxHighlightStyle };

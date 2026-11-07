@@ -9,6 +9,7 @@ import {
 import { createSlashMenuPlugin, slashMenuPluginKey } from "./plugin";
 import { type Editor } from "@tiptap/core";
 import { createElementViewItems, createSlashMenuItems, withElementItems } from "./items";
+import { createSnippetItems } from "./snippet-items";
 import type { EditorMode, ElementViews } from "#editor/client-types";
 import { MobileSlashMenuTrigger } from "./mobile-trigger";
 
@@ -21,7 +22,20 @@ interface SlashMenuProps {
 
 const SlashMenu: Component<SlashMenuProps> = (props) => {
   const menuItems = createSlashMenuItems();
-  const elementItems = createMemo(() => createElementViewItems(props.elementViews?.list() ?? []));
+  // A category's snippets follow its elements, e.g. "Tip" after "Callout" in the Ro/Box group.
+  const elementItems = createMemo(() => {
+    const items = [
+      ...createElementViewItems(props.elementViews?.list() ?? []),
+      ...createSnippetItems(props.elementViews?.snippets?.() ?? [])
+    ];
+    const groups = [...new Set(items.map(({ group }) => group))].sort(
+      (first, second) => Number(first === "Elements") - Number(second === "Elements")
+    );
+
+    return items.sort(
+      (first, second) => groups.indexOf(first.group) - groups.indexOf(second.group)
+    );
+  });
   const items = () => withElementItems(menuItems, elementItems());
 
   createEffect(() => {
