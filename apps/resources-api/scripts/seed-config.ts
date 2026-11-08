@@ -27,6 +27,7 @@ type FieldSpec = SchemaField extends infer T
 
 const RESOURCES = { name: "Resources", slugPath: "/resources" };
 const GROUPS = { name: "Resource Groups", slugPath: "/resource-groups" };
+const LINKS = { name: "Short Links", slugPath: "/short-links" };
 const ALL_BLOCKS = [
   "heading",
   "blockquote",
@@ -70,6 +71,34 @@ const GROUP_FIELDS: FieldSpec[] = [
     options: ["red", "yellow", "green", "blue"]
   }
 ];
+/**
+ * Printed `/api/redirect/<slug>` links. The entry name is an editor label; Slug is the public slug,
+ * so retitling never moves a link. Destination picks which of File, Resource or URL is used.
+ */
+const LINK_FIELDS: FieldSpec[] = [
+  { kind: "property", label: "Slug", type: "text", initialValue: "", options: [] },
+  {
+    kind: "property",
+    label: "Destination",
+    type: "select",
+    initialValue: "file",
+    options: ["file", "resource", "url"]
+  },
+  // An uploaded PDF, PPTX or DOCX; its value is the asset ID.
+  { kind: "property", label: "File", type: "file", initialValue: "", options: [], optional: true },
+  // `<group>/<slug>` of a published resource, e.g. `instructions/assembly`.
+  {
+    kind: "property",
+    label: "Resource",
+    type: "text",
+    initialValue: "",
+    options: [],
+    optional: true
+  },
+  { kind: "property", label: "URL", type: "url", initialValue: "", options: [], optional: true },
+  // Where it's printed, e.g. "Box lid, v2 kit". Editor-only; never served.
+  { kind: "property", label: "Note", type: "text", initialValue: "", options: [], optional: true }
+];
 const SEED_GROUPS = [
   {
     slug: "lesson-plans",
@@ -100,5 +129,15 @@ const SEED_ROLES = [
   { name: "Publisher", permissions: ["content", "publishing"] }
 ] as const;
 
-export { ALL_BLOCKS, GROUP_FIELDS, GROUPS, RESOURCE_FIELDS, RESOURCES, SEED_GROUPS, SEED_ROLES };
+export {
+  ALL_BLOCKS,
+  GROUP_FIELDS,
+  GROUPS,
+  LINK_FIELDS,
+  LINKS,
+  RESOURCE_FIELDS,
+  RESOURCES,
+  SEED_GROUPS,
+  SEED_ROLES
+};
 export type { BlockType, FieldSpec, SchemaField };

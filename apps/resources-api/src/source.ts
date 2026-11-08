@@ -43,6 +43,8 @@ interface RawResources {
   settings: RawEntry[];
   /** Entries placed directly in the resources root, outside any group. */
   stray: RawEntry[];
+  /** Entries in the short links collection, in display order. */
+  links: RawEntry[];
   /** Changes whenever the content changes; used for the ETag. */
   version: string;
 }
@@ -50,6 +52,7 @@ interface SourceConfig {
   apiURL: string;
   resourcesPath: string;
   groupsPath: string;
+  linksPath: string;
 }
 interface ResourceSource {
   load(): Promise<RawResources>;
@@ -63,7 +66,13 @@ const lastSegment = (slugPath: string): string => slugPath.split("/").filter(Boo
 const isNotFound = (error: unknown): boolean => {
   return error instanceof AndesineAPIError && (error.status === 404 || error.code === "NOT_FOUND");
 };
-const EMPTY: RawResources = { groups: [], settings: [], stray: [], version: "empty" };
+const EMPTY: RawResources = { groups: [], settings: [], stray: [], links: [], version: "empty" };
+/** A collection that doesn't exist yet reads as empty. */
+const orEmpty = <T>(promise: Promise<T[]>): Promise<T[]> =>
+  promise.catch((error: unknown) => {
+    if (isNotFound(error)) return [];
+    throw error;
+  });
 
 /** Published content: one `published` channel snapshot, read with a `read:publishing` key. */
 const createPublishedSource = (config: SourceConfig, apiKey: string): ResourceSource => {
@@ -109,12 +118,10 @@ const createPublishedSource = (config: SourceConfig, apiKey: string): ResourceSo
       }
 
       const content = client.atSnapshot(tree.snapshotID);
-      const [entries, settings] = await Promise.all([
+      const [entries, settings, links] = await Promise.all([
         listAll(content, config.resourcesPath),
-        listAll(content, config.groupsPath).catch((error: unknown) => {
-          if (isNotFound(error)) return [];
-          throw error;
-        })
+        orEmpty(listAll(content, config.groupsPath)),
+        orEmpty(listAll(content, config.linksPath))
       ]);
       const byID = new Map(entries.map((entry) => [entry.id, entry]));
       const toRaw = (entry: (typeof entries)[number]): RawEntry => ({
@@ -143,6 +150,7 @@ const createPublishedSource = (config: SourceConfig, apiKey: string): ResourceSo
         })),
         settings: settings.map(toRaw),
         stray: treeEntries(tree.collection.entries),
+        links: links.map(toRaw),
         version: tree.snapshotID
       };
     },
@@ -204,16 +212,19 @@ const createDraftSource = (
 
   return {
     async load() {
-      const [root, settingsRoot, live] = await Promise.all([
+      const [root, settingsRoot, linksRoot, live] = await Promise.all([
         getCollection(config.resourcesPath),
         getCollection(config.groupsPath),
+        getCollection(config.linksPath),
         published?.load().catch(() => EMPTY) ?? EMPTY
       ]);
 
       if (!root) return EMPTY;
 
       const publishedIDs = new Set(
-        [...live.groups.flatMap((group) => group.entries), ...live.settings].map(({ id }) => id)
+        [...live.groups.flatMap((group) => group.entries), ...live.settings, ...live.links].map(
+          ({ id }) => id
+        )
       );
       const markPublished = (entries: RawEntry[]) =>
         entries.map((entry) => ({ ...entry, published: publishedIDs.has(entry.id) }));
@@ -229,7 +240,7 @@ const createDraftSource = (
         children.push(collection);
       }
 
-      const [groups, settings, stray] = await Promise.all([
+      const [groups, settings, stray, links] = await Promise.all([
         Promise.all(
           children.map(async (collection) => ({
             id: collection.id,
@@ -239,10 +250,11 @@ const createDraftSource = (
           }))
         ),
         settingsRoot ? listEntries(settingsRoot.id).then(markPublished) : [],
-        listEntries(root.id).then(markPublished)
+        listEntries(root.id).then(markPublished),
+        linksRoot ? listEntries(linksRoot.id).then(markPublished) : []
       ]);
 
-      return { groups, settings, stray, version: `draft-${Date.now()}` };
+      return { groups, settings, stray, links, version: `draft-${Date.now()}` };
     },
     async asset(entry, assetID, variant) {
       try {

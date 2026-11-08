@@ -3,6 +3,7 @@ interface Env {
   PUBLIC_URL: string;
   RESOURCES_PATH: string;
   GROUPS_PATH: string;
+  LINKS_PATH: string;
   /** read:publishing */
   ANDESINE_READ_KEY: string;
   /** read:entries + read:collections, for ?status=draft */
@@ -12,6 +13,7 @@ interface Env {
   ANDESINE_WEBHOOK_SECRET?: string;
   DRAFT_TOKEN?: string;
   SITE_BUILD_HOOK_URL?: string;
+  /** Slug history: resource renames (`slug-state`) and published short links (`link-state`). */
   SLUGS: KVNamespace;
 }
 

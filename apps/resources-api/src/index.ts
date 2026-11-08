@@ -1,6 +1,7 @@
 import { createClient } from "@andesine/sdk";
 import { verifyWebhookRequest, WebhookVerificationError } from "@andesine/sdk/webhooks";
 import type { Env } from "./env";
+import { readLinkState, writeLinkState } from "./links";
 import { currentPaths, readSlugState, updateSlugState, writeSlugState } from "./redirects";
 import { buildResources, type BuiltResources } from "./resources";
 import {
@@ -25,7 +26,8 @@ const error = (status: number, message: string) => json({ error: message }, { st
 const sourceConfig = (env: Env): SourceConfig => ({
   apiURL: env.ANDESINE_API_URL,
   resourcesPath: env.RESOURCES_PATH || "/resources",
-  groupsPath: env.GROUPS_PATH || "/resource-groups"
+  groupsPath: env.GROUPS_PATH || "/resource-groups",
+  linksPath: env.LINKS_PATH || "/short-links"
 });
 const isPreview = (request: Request, env: Env): boolean => {
   const token = request.headers.get("Authorization")?.replace(/^Bearer\s+/i, "");
@@ -38,7 +40,7 @@ const requestedStatus = (url: URL): Status | null => {
   return status === "published" || status === "draft" ? status : null;
 };
 
-// One build per snapshot and isolate: a site build reads groups and content back to back.
+// One build per snapshot, link state and isolate: a site build reads groups and content back to back.
 let memo: { version: string; built: BuiltResources; raw: RawResources } | null = null;
 
 const load = async (env: Env, status: Status) => {
@@ -46,12 +48,19 @@ const load = async (env: Env, status: Status) => {
   const published = createPublishedSource(config, env.ANDESINE_READ_KEY);
   const source: ResourceSource =
     status === "draft" ? createDraftSource(config, env.ANDESINE_DRAFT_KEY!, published) : published;
-  const raw = await source.load();
+  const [raw, linkState] = await Promise.all([source.load(), readLinkState(env.SLUGS)]);
+  const version = `${raw.version}.${linkState.version}`;
 
-  if (status === "published" && memo?.version === raw.version) return memo;
+  if (status === "published" && memo?.version === version) return memo;
 
-  const built = await buildResources(raw, { status, publicURL: env.PUBLIC_URL, source });
-  const result = { version: raw.version, built, raw };
+  const built = await buildResources(raw, {
+    status,
+    publicURL: env.PUBLIC_URL,
+    source,
+    resourcesPath: config.resourcesPath,
+    linkOwners: linkState.owners
+  });
+  const result = { version, built, raw };
 
   if (status === "published") memo = result;
 
@@ -175,8 +184,12 @@ const handleHook = async (request: Request, env: Env, ctx: ExecutionContext) => 
 
         memo = null;
 
-        const { raw } = await load(env, "published");
+        const { raw, built } = await load(env, "published");
         const state = await readSlugState(env.SLUGS);
+
+        // Remember every published short link slug, so one that goes missing is reported.
+        if (await writeLinkState(env.SLUGS, await readLinkState(env.SLUGS), built.linkOwners))
+          memo = null;
 
         await writeSlugState(
           env.SLUGS,
@@ -245,6 +258,10 @@ export default {
             group ? built.content.filter((item) => item.group === group) : built.content
           );
         }
+        case "links":
+          if (parts.length !== 2) return error(404, "Not found");
+
+          return read(request, env, url, (built) => built.links);
         case "issues":
           return read(request, env, url, (built) => built.issues);
         case "redirects":

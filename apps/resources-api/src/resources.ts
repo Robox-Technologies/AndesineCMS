@@ -1,6 +1,7 @@
 import { toRoboxMarkdown, type ContentNode } from "@robox/resources-markdown";
+import { buildLinks } from "./links";
 import type { RawEntry, RawGroupCollection, RawResources, ResourceSource } from "./source";
-import type { Accent, ContentFile, ContentItem, Group, Issue, Status } from "./types";
+import type { Accent, ContentFile, ContentItem, Group, Issue, ShortLink, Status } from "./types";
 
 /** Generated separately from roboxlib; the website merges it in after the CMS groups. */
 const RESERVED_GROUP_SLUGS = new Set(["python-reference"]);
@@ -28,11 +29,18 @@ interface BuildOptions {
   /** This service's public origin, for stable asset URLs. */
   publicURL: string;
   source: ResourceSource;
+  /** Site path of the resources section; defaults to `/resources`. */
+  resourcesPath?: string;
+  /** Short link slug owners from the link state (slug → entry ID). */
+  linkOwners?: Record<string, string>;
 }
 interface BuiltResources {
   groups: Group[];
   content: ContentItem[];
+  links: ShortLink[];
   issues: Issue[];
+  /** Short link slug owners once this build is live; the webhook records them. */
+  linkOwners: Record<string, string>;
 }
 
 const text = (entry: RawEntry | undefined, key: string): string => {
@@ -292,7 +300,28 @@ const buildResources = async (
   // Renumber after skipped groups so order stays 1, 2, 3…
   groups.forEach((group, index) => (group.order = index + 1));
 
-  return { groups, content, issues };
+  const links = await buildLinks(raw.links, content, {
+    status: options.status,
+    resourcesPath: options.resourcesPath ?? "/resources",
+    owners: options.linkOwners ?? {},
+    fileURL: async (entry, assetID) => {
+      const asset = await options.source.asset(entry, assetID, "source");
+
+      if (!asset) return null;
+      if (options.status === "published")
+        return stableAssetURL(options.publicURL, entry.id, assetID, "source");
+
+      return asset.url;
+    }
+  });
+
+  return {
+    groups,
+    content,
+    links: links.links,
+    issues: [...issues, ...links.issues],
+    linkOwners: links.owners
+  };
 };
 
 export { ASSET_LINK, MAX_DESCRIPTION_LENGTH, RESERVED_GROUP_SLUGS, buildResources, stableAssetURL };

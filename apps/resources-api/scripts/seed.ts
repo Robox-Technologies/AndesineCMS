@@ -8,14 +8,16 @@
  * Env: ANDESINE_API_URL, ANDESINE_ADMIN_KEY (collections, entries, publishing, webhooks, roles,
  * read:*).
  *
- * 1. Ensures `Resources` and `Resource Groups`, publishing on both, and their schemas.
+ * 1. Ensures `Resources`, `Resource Groups` and `Short Links`, publishing on each, and their schemas.
  * 2. Ensures the Editor (no publishing) and Publisher roles.
  * 3. Ensures the three groups (collection + settings entry), in order.
  * 4. Imports `src/features/docs/articles/<group>/<slug>.md` from the website repo, in frontmatter
  *    order, and checks each body round-trips unchanged through the Ro/Box Markdown exporter.
  * 5. With --payload-url, imports the old CMS's Teacher and Student Resources as drafts: articles
- *    from Lexical, downloads re-uploaded as file assets.
- * 6. Optionally creates the rebuild webhook.
+ *    from Lexical, downloads re-uploaded as file assets. Its `redirects` (printed short links) are
+ *    imported with their slugs unchanged, files re-uploaded, and **published**; the run fails if
+ *    any can't be.
+ * 6. Optionally creates the rebuild webhook (or widens an existing one to all three collections).
  * Existing content is matched by name and updated only when it differs.
  */
 import { readdir, readFile } from "node:fs/promises";
@@ -33,6 +35,8 @@ import { LexoRank } from "lexorank";
 import {
   GROUP_FIELDS,
   GROUPS,
+  LINK_FIELDS,
+  LINKS,
   RESOURCE_FIELDS,
   RESOURCES,
   SEED_GROUPS,
@@ -40,7 +44,8 @@ import {
   type FieldSpec,
   type SchemaField
 } from "./seed-config";
-import { loadPayloadItems, type ImportItem } from "./payload";
+import { loadPayloadItems, loadPayloadRedirects, type ImportItem } from "./payload";
+import { LINK_SLUG } from "../src/links";
 import { entryMDX, parseFrontmatter } from "./seed-content";
 
 type Client = ReturnType<typeof createClient>;
@@ -475,22 +480,39 @@ const importPayloadItem = async (
     );
   }
 
-  // A file entry is written first, so the upload can be attached to it, then given its File.
-  const found = existing.get(name);
-  const current = found ? await client.entries.get({ id: found.id }) : null;
-  const currentFile = String(
-    (current?.properties as Record<string, { value: unknown }> | undefined)?.file?.value ?? ""
+  return upsertFileEntry(client, collectionID, existing, name, properties, item.fileURL);
+};
+/** The entry's current File (asset ID), or "". */
+const currentFile = async (client: Client, entryID: string): Promise<string> => {
+  const entry = await client.entries.get({ id: entryID });
+
+  return String(
+    (entry.properties as Record<string, { value: unknown }> | undefined)?.file?.value ?? ""
   );
+};
+/**
+ * A file entry is written first, so the upload can be attached to it, then given its File. An
+ * entry whose File is already set keeps it, so files are uploaded once.
+ */
+const upsertFileEntry = async (
+  client: Client,
+  collectionID: string,
+  existing: Map<string, { id: string }>,
+  name: string,
+  properties: Record<string, string>,
+  fileURL: string | null | undefined
+): Promise<string | null> => {
+  const found = existing.get(name);
+  const file = found && !args["dry-run"] ? await currentFile(client, found.id) : "";
   const id =
     found?.id ??
     (await upsertEntry(client, collectionID, existing, name, await entryMDX(name, properties)));
 
   if (!id || args["dry-run"]) return id;
 
-  const assetID =
-    currentFile || (item.fileURL ? await uploadFileAsset(client, id, item.fileURL) : "");
+  const assetID = file || (fileURL ? await uploadFileAsset(client, id, fileURL) : "");
 
-  if (!assetID) warn(`payload "${name}": no file to upload`);
+  if (!assetID) warn(`"${name}": no file to upload`);
 
   return upsertEntry(
     client,
@@ -500,13 +522,83 @@ const importPayloadItem = async (
     await entryMDX(name, { ...properties, ...(assetID ? { File: assetID } : {}) })
   );
 };
+/**
+ * The old CMS's redirects: printed URLs, so every slug is kept exactly and published, and any that
+ * can't be imported fails the run. An entry (named by its slug) that already has a file is left as
+ * an editor may have changed it since.
+ */
+const importPayloadRedirects = async (client: Client, collectionID: string, cmsURL: string) => {
+  const links = await loadPayloadRedirects(cmsURL);
+  const existing =
+    args["dry-run"] && collectionID.startsWith("dry_")
+      ? new Map<string, { id: string }>()
+      : new Map((await listEntries(client, collectionID)).map((entry) => [entry.name, entry]));
+  const toPublish: string[] = [];
+  const imported: string[] = [];
+
+  log(`Old CMS: ${links.length} redirects`);
+
+  for (const link of links) {
+    const label = `payload/redirect/${link.slug || link.sourceID}`;
+    const found = existing.get(link.slug);
+
+    if (!LINK_SLUG.test(link.slug)) {
+      summary.failures.push(
+        `${label}: slug "${link.slug}" is not lowercase letters, digits and "-"`
+      );
+      continue;
+    }
+    try {
+      if (found && !args["dry-run"] && (await currentFile(client, found.id))) {
+        log(`= link ${link.slug} (exists; left as it is)`);
+        imported.push(link.slug);
+        continue;
+      }
+      if (!link.fileURL) throw new Error("its destination file is gone");
+
+      const id = await upsertFileEntry(
+        client,
+        collectionID,
+        existing,
+        link.slug,
+        { Slug: link.slug, Destination: "file", Note: "Imported from the old CMS." },
+        link.fileURL
+      );
+
+      if (id) {
+        existing.set(link.slug, { id });
+        toPublish.push(id);
+      }
+      imported.push(link.slug);
+    } catch (error) {
+      summary.failures.push(`${label}: ${error instanceof Error ? error.message : String(error)}`);
+      console.error(`✗ ${label}`, error);
+    }
+  }
+
+  if (args["no-publish"] && toPublish.length)
+    warn(`--no-publish: ${toPublish.length} imported short links are NOT live; publish them`);
+  await publish(client, toPublish);
+  log(`Short links (${imported.length}/${links.length}): ${imported.join(", ") || "none"}`);
+};
 const ensureWebhook = async (client: Client, url: string, roots: string[]) => {
   if (args["dry-run"]) return;
 
   for await (const endpoint of paginate((cursor) =>
     client.webhooks.list({ ...(cursor ? { cursor } : {}) })
   )) {
-    if ((endpoint as { url: string }).url === url) return log(`= webhook ${url}`);
+    if (endpoint.url !== url) continue;
+
+    const current = endpoint.collections.mode === "selected" ? endpoint.collections.roots : null;
+
+    if (!current || roots.every((root) => current.includes(root))) return log(`= webhook ${url}`);
+
+    await client.webhooks.update({
+      id: endpoint.id,
+      expectedRevision: endpoint.revision,
+      collections: { mode: "selected", roots: [...new Set([...current, ...roots])] }
+    });
+    return log(`~ webhook ${url}: now covers ${roots.length} collections`);
   }
 
   const { secret } = await client.webhooks.create({
@@ -530,11 +622,14 @@ const main = async () => {
   const client = createClient({ baseURL: process.env.ANDESINE_API_URL, apiKey, retries: 2 });
   const resources = await ensureCollection(client, RESOURCES.name, RESOURCES.slugPath);
   const settingsRoot = await ensureCollection(client, GROUPS.name, GROUPS.slugPath);
+  const linksRoot = await ensureCollection(client, LINKS.name, LINKS.slugPath);
 
   await enablePublishing(client, resources.id);
   await enablePublishing(client, settingsRoot.id);
+  await enablePublishing(client, linksRoot.id);
   await ensureSchema(client, resources.id, RESOURCE_FIELDS);
   await ensureSchema(client, settingsRoot.id, GROUP_FIELDS);
+  await ensureSchema(client, linksRoot.id, LINK_FIELDS);
   await ensureRoles(client);
 
   const groups = new Map<string, { id: string }>();
@@ -584,9 +679,12 @@ const main = async () => {
   } else {
     warn("No --site given; skipped article import");
   }
-  if (args["payload-url"]) await importPayload(client, groups, args["payload-url"]);
+  if (args["payload-url"]) {
+    await importPayload(client, groups, args["payload-url"]);
+    await importPayloadRedirects(client, linksRoot.id, args["payload-url"]);
+  }
   if (args["webhook-url"])
-    await ensureWebhook(client, args["webhook-url"], [resources.id, settingsRoot.id]);
+    await ensureWebhook(client, args["webhook-url"], [resources.id, settingsRoot.id, linksRoot.id]);
 
   log(
     `\nDone${args["dry-run"] ? " (dry run)" : ""}: ${summary.created} created, ${summary.updated} updated, ` +

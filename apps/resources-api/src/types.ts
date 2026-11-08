@@ -57,11 +57,29 @@ interface Redirect {
   /** ISO time the rename was seen. */
   at: string;
 }
+interface ShortLink {
+  /** e.g. `assembly-guide`; the public URL is `/api/redirect/<slug>`. */
+  slug: string;
+  /** Absolute URL for files and external links, a site path (`/resources/…`) for resources. */
+  to: string;
+  /** ISO time of the last change. */
+  updatedAt: string;
+}
 interface Issue {
   severity: "error" | "warning";
-  /** `group/<slug>` or `content/<group>/<slug>`. */
+  /** `group/<slug>`, `content/<group>/<slug>` or `link/<slug>`. */
   target: string;
   message: string;
 }
 
-export type { Accent, ContentFile, ContentItem, ContentKind, Group, Issue, Redirect, Status };
+export type {
+  Accent,
+  ContentFile,
+  ContentItem,
+  ContentKind,
+  Group,
+  Issue,
+  Redirect,
+  ShortLink,
+  Status
+};

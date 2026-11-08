@@ -1,5 +1,6 @@
 /**
- * The old Payload CMS's "Teacher Resources" and "Student Resources" items, for the seed.
+ * The old Payload CMS's "Teacher Resources" and "Student Resources" items and its `redirects`
+ * (printed short links), for the seed.
  *
  * API shape: the website's `src/utils/server/cms.server.ts` (`/api/content?pagination=false&depth=1`).
  * Article bodies are Lexical JSON; `lexicalToMarkdown` mirrors the website's `lexicalToHtml`,
@@ -45,6 +46,19 @@ interface ImportItem {
   /** Files: absolute URL of the download. */
   fileURL?: string;
   warnings: string[];
+}
+
+interface PayloadRedirect {
+  id: string;
+  slug?: string;
+  destination?: UploadRef | null;
+}
+interface ImportLink {
+  sourceID: string;
+  /** Kept exactly: it's printed on packaging. */
+  slug: string;
+  /** Absolute URL of the destination file, when it still exists. */
+  fileURL: string | null;
 }
 
 /** Old CMS location → resource group slug. Newsletter items stay where they are. */
@@ -258,5 +272,33 @@ const loadPayloadItems = async (cmsURL: string): Promise<ImportItem[]> => {
   });
 };
 
-export { LOCATION_GROUPS, lexicalToMarkdown, loadPayloadItems };
-export type { ImportItem, PayloadItem };
+/** Map the old CMS's `redirects` docs to links; slugs are kept as they are, even invalid ones. */
+const toImportLinks = (docs: PayloadRedirect[], cmsURL: string): ImportLink[] => {
+  return docs.map((doc) => ({
+    sourceID: doc.id,
+    slug: doc.slug ?? "",
+    fileURL:
+      doc.destination && typeof doc.destination === "object"
+        ? absolute(doc.destination.url, cmsURL)
+        : null
+  }));
+};
+/** Every redirect in the old CMS (they have no drafts: all are live). */
+const loadPayloadRedirects = async (cmsURL: string): Promise<ImportLink[]> => {
+  const response = await fetch(new URL("/api/redirects?pagination=false&depth=1", cmsURL));
+
+  if (!response.ok) throw new Error(`Old CMS redirects responded ${response.status}`);
+
+  const { docs } = (await response.json()) as { docs: PayloadRedirect[] };
+
+  return toImportLinks(docs, cmsURL);
+};
+
+export {
+  LOCATION_GROUPS,
+  lexicalToMarkdown,
+  loadPayloadItems,
+  loadPayloadRedirects,
+  toImportLinks
+};
+export type { ImportItem, ImportLink, PayloadItem, PayloadRedirect };

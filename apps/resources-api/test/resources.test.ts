@@ -93,7 +93,8 @@ void test("groups and content map to the spec's shapes, in tree order", async ()
       ),
       settings("orphan", lesson)
     ],
-    stray: []
+    stray: [],
+    links: []
   };
 
   const built = await buildResources(raw, {
@@ -164,7 +165,8 @@ void test("unpublished settings, reserved slugs and bad fields are excluded or r
       { id: "coll_4", name: "Worksheets", slug: "worksheets", entries: [] }
     ],
     settings: [settings("lesson-plans", { ...lesson, accent: "purple", tag: "Teach the class" })],
-    stray: [await article("ent_s", "Loose", "loose", "Hi\n")]
+    stray: [await article("ent_s", "Loose", "loose", "Hi\n")],
+    links: []
   };
 
   const built = await buildResources(raw, {
@@ -212,7 +214,8 @@ void test("draft reads keep groups without settings and use the source's asset U
       }
     ],
     settings: [],
-    stray: []
+    stray: [],
+    links: []
   };
   raw.groups[0]!.entries[0]!.fragments.body!.content = await fromRoboxMarkdown(
     "![A robot](ast_123)\n",
@@ -315,7 +318,8 @@ void test("an uploaded file resolves to a stable URL with its size, type and nam
       { id: "coll_1", name: "Lesson Plans", slug: "lesson-plans", entries: [fileEntry, missing] }
     ],
     settings: [settings("lesson-plans", lesson)],
-    stray: []
+    stray: [],
+    links: []
   };
 
   const built = await buildResources(raw, {
