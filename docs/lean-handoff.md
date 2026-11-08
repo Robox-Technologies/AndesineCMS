@@ -14,7 +14,7 @@ checks.
 | 5     | `9f6cefbc` | MCP + OAuth provider. Migration 0053                                                              |
 | 6     | `227a276e` | Extension system, publishable keys; native Groups panel. Migration 0054                           |
 | 7     | `ffbb0ee3` | SDK/OpenAPI regenerated; SDK and converters private; one Redis (`QUEUE_REDIS_URL` removed)        |
-| 8     | (see log)  | Unused deps and dead modules removed; formatting; README and `resources-cms.md` rewritten         |
+| 8     | `04876080` | Unused deps and dead modules removed; formatting; README and `resources-cms.md` rewritten         |
 
 Checks after each phase: typecheck, lint (0 errors), build (backend/worker/web), wrangler dry run,
 markdown and resources-api tests, a fresh-DB migrate plus `user:create`, a seed dry run and a real seed, and an
