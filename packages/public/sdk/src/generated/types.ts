@@ -3,17 +3,11 @@
 import type { OperationInput, OperationOutput, OperationError } from "../operation";
 
 export type {
-  Answer,
-  AnswerEvent,
-  AnswerHistoryMessage,
-  AnswerSource,
   Asset,
-  AssetAnalysis,
-  AssetAnalysisStatus,
   AssetConflictErrorData,
+  AssetDuplicate,
   AssetFile,
   AssetFileFormat,
-  AssetSearchResult,
   AssetStatus,
   AssetStorageErrorData,
   AssetUploadRegistration,
@@ -54,7 +48,6 @@ export type {
   Identity,
   InstanceInfo,
   Invite,
-  InviteDeliveryResult,
   InvitePendingErrorData,
   InviteStatus,
   LocalCollectionSchema,
@@ -66,9 +59,6 @@ export type {
   Permission,
   PropertyFilter,
   PublishEntryTarget,
-  PublishedAnswer,
-  PublishedAnswerEvent,
-  PublishedAnswerSource,
   PublishedAsset,
   PublishedCollection,
   PublishedCollectionSummary,
@@ -77,7 +67,6 @@ export type {
   PublishedEntry,
   PublishedEntryContent,
   PublishedEntrySummary,
-  PublishedSearchResult,
   PublishedTree,
   PublishedVersion,
   PublishingChannel,
@@ -106,9 +95,6 @@ export type {
   SchemaRevision,
   SchemaVersion,
   SchemaVersionSummary,
-  SearchPropertyValue,
-  SearchResult,
-  SearchResults,
   TextPropertyFilter,
   TypeMetadata,
   TypeMetadataCollection,
@@ -137,9 +123,6 @@ export type AssetsImportURLOutput = OperationOutput<"assets.importURL">;
 export type AssetsRegisterError = OperationError<"assets.register">;
 export type AssetsRegisterInput = OperationInput<"assets.register">;
 export type AssetsRegisterOutput = OperationOutput<"assets.register">;
-export type AssetsSearchError = OperationError<"assets.search">;
-export type AssetsSearchInput = OperationInput<"assets.search">;
-export type AssetsSearchOutput = OperationOutput<"assets.search">;
 export type AssetsUploadError = OperationError<"assets.upload">;
 export type AssetsUploadInput = OperationInput<"assets.upload">;
 export type AssetsUploadOutput = OperationOutput<"assets.upload">;
@@ -212,67 +195,6 @@ export type EntriesMoveOutput = OperationOutput<"entries.move">;
 export type EntriesUpdateError = OperationError<"entries.update">;
 export type EntriesUpdateInput = OperationInput<"entries.update">;
 export type EntriesUpdateOutput = OperationOutput<"entries.update">;
-export type ExtensionsCreateSelfPublishableKeyError =
-  OperationError<"extensions.createSelfPublishableKey">;
-export type ExtensionsCreateSelfPublishableKeyInput =
-  OperationInput<"extensions.createSelfPublishableKey">;
-export type ExtensionsCreateSelfPublishableKeyOutput =
-  OperationOutput<"extensions.createSelfPublishableKey">;
-export type ExtensionsDeleteSelfPublishableKeyError =
-  OperationError<"extensions.deleteSelfPublishableKey">;
-export type ExtensionsDeleteSelfPublishableKeyInput =
-  OperationInput<"extensions.deleteSelfPublishableKey">;
-export type ExtensionsDeleteSelfPublishableKeyOutput =
-  OperationOutput<"extensions.deleteSelfPublishableKey">;
-export type ExtensionsDeleteSelfStorageEntryError =
-  OperationError<"extensions.deleteSelfStorageEntry">;
-export type ExtensionsDeleteSelfStorageEntryInput =
-  OperationInput<"extensions.deleteSelfStorageEntry">;
-export type ExtensionsDeleteSelfStorageEntryOutput =
-  OperationOutput<"extensions.deleteSelfStorageEntry">;
-export type ExtensionsGetSelfConfigurationError = OperationError<"extensions.getSelfConfiguration">;
-export type ExtensionsGetSelfConfigurationInput = OperationInput<"extensions.getSelfConfiguration">;
-export type ExtensionsGetSelfConfigurationOutput =
-  OperationOutput<"extensions.getSelfConfiguration">;
-export type ExtensionsGetSelfDeliveryError = OperationError<"extensions.getSelfDelivery">;
-export type ExtensionsGetSelfDeliveryInput = OperationInput<"extensions.getSelfDelivery">;
-export type ExtensionsGetSelfDeliveryOutput = OperationOutput<"extensions.getSelfDelivery">;
-export type ExtensionsGetSelfError = OperationError<"extensions.getSelf">;
-export type ExtensionsGetSelfInput = OperationInput<"extensions.getSelf">;
-export type ExtensionsGetSelfOutput = OperationOutput<"extensions.getSelf">;
-export type ExtensionsGetSelfStorageEntryError = OperationError<"extensions.getSelfStorageEntry">;
-export type ExtensionsGetSelfStorageEntryInput = OperationInput<"extensions.getSelfStorageEntry">;
-export type ExtensionsGetSelfStorageEntryOutput = OperationOutput<"extensions.getSelfStorageEntry">;
-export type ExtensionsListElementsError = OperationError<"extensions.listElements">;
-export type ExtensionsListElementsInput = OperationInput<"extensions.listElements">;
-export type ExtensionsListElementsOutput = OperationOutput<"extensions.listElements">;
-export type ExtensionsListInstallationsError = OperationError<"extensions.listInstallations">;
-export type ExtensionsListInstallationsInput = OperationInput<"extensions.listInstallations">;
-export type ExtensionsListInstallationsOutput = OperationOutput<"extensions.listInstallations">;
-export type ExtensionsListSelfPublishableKeysError =
-  OperationError<"extensions.listSelfPublishableKeys">;
-export type ExtensionsListSelfPublishableKeysInput =
-  OperationInput<"extensions.listSelfPublishableKeys">;
-export type ExtensionsListSelfPublishableKeysOutput =
-  OperationOutput<"extensions.listSelfPublishableKeys">;
-export type ExtensionsListSelfStorageEntriesError =
-  OperationError<"extensions.listSelfStorageEntries">;
-export type ExtensionsListSelfStorageEntriesInput =
-  OperationInput<"extensions.listSelfStorageEntries">;
-export type ExtensionsListSelfStorageEntriesOutput =
-  OperationOutput<"extensions.listSelfStorageEntries">;
-export type ExtensionsSetSelfStorageEntryError = OperationError<"extensions.setSelfStorageEntry">;
-export type ExtensionsSetSelfStorageEntryInput = OperationInput<"extensions.setSelfStorageEntry">;
-export type ExtensionsSetSelfStorageEntryOutput = OperationOutput<"extensions.setSelfStorageEntry">;
-export type ExtensionsUpdateSelfPublishableKeyError =
-  OperationError<"extensions.updateSelfPublishableKey">;
-export type ExtensionsUpdateSelfPublishableKeyInput =
-  OperationInput<"extensions.updateSelfPublishableKey">;
-export type ExtensionsUpdateSelfPublishableKeyOutput =
-  OperationOutput<"extensions.updateSelfPublishableKey">;
-export type ExtensionsVerifySessionError = OperationError<"extensions.verifySession">;
-export type ExtensionsVerifySessionInput = OperationInput<"extensions.verifySession">;
-export type ExtensionsVerifySessionOutput = OperationOutput<"extensions.verifySession">;
 export type InstanceGetError = OperationError<"instance.get">;
 export type InstanceGetInput = OperationInput<"instance.get">;
 export type InstanceGetOutput = OperationOutput<"instance.get">;
@@ -288,9 +210,6 @@ export type MembershipsListOutput = OperationOutput<"memberships.list">;
 export type MembershipsRemoveError = OperationError<"memberships.remove">;
 export type MembershipsRemoveInput = OperationInput<"memberships.remove">;
 export type MembershipsRemoveOutput = OperationOutput<"memberships.remove">;
-export type MembershipsResendInviteError = OperationError<"memberships.resendInvite">;
-export type MembershipsResendInviteInput = OperationInput<"memberships.resendInvite">;
-export type MembershipsResendInviteOutput = OperationOutput<"memberships.resendInvite">;
 export type MembershipsRevokeInviteError = OperationError<"memberships.revokeInvite">;
 export type MembershipsRevokeInviteInput = OperationInput<"memberships.revokeInvite">;
 export type MembershipsRevokeInviteOutput = OperationOutput<"memberships.revokeInvite">;
@@ -415,24 +334,6 @@ export type SchemasGetRevisionOutput = OperationOutput<"schemas.getRevision">;
 export type SchemasUpdateDraftError = OperationError<"schemas.updateDraft">;
 export type SchemasUpdateDraftInput = OperationInput<"schemas.updateDraft">;
 export type SchemasUpdateDraftOutput = OperationOutput<"schemas.updateDraft">;
-export type SearchAskCurrentError = OperationError<"search.askCurrent">;
-export type SearchAskCurrentInput = OperationInput<"search.askCurrent">;
-export type SearchAskCurrentOutput = OperationOutput<"search.askCurrent">;
-export type SearchAskCurrentStreamError = OperationError<"search.askCurrentStream">;
-export type SearchAskCurrentStreamInput = OperationInput<"search.askCurrentStream">;
-export type SearchAskCurrentStreamOutput = OperationOutput<"search.askCurrentStream">;
-export type SearchAskPublishedError = OperationError<"search.askPublished">;
-export type SearchAskPublishedInput = OperationInput<"search.askPublished">;
-export type SearchAskPublishedOutput = OperationOutput<"search.askPublished">;
-export type SearchAskPublishedStreamError = OperationError<"search.askPublishedStream">;
-export type SearchAskPublishedStreamInput = OperationInput<"search.askPublishedStream">;
-export type SearchAskPublishedStreamOutput = OperationOutput<"search.askPublishedStream">;
-export type SearchCurrentError = OperationError<"search.current">;
-export type SearchCurrentInput = OperationInput<"search.current">;
-export type SearchCurrentOutput = OperationOutput<"search.current">;
-export type SearchPublishedError = OperationError<"search.published">;
-export type SearchPublishedInput = OperationInput<"search.published">;
-export type SearchPublishedOutput = OperationOutput<"search.published">;
 export type TypeMetadataGetCurrentError = OperationError<"typeMetadata.getCurrent">;
 export type TypeMetadataGetCurrentInput = OperationInput<"typeMetadata.getCurrent">;
 export type TypeMetadataGetCurrentOutput = OperationOutput<"typeMetadata.getCurrent">;
@@ -499,6 +400,3 @@ export type WebhooksSendTestOutput = OperationOutput<"webhooks.sendTest">;
 export type WebhooksUpdateError = OperationError<"webhooks.update">;
 export type WebhooksUpdateInput = OperationInput<"webhooks.update">;
 export type WebhooksUpdateOutput = OperationOutput<"webhooks.update">;
-export type WorkspacesListError = OperationError<"workspaces.list">;
-export type WorkspacesListInput = OperationInput<"workspaces.list">;
-export type WorkspacesListOutput = OperationOutput<"workspaces.list">;

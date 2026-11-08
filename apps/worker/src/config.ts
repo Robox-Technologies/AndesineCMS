@@ -8,8 +8,7 @@ import * as z from "zod";
 const configSchema = z
   .object({
     DATABASE_URL: z.string().describe("PostgreSQL connection URL"),
-    QUEUE_REDIS_URL: z.string().describe("Background job Redis connection URL"),
-    REDIS_URL: z.string().describe("Redis connection URL"),
+    REDIS_URL: z.string().describe("Redis connection URL, shared with the backend"),
     ...encryptionConfigSchema.shape,
     ...webhookDestinationConfigSchema.shape,
     ...versionRetentionConfigSchema.shape

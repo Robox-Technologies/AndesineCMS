@@ -1,16 +1,11 @@
 {
   "name": "@andesine/converters",
-  "version": "0.9.0",
-  "description": "TypeScript content converters for Andesine",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Content converters for Andesine documents (Ro/Box CMS)",
   "type": "module",
   "license": "MIT",
   "sideEffects": false,
-  "files": [
-    "dist",
-    "LICENSE",
-    "README.md",
-    "CHANGELOG.md"
-  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -43,13 +38,7 @@
   },
   "scripts": {
     "build": "rolldown -c rolldown.config.ts",
-    "typecheck": "tsc --noEmit",
-    "prepack": "turbo run lint:package --filter=@andesine/converters",
-    "lint:package": "publint --strict"
-  },
-  "publishConfig": {
-    "access": "public",
-    "registry": "https://registry.npmjs.org/"
+    "typecheck": "tsc --noEmit"
   },
   "engines": {
     "node": ">=22"
@@ -58,7 +47,6 @@
     "typescript": "6.0.3",
     "@types/node": "^26.1.2",
     "rolldown": "^1.2.2",
-    "publint": "0.3.24",
     "rolldown-plugin-dts": "^0.28.6"
   },
   "dependencies": {
@@ -78,22 +66,5 @@
     "mdast-util-mdx-jsx": "3.2.0"
   },
   "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/vriteio/andesine.git",
-    "directory": "packages/public/converters"
-  },
-  "homepage": "https://github.com/vriteio/andesine/tree/andesine/packages/public/converters#readme",
-  "bugs": {
-    "url": "https://github.com/vriteio/andesine/issues"
-  },
-  "keywords": [
-    "andesine",
-    "prosemirror",
-    "markdown",
-    "mdx",
-    "markdoc",
-    "html"
-  ]
+  "types": "./dist/index.d.ts"
 }

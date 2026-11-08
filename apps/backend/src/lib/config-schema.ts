@@ -48,8 +48,9 @@ const configSchema = z.object({
   ...webhookDestinationConfigSchema.shape,
   // Database
   DATABASE_URL: z.string().describe("PostgreSQL connection URL"),
-  QUEUE_REDIS_URL: z.string().describe("Background job Redis connection URL"),
-  REDIS_URL: z.string().describe("Redis connection URL"),
+  REDIS_URL: z
+    .string()
+    .describe("Redis connection URL for caches, sessions, collaboration and job queues"),
   // Version retention
   ...versionRetentionConfigSchema.shape,
   ...assetConfigSchema.shape

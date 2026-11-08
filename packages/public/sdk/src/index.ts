@@ -4,7 +4,7 @@ export type { ContentClient, ContentPaginationOptions } from "./content-client";
 export { toContentURL } from "./content-url";
 export { toContentSlug } from "./content-slug";
 export type { ContentLocation, ContentURLOptions } from "./content-url";
-export { AndesineAPIError, AndesineStreamError, AndesineStreamProtocolError } from "./error";
+export { AndesineAPIError } from "./error";
 export type {
   APIResponse,
   APIErrorBody,

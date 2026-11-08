@@ -1,4 +1,3 @@
-import { createAnswerStream } from "./answer-stream";
 import { createContentClient, type ContentClient } from "./content-client";
 import { serializeQuery } from "./query";
 import createFetchClient from "openapi-fetch";
@@ -30,15 +29,11 @@ interface ClientOptions {
    * the key is omitted on anonymous operations.
    */
   apiKey?: string;
-  /** OAuth access token. Disables the API-key environment fallback. Cannot be combined with apiKey.
-   * Supply x-workspace-id through headers for workspace operations. The SDK does not refresh tokens.
-   */
-  accessToken?: string;
   /** Fetch implementation to use instead of globalThis.fetch. */
   fetch?: typeof fetch;
   /** Default headers. Request headers override these; the configured credential supplies Authorization. */
   headers?: HeadersInit;
-  /** Timeout in milliseconds, including stream consumption. Defaults to 30,000; 0 disables it. */
+  /** Timeout in milliseconds. Defaults to 30,000; 0 disables it. */
   timeout?: number;
   /** Extra attempts for eligible GET failures. Defaults to 0. Other methods are never retried. */
   retries?: number;
@@ -79,15 +74,9 @@ const createClient = <Workspace extends WorkspaceTypeMap = WorkspaceTypeMap>(
 ): AndesineClient<Workspace> => {
   const baseURL = (config.baseURL ?? "https://api.andesine.app").replace(/\/+$/, "");
   const credential =
-    config.accessToken ??
-    config.apiKey ??
-    (globalThis as RuntimeEnvironment).process?.env?.ANDESINE_API_KEY;
+    config.apiKey ?? (globalThis as RuntimeEnvironment).process?.env?.ANDESINE_API_KEY;
   const url = new URL(baseURL);
   const fetcher = config.fetch ?? globalThis.fetch;
-
-  if (config.accessToken !== undefined && config.apiKey !== undefined) {
-    throw new TypeError("Use either accessToken or apiKey, not both");
-  }
 
   if (
     !["http:", "https:"].includes(url.protocol) ||
@@ -138,10 +127,6 @@ const createClient = <Workspace extends WorkspaceTypeMap = WorkspaceTypeMap>(
 
     new Headers(options.headers).forEach((value, key) => headers.set(key, value));
 
-    if (definition.streaming && !headers.has("Accept")) {
-      headers.set("Accept", "text/event-stream");
-    }
-
     if (credential && !definition.anonymous) {
       headers.set("Authorization", `Bearer ${credential}`);
     }
@@ -158,8 +143,6 @@ const createClient = <Workspace extends WorkspaceTypeMap = WorkspaceTypeMap>(
             timeout
           )
         : undefined;
-
-    let streamOwnsRequest = false;
 
     try {
       const result = await client.request(
@@ -206,22 +189,6 @@ const createClient = <Workspace extends WorkspaceTypeMap = WorkspaceTypeMap>(
       }
       if (!response.ok) throw new AndesineAPIError(response, result.error);
 
-      if (definition.streaming) {
-        const data = createAnswerStream(response, {
-          signal,
-          cancel: () => controller.abort(),
-          cleanup: () => {
-            if (timer !== undefined) clearTimeout(timer);
-          }
-        });
-
-        streamOwnsRequest = true;
-
-        return options.response === "full"
-          ? { status: response.status, headers: response.headers, data, notModified: false }
-          : data;
-      }
-
       const text = definition.binary || response.status === 204 ? undefined : await response.text();
       const data = definition.binary ? await response.blob() : text ? JSON.parse(text) : undefined;
 
@@ -229,7 +196,7 @@ const createClient = <Workspace extends WorkspaceTypeMap = WorkspaceTypeMap>(
         ? { status: response.status, headers: response.headers, data, notModified: false }
         : data;
     } finally {
-      if (!streamOwnsRequest && timer !== undefined) clearTimeout(timer);
+      if (timer !== undefined) clearTimeout(timer);
     }
   };
   const resources = createResources<Workspace>(request);

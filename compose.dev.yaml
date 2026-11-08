@@ -22,22 +22,9 @@ services:
     volumes:
       - postgres-data:/var/lib/postgresql
 
-  # Sessions and caches; snapshots keep sessions across restarts.
+  # Caches, sessions, collaboration and job queues; as in production, no job is evicted or lost
+  # on a restart.
   redis:
-    image: redis:7-alpine
-    command: ["redis-server", "--save", "60", "1"]
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 2s
-      timeout: 5s
-      retries: 30
-    ports:
-      - "${DEV_REDIS_PORT:-43215}:6379"
-    volumes:
-      - redis-data:/data
-
-  # Job queues; as in production, no job is evicted or lost on a restart.
-  queue-redis:
     image: redis:7-alpine
     command:
       [
@@ -55,11 +42,10 @@ services:
       timeout: 5s
       retries: 30
     ports:
-      - "${DEV_QUEUE_REDIS_PORT:-43216}:6379"
+      - "${DEV_REDIS_PORT:-43215}:6379"
     volumes:
-      - queue-redis-data:/data
+      - redis-data:/data
 
 volumes:
   postgres-data:
   redis-data:
-  queue-redis-data:

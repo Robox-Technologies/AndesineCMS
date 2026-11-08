@@ -16,7 +16,7 @@ interface WebhookScheduler {
 const WEBHOOK_SCAN_INTERVAL_MS = 10_000;
 const startWebhookScheduler = (): WebhookScheduler => {
   const redis = createClient({
-    url: config.QUEUE_REDIS_URL,
+    url: config.REDIS_URL,
     disableOfflineQueue: true,
     commandOptions: { timeout: 5_000 }
   });

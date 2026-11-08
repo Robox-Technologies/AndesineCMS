@@ -57,10 +57,6 @@
       "persistent": true,
       "interactive": true
     },
-    "lint:package": {
-      "dependsOn": ["build", "typecheck"],
-      "cache": false
-    },
     "@andesine/backend#migrate": {
       "dependsOn": ["build"],
       "cache": false

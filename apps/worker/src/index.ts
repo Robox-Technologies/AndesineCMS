@@ -36,7 +36,7 @@ const RETIRED_MAINTENANCE_JOBS = [
   "oauth-client-cleanup",
   "extension-registry-refresh"
 ];
-const queueRedisClient = createClient({ url: config.QUEUE_REDIS_URL });
+const queueRedisClient = createClient({ url: config.REDIS_URL });
 
 queueRedisClient.on("error", (error) => {
   console.error("Worker Redis client error", { error });

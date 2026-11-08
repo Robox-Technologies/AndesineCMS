@@ -6,20 +6,6 @@ import type { WorkspaceTypeMap } from "../workspace";
 interface APIResources<Workspace extends WorkspaceTypeMap = WorkspaceTypeMap> {
   assets: {
     /**
-     * Search assets
-     *
-     * Finds workspace images by text or SHA-256 checksum. Semantic search defaults to true and uses 1 AI credit for a text query. Returns up to 50 results.
-     *
-     * Required API key permissions: read:entries, read:collections. Write permissions also grant read access for the same resource.
-     *
-     * @example
-     * await client.assets.search({
-     *   "query": "mountains",
-     *   "limit": 10
-     * });
-     */
-    search: Operation<"assets.search", Workspace>;
-    /**
      * Import an image URL
      *
      * Downloads a remote image and starts processing it for the entry. With checkDuplicates, can return an existing image instead. Use assets.get to check processing status.
@@ -83,7 +69,7 @@ interface APIResources<Workspace extends WorkspaceTypeMap = WorkspaceTypeMap> {
     /**
      * Get credential identity
      *
-     * Returns the authenticated user for OAuth or browser credentials, or the key and workspace IDs and the permissions of an API key. Does not require a workspace selection and does not count toward API usage.
+     * Returns the signed-in user for browser credentials, or the key and workspace IDs and the permissions of an API key. Does not require a workspace selection.
      */
     getIdentity: Operation<"auth.getIdentity", Workspace>;
   };
@@ -238,94 +224,6 @@ interface APIResources<Workspace extends WorkspaceTypeMap = WorkspaceTypeMap> {
      * });
      */
     list: Operation<"entries.list", Workspace>;
-  };
-  extensions: {
-    /**
-     * Get the extension
-     *
-     * Returns the installed extension that the token's subject names, including disabled and uninstalled extensions.
-     */
-    getSelf: Operation<"extensions.getSelf", Workspace>;
-    /**
-     * Verify a session token
-     *
-     * Verifies a session token from the extension frontend and returns its member. Tokens of other extensions, expired tokens, and tokens of an earlier extension generation fail with NOT_FOUND. checks evaluates collection and entry actions for the member, in collections the extension can read (restricted collections included), so the backend can authorize the member's request.
-     */
-    verifySession: Operation<"extensions.verifySession", Workspace>;
-    /**
-     * List installations
-     *
-     * Lists the installations of the extension on this instance. Requires an app-level token: an extension JWT without a subject.
-     */
-    listInstallations: Operation<"extensions.listInstallations", Workspace>;
-    /**
-     * Get a delivery
-     *
-     * Returns the event of a delivery to one of the extension's webhooks. Disabled and uninstalled extensions can read only lifecycle deliveries.
-     */
-    getSelfDelivery: Operation<"extensions.getSelfDelivery", Workspace>;
-    /**
-     * Get the configuration
-     *
-     * Returns the extension's configuration, including secret fields, and its revision. Unset fields use their defaults.
-     */
-    getSelfConfiguration: Operation<"extensions.getSelfConfiguration", Workspace>;
-    /**
-     * List managed publishable keys
-     *
-     * Lists the publishable keys that the extension manages. Requires the publishable-keys permission.
-     */
-    listSelfPublishableKeys: Operation<"extensions.listSelfPublishableKeys", Workspace>;
-    /**
-     * Create a managed publishable key
-     *
-     * Creates a publishable key that the extension manages: read:publishing, and ai-answers with answers. Its collections must be readable by the extension. Members see it in API settings and can only delete it. It stops working while the extension is disabled or revoked; losing the permission or read:publishing, or uninstalling, deletes it, and losing ai-answers removes that permission. Up to 10 keys per installation. Requires the publishable-keys permission.
-     */
-    createSelfPublishableKey: Operation<"extensions.createSelfPublishableKey", Workspace>;
-    /**
-     * Update a managed publishable key
-     *
-     * Changes the name, collections, origins, or AI answers of a key that the extension manages. Requires the publishable-keys permission.
-     */
-    updateSelfPublishableKey: Operation<"extensions.updateSelfPublishableKey", Workspace>;
-    /**
-     * Delete a managed publishable key
-     *
-     * Deletes a key that the extension manages, if it exists. Requires the publishable-keys permission.
-     */
-    deleteSelfPublishableKey: Operation<"extensions.deleteSelfPublishableKey", Workspace>;
-    /**
-     * Get a storage entry
-     *
-     * Returns an entry of the extension's storage, or NOT_FOUND.
-     */
-    getSelfStorageEntry: Operation<"extensions.getSelfStorageEntry", Workspace>;
-    /**
-     * Set a storage entry
-     *
-     * Creates or replaces an entry of the extension's storage. Values are JSON up to 128 KiB; the storage holds up to 10,000 entries and 10 MiB.
-     */
-    setSelfStorageEntry: Operation<"extensions.setSelfStorageEntry", Workspace>;
-    /**
-     * Delete a storage entry
-     *
-     * Deletes an entry of the extension's storage, if it exists.
-     */
-    deleteSelfStorageEntry: Operation<"extensions.deleteSelfStorageEntry", Workspace>;
-    /**
-     * List storage entries
-     *
-     * Lists the extension's storage entries in key order, optionally with a key prefix. A page ends early when its values reach 192 KiB.
-     */
-    listSelfStorageEntries: Operation<"extensions.listSelfStorageEntries", Workspace>;
-    /**
-     * List custom elements
-     *
-     * The custom elements that the workspace's active extensions draw in the editor, e.g. Tabs: their props, whether they have content, which child blocks their content accepts, and the elements that belong inside them. Write them in MDX as <Name prop="value">content</Name>. The editor guides edits by these rules and offers a clean-up; the API doesn't enforce them.
-     *
-     * Required API key permissions: read:entries. Write permissions also grant read access for the same resource.
-     */
-    listElements: Operation<"extensions.listElements", Workspace>;
   };
   collections: {
     /**
@@ -683,80 +581,6 @@ interface APIResources<Workspace extends WorkspaceTypeMap = WorkspaceTypeMap> {
      */
     delete: Operation<"roles.delete", Workspace>;
   };
-  search: {
-    /**
-     * Search current content
-     *
-     * Searches current entry content by text and optional property filters. Up to 20 filters and 50 results are allowed. Semantic search is optional, uses 1 AI credit, and has a separate rate limit.
-     *
-     * Required API key permissions: read:entries, read:collections. Write permissions also grant read access for the same resource.
-     *
-     * @example
-     * await client.search.current({
-     *   "query": "installation",
-     *   "limit": 10
-     * });
-     */
-    current: Operation<"search.current", Workspace>;
-    /**
-     * Search published content
-     *
-     * Searches content published to the required channel. Up to 20 filters and 50 results are allowed. Semantic search is optional, uses 1 AI credit, and has a separate rate limit.
-     *
-     * Required API key permissions: read:publishing. Write permissions also grant read access for the same resource.
-     *
-     * @example
-     * await client.search.published({
-     *   "query": "installation",
-     *   "channel": "published",
-     *   "limit": 10
-     * });
-     */
-    published: Operation<"search.published", Workspace>;
-    /**
-     * Ask AI about current content
-     *
-     * Returns a complete answer with numbered sources. Requires explicit ai-answers permission in addition to content read permissions. Accepts up to 1,000 question characters, 10 history messages of up to 4,000 characters each, and 20 property filters. Uses 3 AI credits and the Ask AI rate limit. Use a secret key on your server, or a publishable key for published content.
-     *
-     * Required API key permissions: ai-answers, read:entries, read:collections. Write permissions also grant read access for the same resource.
-     *
-     * @example
-     * await client.search.askCurrent({
-     *   "question": "How do I install Andesine?"
-     * });
-     */
-    askCurrent: Operation<"search.askCurrent", Workspace>;
-    /**
-     * Ask AI about published content
-     *
-     * Returns a complete answer with numbered sources. Requires explicit ai-answers permission in addition to content read permissions. Accepts up to 1,000 question characters, 10 history messages of up to 4,000 characters each, and 20 property filters. Uses 3 AI credits and the Ask AI rate limit. Use a secret key on your server, or a publishable key for published content.
-     *
-     * Required API key permissions: ai-answers, read:publishing. Write permissions also grant read access for the same resource.
-     *
-     * @example
-     * await client.search.askPublished({
-     *   "question": "How do I install Andesine?",
-     *   "channel": "published"
-     * });
-     */
-    askPublished: Operation<"search.askPublished", Workspace>;
-    /**
-     * Stream an AI answer about current content
-     *
-     * Emits sources, textDelta, and completed events over SSE. Uses the same inputs, permissions, AI credits, and rate limit as complete answers. Stream errors use SSE error frames. Never reconnect automatically.
-     *
-     * Required API key permissions: ai-answers, read:entries, read:collections. Write permissions also grant read access for the same resource.
-     */
-    askCurrentStream: Operation<"search.askCurrentStream", Workspace>;
-    /**
-     * Stream an AI answer about published content
-     *
-     * Emits sources, textDelta, and completed events over SSE. Uses the same inputs, permissions, AI credits, and rate limit as complete answers. Stream errors use SSE error frames. Never reconnect automatically.
-     *
-     * Required API key permissions: ai-answers, read:publishing. Write permissions also grant read access for the same resource.
-     */
-    askPublishedStream: Operation<"search.askPublishedStream", Workspace>;
-  };
   schemas: {
     /**
      * Create a local collection schema
@@ -967,7 +791,7 @@ interface APIResources<Workspace extends WorkspaceTypeMap = WorkspaceTypeMap> {
     /**
      * Invite a workspace member
      *
-     * Creates an invitation and attempts email delivery. Check emailDelivery in the result. Requires the Pro plan and permission to delegate the selected role. Existing membership or pending invitation returns a conflict.
+     * Creates an invitation and returns its signed link to share with the invitee. Requires permission to delegate the selected role. Existing membership or pending invitation returns a conflict.
      *
      * Required API key permissions: memberships. Write permissions also grant read access for the same resource.
      *
@@ -1008,7 +832,7 @@ interface APIResources<Workspace extends WorkspaceTypeMap = WorkspaceTypeMap> {
     /**
      * List invitations
      *
-     * Lists pending, unexpired workspace invitations. Use pagination.nextCursor to continue. Requires the Pro plan.
+     * Lists pending, unexpired workspace invitations. Use pagination.nextCursor to continue.
      *
      * Required API key permissions: memberships. Write permissions also grant read access for the same resource.
      *
@@ -1017,22 +841,9 @@ interface APIResources<Workspace extends WorkspaceTypeMap = WorkspaceTypeMap> {
      */
     listInvites: Operation<"memberships.listInvites", Workspace>;
     /**
-     * Resend an invitation
-     *
-     * Attempts email delivery again for a pending invitation. Check emailDelivery in the result. Requires the Pro plan.
-     *
-     * Required API key permissions: memberships. Write permissions also grant read access for the same resource.
-     *
-     * @example
-     * await client.memberships.resendInvite({
-     *   "id": "inv_example"
-     * });
-     */
-    resendInvite: Operation<"memberships.resendInvite", Workspace>;
-    /**
      * Revoke an invitation
      *
-     * Revokes a pending invitation so it can no longer be accepted. Requires the Pro plan.
+     * Revokes a pending invitation so it can no longer be accepted.
      *
      * Required API key permissions: memberships. Write permissions also grant read access for the same resource.
      *
@@ -1312,14 +1123,6 @@ interface APIResources<Workspace extends WorkspaceTypeMap = WorkspaceTypeMap> {
      */
     deleteChannel: Operation<"publishing.deleteChannel", Workspace>;
   };
-  workspaces: {
-    /**
-     * List available workspaces
-     *
-     * Lists workspaces available to the OAuth user, with current role permissions and plan access. Browser sessions can list workspaces across signed-in accounts. Does not require workspace selection and does not count toward API usage.
-     */
-    list: Operation<"workspaces.list", Workspace>;
-  };
   versions: {
     /**
      * Create an entry version
@@ -1430,16 +1233,6 @@ const createResources = <Workspace extends WorkspaceTypeMap = WorkspaceTypeMap>(
   request: Requester
 ): APIResources<Workspace> => ({
   assets: {
-    search: operation<"assets.search", Workspace>(request, {
-      method: "get",
-      path: "/assets/search",
-      pathParams: [],
-      queryParams: ["query", "checksum", "semantic", "limit"],
-      body: false,
-      multipart: false,
-      binary: false,
-      anonymous: false
-    }),
     importURL: operation<"assets.importURL", Workspace>(request, {
       method: "post",
       path: "/assets/imports",
@@ -1594,148 +1387,6 @@ const createResources = <Workspace extends WorkspaceTypeMap = WorkspaceTypeMap>(
       path: "/entries/list",
       pathParams: [],
       queryParams: ["collectionID", "collectionPath", "collectionSlugPath", "cursor", "limit"],
-      body: false,
-      multipart: false,
-      binary: false,
-      anonymous: false
-    })
-  },
-  extensions: {
-    getSelf: operation<"extensions.getSelf", Workspace>(request, {
-      method: "get",
-      path: "/extensions/self",
-      pathParams: [],
-      queryParams: [],
-      body: false,
-      multipart: false,
-      binary: false,
-      anonymous: false
-    }),
-    verifySession: operation<"extensions.verifySession", Workspace>(request, {
-      method: "post",
-      path: "/extensions/self/sessions/verify",
-      pathParams: [],
-      queryParams: [],
-      body: true,
-      multipart: false,
-      binary: false,
-      anonymous: false
-    }),
-    listInstallations: operation<"extensions.listInstallations", Workspace>(request, {
-      method: "get",
-      path: "/extensions/self/installations",
-      pathParams: [],
-      queryParams: ["after", "limit"],
-      body: false,
-      multipart: false,
-      binary: false,
-      anonymous: false
-    }),
-    getSelfDelivery: operation<"extensions.getSelfDelivery", Workspace>(request, {
-      method: "get",
-      path: "/extensions/self/deliveries/{deliveryID}",
-      pathParams: ["deliveryID"],
-      queryParams: [],
-      body: false,
-      multipart: false,
-      binary: false,
-      anonymous: false
-    }),
-    getSelfConfiguration: operation<"extensions.getSelfConfiguration", Workspace>(request, {
-      method: "get",
-      path: "/extensions/self/configuration",
-      pathParams: [],
-      queryParams: [],
-      body: false,
-      multipart: false,
-      binary: false,
-      anonymous: false
-    }),
-    listSelfPublishableKeys: operation<"extensions.listSelfPublishableKeys", Workspace>(request, {
-      method: "get",
-      path: "/extensions/self/publishable-keys",
-      pathParams: [],
-      queryParams: [],
-      body: false,
-      multipart: false,
-      binary: false,
-      anonymous: false
-    }),
-    createSelfPublishableKey: operation<"extensions.createSelfPublishableKey", Workspace>(request, {
-      method: "post",
-      path: "/extensions/self/publishable-keys",
-      pathParams: [],
-      queryParams: [],
-      body: true,
-      multipart: false,
-      binary: false,
-      anonymous: false
-    }),
-    updateSelfPublishableKey: operation<"extensions.updateSelfPublishableKey", Workspace>(request, {
-      method: "patch",
-      path: "/extensions/self/publishable-keys/{keyID}",
-      pathParams: ["keyID"],
-      queryParams: [],
-      body: true,
-      multipart: false,
-      binary: false,
-      anonymous: false
-    }),
-    deleteSelfPublishableKey: operation<"extensions.deleteSelfPublishableKey", Workspace>(request, {
-      method: "delete",
-      path: "/extensions/self/publishable-keys/{keyID}",
-      pathParams: ["keyID"],
-      queryParams: [],
-      body: false,
-      multipart: false,
-      binary: false,
-      anonymous: false
-    }),
-    getSelfStorageEntry: operation<"extensions.getSelfStorageEntry", Workspace>(request, {
-      method: "get",
-      path: "/extensions/self/storage/entry",
-      pathParams: [],
-      queryParams: ["key"],
-      body: false,
-      multipart: false,
-      binary: false,
-      anonymous: false
-    }),
-    setSelfStorageEntry: operation<"extensions.setSelfStorageEntry", Workspace>(request, {
-      method: "put",
-      path: "/extensions/self/storage/entry",
-      pathParams: [],
-      queryParams: [],
-      body: true,
-      multipart: false,
-      binary: false,
-      anonymous: false
-    }),
-    deleteSelfStorageEntry: operation<"extensions.deleteSelfStorageEntry", Workspace>(request, {
-      method: "delete",
-      path: "/extensions/self/storage/entry",
-      pathParams: [],
-      queryParams: ["key"],
-      body: false,
-      multipart: false,
-      binary: false,
-      anonymous: false
-    }),
-    listSelfStorageEntries: operation<"extensions.listSelfStorageEntries", Workspace>(request, {
-      method: "get",
-      path: "/extensions/self/storage",
-      pathParams: [],
-      queryParams: ["prefix", "after", "limit"],
-      body: false,
-      multipart: false,
-      binary: false,
-      anonymous: false
-    }),
-    listElements: operation<"extensions.listElements", Workspace>(request, {
-      method: "get",
-      path: "/extensions/elements",
-      pathParams: [],
-      queryParams: [],
       body: false,
       multipart: false,
       binary: false,
@@ -2103,70 +1754,6 @@ const createResources = <Workspace extends WorkspaceTypeMap = WorkspaceTypeMap>(
       anonymous: false
     })
   },
-  search: {
-    current: operation<"search.current", Workspace>(request, {
-      method: "post",
-      path: "/search/current",
-      pathParams: [],
-      queryParams: [],
-      body: true,
-      multipart: false,
-      binary: false,
-      anonymous: false
-    }),
-    published: operation<"search.published", Workspace>(request, {
-      method: "post",
-      path: "/search/published",
-      pathParams: [],
-      queryParams: [],
-      body: true,
-      multipart: false,
-      binary: false,
-      anonymous: false
-    }),
-    askCurrent: operation<"search.askCurrent", Workspace>(request, {
-      method: "post",
-      path: "/search/current/ask",
-      pathParams: [],
-      queryParams: [],
-      body: true,
-      multipart: false,
-      binary: false,
-      anonymous: false
-    }),
-    askPublished: operation<"search.askPublished", Workspace>(request, {
-      method: "post",
-      path: "/search/published/ask",
-      pathParams: [],
-      queryParams: [],
-      body: true,
-      multipart: false,
-      binary: false,
-      anonymous: false
-    }),
-    askCurrentStream: operation<"search.askCurrentStream", Workspace>(request, {
-      streaming: true,
-      method: "post",
-      path: "/search/current/ask/stream",
-      pathParams: [],
-      queryParams: [],
-      body: true,
-      multipart: false,
-      binary: false,
-      anonymous: false
-    }),
-    askPublishedStream: operation<"search.askPublishedStream", Workspace>(request, {
-      streaming: true,
-      method: "post",
-      path: "/search/published/ask/stream",
-      pathParams: [],
-      queryParams: [],
-      body: true,
-      multipart: false,
-      binary: false,
-      anonymous: false
-    })
-  },
   schemas: {
     create: operation<"schemas.create", Workspace>(request, {
       method: "post",
@@ -2352,16 +1939,6 @@ const createResources = <Workspace extends WorkspaceTypeMap = WorkspaceTypeMap>(
       path: "/memberships/invites",
       pathParams: [],
       queryParams: ["cursor", "limit"],
-      body: false,
-      multipart: false,
-      binary: false,
-      anonymous: false
-    }),
-    resendInvite: operation<"memberships.resendInvite", Workspace>(request, {
-      method: "post",
-      path: "/memberships/invites/{id}/resend",
-      pathParams: ["id"],
-      queryParams: [],
       body: false,
       multipart: false,
       binary: false,
@@ -2555,18 +2132,6 @@ const createResources = <Workspace extends WorkspaceTypeMap = WorkspaceTypeMap>(
       pathParams: ["code"],
       queryParams: [],
       body: true,
-      multipart: false,
-      binary: false,
-      anonymous: false
-    })
-  },
-  workspaces: {
-    list: operation<"workspaces.list", Workspace>(request, {
-      method: "get",
-      path: "/workspaces",
-      pathParams: [],
-      queryParams: [],
-      body: false,
       multipart: false,
       binary: false,
       anonymous: false

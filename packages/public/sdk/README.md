@@ -1,14 +1,11 @@
 # @andesine/sdk
 
-MIT-licensed TypeScript client for the public Andesine HTTP API. ESM only. Requires
-Node.js 22 or later, or a browser/worker runtime with Fetch, Blob, FormData, and
-AbortSignal.any. Keep secret API keys in server code; browsers use publishable keys.
+TypeScript client for the Andesine HTTP API, used by the Ro/Box CMS workspace
+(`apps/resources-api`, its seed script, and shared slug helpers). It is a private
+workspace package, not published to npm. ESM only; it runs in Node.js 22+ and in
+Workers. API keys are secret: keep them in server code.
 
 ## Use
-
-```sh
-npm install @andesine/sdk
-```
 
 ```ts
 import { createClient } from "@andesine/sdk";
@@ -28,62 +25,6 @@ const published = await client.content.get({
 `baseURL` defaults to `https://api.andesine.app`. A trailing slash is optional; path prefixes are preserved.
 Each client has its own configuration. You can supply `fetch` and default
 `headers` for proxies, instrumentation, or other authentication arrangements.
-
-For OAuth credentials, use `accessToken` instead of `apiKey`. This disables the
-`ANDESINE_API_KEY` fallback. The SDK does not log in or refresh tokens.
-
-```ts
-const client = createClient({ accessToken });
-const identity = await client.auth.getIdentity();
-const workspaces = await client.workspaces.list();
-const workspaceClient = createClient({
-  accessToken,
-  headers: { "x-workspace-id": selectedWorkspaceID }
-});
-```
-
-### Publishable keys
-
-Publishable keys (`adn_pk_...`) are safe in browsers. Create one in the Andesine
-app, with its collections and the origins of the sites that use it. A publishable
-key can read the published content of its collections (`content.getTree`,
-`content.get`, `content.listEntries`), search it (`search.published`), and, when
-the key allows it, answer questions about it (`search.askPublished` and
-`search.askPublishedStream`). Browser requests need an allowed `Origin`, so the key
-works only on its sites; requests without `Origin`, e.g. from a site build on a
-server, are allowed. Other operations are refused.
-
-```ts
-const client = createClient({ apiKey: "adn_pk_..." });
-const results = await client.search.published({ query: "install", channel: "published" });
-```
-
-Pass the key as `apiKey`. This also disables the `ANDESINE_API_KEY` fallback, so a
-bundler that defines `process.env` cannot add a secret key to browser code. The key
-has the same rate limits and usage quota as other API access, and all visitors of a
-site share them.
-
-Select a workspace explicitly for OAuth workspace operations. The server checks
-current user permissions on each request. Browser-only operations remain excluded.
-API keys keep their workspace binding and cannot list a user's workspaces.
-
-Resource methods are generated from the checked-in OpenAPI document. They cover
-assets, entries, collections, content delivery, roles, search, schemas, schema
-migrations, schema versions, memberships, publishing, entry versions, webhooks, and instance information. Internal
-session-only operations are excluded. Published asset delivery does not require
-an API key.
-
-Methods accept one object containing path, query, and body fields. Operations
-without required fields can be called without arguments. Date/time values remain
-JSON strings. File inputs and binary outputs use `Blob`.
-
-```ts
-await client.assets.upload({ assetID: "ast_123", file: new Blob([bytes]) });
-const image = await client.assets.get({ assetID: "ast_123", entryID: entry.id });
-```
-
-The client does not add a content-save endpoint. Use converters to produce JSON;
-storage remains a separate responsibility.
 
 ## Errors and responses
 
@@ -126,48 +67,6 @@ if (result.notModified) {
 Use full-response mode for conditional requests. A 304 response has
 `notModified: true` and no data. A 304 in data mode causes a clear error because
 the client does not store a response cache.
-
-## Limits and usage
-
-Rate limits stop abuse; they count requests for each credential (API key, OAuth
-grant, or app session) in one-minute windows.
-
-| Requests a minute                 | Free | Pro   |
-| --------------------------------- | ---- | ----- |
-| All requests                      | 600  | 6,000 |
-| AI answers                        | 60   | 600   |
-| Semantic search (with `semantic`) | 300  | 3,000 |
-
-Each workspace also has two monthly meters, which reset at 00:00 UTC on the first
-day of each month:
-
-- **API calls:** each request with an API key or OAuth. Free includes 50,000; on Pro,
-  each seat adds 150,000 to a pool shared across the workspace, and the rest is billed.
-- **AI credits:** an AI answer uses 10 credits, and a semantic search uses 1. Requests
-  from the app use credits too. Free includes 5,000; on Pro, each seat adds 15,000 to
-  the shared pool, and the rest is billed.
-
-On Free, the meters are hard limits. On Pro, a workspace admin can set a monthly
-spending limit for the billed usage; when it is reached, metered requests stop until
-the next month.
-
-Every limit returns `TOO_MANY_REQUESTS` with `data.limit` (`rate`, `api-calls`,
-`ai-credits`, or `spending`) and `data.retryAfterSeconds`, also sent as
-`Retry-After`. A `rate` limit passes within a minute; the others last until the
-monthly reset, so do not retry them automatically.
-
-Responses describe the limits in headers:
-
-- `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset`: the rate
-  limit that applies to the request; AI requests show their AI limit.
-- `X-API-Usage`, `X-API-Usage-Limit`, and `X-API-Usage-Reset`: the month's API calls,
-  on metered requests.
-- `X-AI-Credits`, `X-AI-Credits-Limit`, and `X-AI-Credits-Reset`: the month's AI
-  credits, on AI requests.
-
-Limits are the hard limit on Free, or the included amount on Pro. Reset values are
-Unix times in seconds. Self-hosted instances without billing have the Pro rate limits
-and no meters.
 
 ## Cancellation, timeouts, and retries
 
@@ -303,11 +202,11 @@ With a collection selector, the list returns direct entries by default.
 Use `collectionPath: "/"` with descendants for the complete snapshot tree. Without
 a scope, the list includes all snapshot entries.
 
-Filters use the same contract as search: text `any`/`all`/`none`, number and date
+Filters support text `any`/`all`/`none`, number and date
 comparisons, and boolean equality. All filters must match. Text comparison ignores
 case; missing or incompatible properties do not match negative operators. Filters
 use the assigned version's property records, including fields between content
-blocks. They do not use the current draft or the search index. The SDK encodes
+blocks. They do not use the current draft. The SDK encodes
 nested filters automatically.
 
 Keep the same scope and filters across pages. Limits remain 1–100 entries and up
@@ -371,24 +270,6 @@ across entries and collections. A selected collection can contain more descendan
 this is an input limit, not a limit on the number of affected records. Separate bulk
 requests are separate transactions.
 
-## Instance information
-
-```ts
-const instance = await client.instance.get();
-console.log(instance.features.imageStorage, instance.features.semanticSearch);
-console.log(instance.features.aiAnswers, instance.features.aiAnswerStreaming);
-console.log(instance.limits.maxUploadBytes, instance.limits.assetStorageBytes);
-console.log(instance.limits.maxPageSize, instance.limits.maxBulkItems);
-```
-
-This authenticated call returns the API contract version, configured features,
-and effective workspace limits, including the search result limit. Features do
-not grant permissions or report live service health. Storage limits are capacity,
-not remaining space. `aiAnswers` requires search, embedding, and answer-model
-configuration. `aiAnswerStreaming` reports the configured streaming implementation;
-the AI provider must support Chat Completions SSE. These flags do not report
-remaining quota. The SDK makes no discovery request automatically.
-
 ## Types
 
 Named types are generated from the public OpenAPI components. Import them directly
@@ -409,13 +290,13 @@ const filter: PropertyFilter = {
 The exports cover entries and properties; assets, files, and analysis; collections;
 entry and schema versions; schema fields, inheritance, and migrations; memberships,
 invites, roles, and permissions; published content and trees; publishing channels;
-search results and filters; and pagination.
+filters; and pagination.
 
 `Entry` includes content, fragments, and properties. `EntrySummary` is the metadata
 returned by entry lists and creation. `SchemaDefinition` describes a collection's
 content schema; `CollectionSchema` contains its local and effective schema details.
 Types describe the HTTP data: dates are strings and binary values are `Blob`.
-Search filter types describe inputs, so fields with server defaults can be omitted.
+Filter types describe inputs, so fields with server defaults can be omitted.
 
 Every public operation also has generated input, output, and error aliases. Their names
 combine the resource and method with `Input`, `Output`, or `Error`:
@@ -425,7 +306,7 @@ import type { EntriesCreateInput, EntriesListOutput, Andesine } from "@andesine/
 
 const input: EntriesCreateInput = { name: "Getting started" };
 type EntryPage = EntriesListOutput;
-type SearchRequest = Andesine.SearchCurrentInput;
+type EntryRequest = Andesine.EntriesGetInput;
 ```
 
 Operation inputs match the SDK's single argument object, including path, query,
@@ -466,26 +347,8 @@ Public schema names are defined in the backend's
 named SDK export and its `Andesine` member; no SDK alias list needs to be updated.
 The generator also creates input/output/error aliases for each public operation and
 rejects invalid or duplicate public type names.
-Generation is a maintainer operation, never an install-time operation. `prepack`
-checks types, bundles ESM and declarations with Rolldown, and checks
-package metadata with publint. These 0.x packages are pre-release; review
-generated changes together with API changes.
-
-See the [release guide](https://github.com/vriteio/andesine/blob/andesine/packages/public/README.md)
-for archive checks, versioning, and npm publishing. This package uses the
-[MIT license](./LICENSE).
-
-### Generator choice
-
-Both Hey API 0.99.0 and openapi-typescript 7.13.0 generated output from the Andesine
-spec. This package uses openapi-typescript and openapi-fetch. A small generated
-resource layer supplies the flat argument objects and instance methods; a shared
-transport supplies errors, retries, multipart serialization, and full responses.
-
-Hey API generated operation functions and a larger client layer, but still needed
-adaptation for the selected public interface and multipart operation defaults.
-The selected approach keeps these behaviors in one maintained transport and
-keeps runtime dependencies small.
+Run the generation whenever a contract changes, and review generated changes
+together with the API change. This package uses the [MIT license](./LICENSE).
 
 ## Content names
 
@@ -543,10 +406,6 @@ Saved versions remain ID-based because a version alone has no snapshot location.
 select direct children. Keep the same scope while paging. With no scope,
 `collections.list` selects root children; the other lists select all accessible
 items. `collections.list` now uses these fields instead of `ancestorID`.
-Search accepts the same collection selectors and includes descendants. Its `/`
-scope covers the whole accessible tree. Search results include a canonical entry
-`path`, `slugPath`, and an optional heading `anchor`.
-
 Slugs use Unicode NFKC normalization, lowercase, Unicode letters/marks/numbers,
 and single hyphens between other character groups. Accents and non-Latin letters
 are retained. A symbol-only name uses its public ID in lowercase with `-` instead
@@ -577,9 +436,6 @@ and heading anchors are not slugified. `toContentSlug(name, id?)` exposes the
 shared segment rule; symbol-only names require a public content ID. It is also
 available from `@andesine/sdk/slug`, which loads only the slug helper.
 
-Search indexes must be rebuilt after this upgrade to populate `slugPath` on
-existing results and AI sources. No database schema migration is needed.
-
 HTTP reads use query selectors on `GET /entries/get`, `GET /content/entries/get`,
 `GET /content/tree`, and `GET /schemas/collection`. The published schema route
 remains `GET /content/entries/schema`. These replace the former ID-in-path GET
@@ -590,89 +446,6 @@ versions. `PUBLISHING_NAME_CONFLICT` (409) includes `name`, `parentID`, and `hin
 Publish related replacements together or unpublish the conflict first. A draft
 rename alone does not remove a name from an existing publication. A rejected
 publication leaves the channel and its snapshot unchanged.
-
-## Search and source links
-
-Published search results include required `channel`, `snapshotID`, `versionID`,
-and canonical entry `path` and `slugPath` fields. `entryID` remains the stable identity.
-An optional `anchor` identifies a heading in that version; a result before any
-heading has no anchor. Current results have their indexed working path. Search
-index updates are asynchronous, so current paths can briefly lag draft changes.
-
-```ts
-const matches = await client.search.published({
-  channel: "published",
-  query: "installation"
-});
-
-for (const result of matches.results) {
-  const page = await client.atSnapshot(result.snapshotID).get({
-    entryID: result.entryID
-  });
-  const link = toContentURL(result, { rootPath: "/Docs", baseURL: "/docs" });
-  // Render page headings with matching IDs.
-}
-```
-
-Paths and anchors are decoded data, not application URLs. Encode each path segment
-when building a URL. Reading by `entryID` at the source snapshot preserves the
-content version even if the channel advances. A retained snapshot can expire;
-handle an unavailable snapshot with a new search. Search still uses the current
-channel and does not support historical snapshot queries.
-
-The converters' `getHeadingAnchors()` helper derives matching targets. HTML
-conversion applies those IDs; other renderers must preserve AST IDs or apply the
-helper themselves. Duplicate headings are numbered across all fragments. Existing
-`headingPath` is retained for editor navigation. Answer sources use the same path,
-snapshot, and anchor metadata, plus a numbered citation `id` and `relevance`.
-
-## AI answers
-
-Call these methods from your server with an API key. For published documentation,
-grant `ai-answers` and `read:publishing`. For current workspace content, grant
-`ai-answers`, `read:entries`, and `read:collections`. Write permissions also supply
-the corresponding read access, but never imply `ai-answers`. The key editor has a
-separate AI answers option.
-
-```ts
-import type { AnswerHistoryMessage, PublishedAnswerSource } from "@andesine/sdk";
-
-const history: AnswerHistoryMessage[] = [];
-const result = await client.search.askPublished({
-  channel: "published",
-  collectionPath: "/Docs",
-  question: "How do I install Andesine?",
-  history
-});
-const sources: PublishedAnswerSource[] = result.sources;
-
-// [1] in result.answer refers to the source with id === 1.
-// Use each source's path/anchor for links and snapshotID/entryID for content reads.
-history.push(
-  { role: "user", content: "How do I install Andesine?" },
-  { role: "assistant", content: result.answer }
-);
-```
-
-`client.search.askCurrent({ question, collectionPath, history })` reads current
-content with the caller's collection access rules. Both methods accept optional
-property `filters` and either `collectionID` or `collectionPath`. Published scopes
-resolve within the channel's current snapshot. Omit the collection selector to
-search all content available to the caller.
-
-Responses contain the complete `answer` and `sources`. The generated `Answer`,
-`PublishedAnswer`, `AnswerSource`, `PublishedAnswerSource`, and
-`AnswerHistoryMessage` types are also available through `Andesine`.
-Both complete and streamed answers use the same inputs and source-selection rules.
-
-The limits are 1,000 characters per question, 10 history messages of up to 4,000
-characters each, and 20 property filters. History is supplied per request; the SDK
-does not store it. Trim history before sending a later question. Each answer uses 3
-AI credits and has its own rate limit; see [Limits and usage](#limits-and-usage). A
-complete response is counted when it succeeds.
-A rate-limit error includes `Retry-After` and `data.retryAfterSeconds`. Provider
-failures return `SERVICE_UNAVAILABLE` with hints. Answer POST requests are never
-automatically retried, even when read retries are enabled.
 
 ## Recorded content schemas
 
@@ -861,105 +634,6 @@ These fields are declared on the applicable operation error types, such as
 contains asset data. With `AndesineAPIError`, check for the field before using it.
 Known rate-limit delays appear in both `data.retryAfterSeconds` and `Retry-After`.
 Concurrency limits have no fixed delay and only supply a hint.
-
-## Streaming AI answers
-
-`search.askCurrentStream()` and `search.askPublishedStream()` return a promise of
-an async iterator. They require the same permissions and inputs as their complete
-answer methods. Published source types require `snapshotID`, `versionID`, and
-`channel`. `AnswerEvent` and `PublishedAnswerEvent` are available directly and
-through `Andesine`.
-
-```ts
-const controller = new AbortController();
-const events = await client.search.askPublishedStream(
-  { channel: "published", collectionPath: "/Docs", question: "How do I install Andesine?" },
-  { signal: controller.signal, timeout: 120_000 }
-);
-
-for await (const event of events) {
-  if (event.type === "sources") console.log(event.sources);
-  if (event.type === "textDelta") process.stdout.write(event.text);
-  if (event.type === "completed") console.log(event.answer);
-}
-```
-
-The order is one `sources` event, non-empty `textDelta` events, then one
-`completed` event. A no-source answer may complete without deltas. The completed
-answer contains the final text and sources. Deltas contain plain text, including
-any Markdown syntax; choose how to render it in your application.
-
-Use `controller.abort()` to cancel, or `break` from the loop to stop early. If you
-open a stream but do not iterate it, call `await events.return?.()` to close it.
-The request timeout covers both opening and consuming the stream; `timeout: 0`
-disables it. The SDK never reconnects or retries generation, even if read retries
-are enabled. `response: "full"` returns the iterator in `data`, with the actual
-response status and headers.
-
-Errors before SSE headers are normal `AndesineAPIError` failures. A declared
-error after headers throws `AndesineStreamError`, which extends `AndesineAPIError`
-and supports `.is()`, `code`, `data`, and `hints`. Its `status` is the error status
-from the frame; `response.status` remains the actual HTTP status, usually 200.
-Malformed streams throw `AndesineStreamProtocolError` with `INVALID_STREAM`.
-Missing completion or an interrupted body uses `INCOMPLETE_STREAM`. These are
-local protocol errors, not API errors with an invented HTTP status. Abort and
-timeout reasons are preserved.
-
-A stream is counted when generation starts, including generation that later fails
-or is cancelled. Source preparation alone is not charged. The rate limit, quota, and
-spending limit checks run before the stream opens. Usage headers show the allowance
-when the stream opens; chunks do not update headers or create more usage records.
-
-### Forward a stream from your server
-
-The optional `@andesine/sdk/streaming` entry has no framework dependency. It uses
-standard Fetch types, preserves backpressure and cancellation, and forwards no
-upstream headers or credentials.
-
-```ts
-import { toAnswerResponse } from "@andesine/sdk/streaming";
-
-async function answerRequest(request: Request): Promise<Response> {
-  const { question } = await request.json();
-  const events = await client.search.askPublishedStream(
-    { channel: "published", collectionPath: "/Docs", question },
-    { signal: request.signal, timeout: 120_000 }
-  );
-
-  return toAnswerResponse(events);
-}
-```
-
-Keep the configured `client` and API key on your server. Handle errors before
-`toAnswerResponse()` with your application's normal HTTP error handler. Once
-streaming starts, the helper preserves typed API error frames and uses a generic
-error frame for other failures. Its response disables caching and requests that
-proxies do not buffer the stream. Your hosting platform must support streamed
-responses.
-
-A browser can read the forwarded response without an Andesine API key:
-
-```ts
-import { readAnswerStream } from "@andesine/sdk/streaming";
-
-const controller = new AbortController();
-const response = await fetch("/api/ask", {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ question: "How do I install Andesine?" }),
-  signal: controller.signal
-});
-
-for await (const event of await readAnswerStream(response, { signal: controller.signal })) {
-  console.log(event);
-}
-```
-
-Both helpers use oRPC's SSE framing: `event: message` carries an answer event as
-JSON; `event: error` carries the error envelope. Completion is an application
-`completed` event. Comments are ignored, and a transport `done` event cannot
-replace application completion. Event IDs and retry fields never trigger
-reconnection.
 
 ## Webhooks
 

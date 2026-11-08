@@ -15,17 +15,8 @@ services:
     volumes:
       - postgres-data:/var/lib/postgresql/data
 
+  # Caches, sessions, collaboration and job queues. Queues need durability and no eviction.
   redis:
-    image: redis:7-alpine
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-    ports:
-      - "6379:6379"
-
-  queue-redis:
     image: redis:7-alpine
     command:
       - redis-server
@@ -41,9 +32,9 @@ services:
       timeout: 5s
       retries: 10
     ports:
-      - "${QUEUE_REDIS_PORT:-6380}:6379"
+      - "${REDIS_PORT:-6379}:6379"
     volumes:
-      - queue-redis-data:/data
+      - redis-data:/data
 
   migrate:
     build:
@@ -65,11 +56,8 @@ services:
         condition: service_completed_successfully
       redis:
         condition: service_healthy
-      queue-redis:
-        condition: service_healthy
     environment:
       DATABASE_URL: postgresql://andesine:andesine@postgres:5432/andesine
-      QUEUE_REDIS_URL: redis://queue-redis:6379
       REDIS_URL: redis://redis:6379
     env_file:
       - .env
@@ -83,11 +71,11 @@ services:
     depends_on:
       migrate:
         condition: service_completed_successfully
-      queue-redis:
+      redis:
         condition: service_healthy
     environment:
       DATABASE_URL: postgresql://andesine:andesine@postgres:5432/andesine
-      QUEUE_REDIS_URL: redis://queue-redis:6379
+      REDIS_URL: redis://redis:6379
     env_file:
       - .env
 
@@ -109,4 +97,4 @@ services:
 
 volumes:
   postgres-data:
-  queue-redis-data:
+  redis-data:

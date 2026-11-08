@@ -8,8 +8,7 @@ These are separate tasks: an Andesine API credential manages the endpoint; its
 ## Configure an endpoint
 
 The API key needs `webhooks` and the read permission for each resource type its
-events send (for example `read:entries` for entry events). OAuth also requires an
-explicit workspace and the member's current permissions. The stored scope belongs
+events send (for example `read:entries` for entry events). The stored scope belongs
 to the workspace, independently of the creator's account.
 
 ```ts
@@ -17,7 +16,7 @@ import { createClient } from "@andesine/sdk";
 
 const client = createClient({ apiKey: process.env.ANDESINE_API_KEY });
 const { endpoint, secret } = await client.webhooks.create({
-  name: "Search index",
+  name: "Resources API",
   url: "https://receiver.example.com/andesine",
   enabled: false,
   eventTypes: ["entry.content_saved", "entry.deleted"],
@@ -262,8 +261,7 @@ events. External side effects need their own idempotency key or transactional
 outbox. A signature check alone does not prevent repeated processing.
 
 Keep deduplication keys for at least the sender's maximum supported replay period:
-workspace retention defaults to seven days Free or 30 days Pro and can be longer
-on self-hosted systems. Keeping keys indefinitely is also valid. Payloads can be
+`VERSION_RETENTION_DAYS` on the backend (30 by default). Keeping keys indefinitely is also valid. Payloads can be
 removed earlier after processing if their deduplication keys remain. Use the
 configured integration/endpoint and event ID together: two endpoints can receive
 different authorized projections of the same event. Do not deduplicate by
@@ -275,12 +273,9 @@ or restricted resources can become unavailable. Publication snapshot references
 can expire under the workspace policy; webhooks do not pin snapshots. Handle
 missing references explicitly.
 
-Each event has an `actor`: who made the change. It is a member (`memberID`), an
-API key (`keyID`), an extension (`extensionID`), or an app such as an MCP client
-(`clientID`, the `name` that the app registered, and the authorizing `memberID`).
-It is `null` for changes by Andesine itself, and for editor saves that combine
-several people's edits. App names are chosen by the app; don't use them for
-access decisions. An extension's own webhooks don't receive its changes.
+Each event has an `actor`: who made the change. It is a member (`memberID`) or an
+API key (`keyID`). It is `null` for changes by Andesine itself, and for editor
+saves that combine several people's edits.
 
 ## Rotation, replay, and recovery
 

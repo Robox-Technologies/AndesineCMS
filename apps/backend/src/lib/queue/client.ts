@@ -3,7 +3,7 @@ import { config } from "#backend/lib/config";
 import { Queue, createNodeRedisClient } from "bullmq";
 import { createClient } from "redis";
 
-const queueRedisClient = createClient({ url: config.QUEUE_REDIS_URL });
+const queueRedisClient = createClient({ url: config.REDIS_URL });
 
 queueRedisClient.on("error", (error) => {
   console.error("Background job Redis client error", { error });

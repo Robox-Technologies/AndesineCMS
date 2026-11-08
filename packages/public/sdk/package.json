@@ -1,26 +1,15 @@
 {
   "name": "@andesine/sdk",
-  "version": "0.8.0",
-  "description": "TypeScript API client for Andesine",
+  "version": "0.0.0",
+  "private": true,
+  "description": "TypeScript client for the Andesine API (Ro/Box CMS)",
   "type": "module",
   "license": "MIT",
   "sideEffects": false,
-  "files": [
-    "dist",
-    "LICENSE",
-    "README.md",
-    "CHANGELOG.md",
-    "openapi.json",
-    "WEBHOOKS.md"
-  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
-    },
-    "./streaming": {
-      "types": "./dist/streaming.d.ts",
-      "import": "./dist/streaming.js"
     },
     "./slug": {
       "types": "./dist/content-slug.d.ts",
@@ -29,22 +18,12 @@
     "./webhooks": {
       "types": "./dist/webhooks.d.ts",
       "import": "./dist/webhooks.js"
-    },
-    "./extensions": {
-      "types": "./dist/extensions.d.ts",
-      "import": "./dist/extensions.js"
     }
   },
   "scripts": {
     "build": "rolldown -c rolldown.config.ts",
     "typecheck": "tsc --noEmit && tsc -p scripts/tsconfig.json",
-    "generate": "tsx scripts/generate.ts",
-    "prepack": "turbo run lint:package --filter=@andesine/sdk",
-    "lint:package": "publint --strict"
-  },
-  "publishConfig": {
-    "access": "public",
-    "registry": "https://registry.npmjs.org/"
+    "generate": "tsx scripts/generate.ts"
   },
   "engines": {
     "node": ">=22"
@@ -53,7 +32,6 @@
     "@types/node": "^26.1.2",
     "openapi-typescript": "7.13.0",
     "prettier": "^3.9.6",
-    "publint": "0.3.24",
     "rolldown": "^1.2.2",
     "rolldown-plugin-dts": "^0.28.6",
     "tsx": "^4.23.5",
@@ -62,24 +40,8 @@
     "ajv-formats": "3.0.1"
   },
   "dependencies": {
-    "@orpc/standard-server": "1.14.14",
     "openapi-fetch": "0.17.0"
   },
   "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/vriteio/andesine.git",
-    "directory": "packages/public/sdk"
-  },
-  "homepage": "https://github.com/vriteio/andesine/tree/andesine/packages/public/sdk#readme",
-  "bugs": {
-    "url": "https://github.com/vriteio/andesine/issues"
-  },
-  "keywords": [
-    "andesine",
-    "typescript",
-    "sdk",
-    "openapi"
-  ]
+  "types": "./dist/index.d.ts"
 }

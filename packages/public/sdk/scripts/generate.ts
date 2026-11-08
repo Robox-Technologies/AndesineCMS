@@ -104,12 +104,8 @@ for (const [path, item] of Object.entries(document.paths || {})) {
       .split("\n")
       .map((line) => ` * ${line}`)
       .join("\n")}\n */\n`;
-    const streaming = Object.values(operation.responses || {}).some((response) => {
-      return "content" in response && Boolean(response.content?.["text/event-stream"]);
-    });
     const idempotent = (operation as { "x-idempotent"?: boolean })["x-idempotent"] === true;
     const definition = {
-      ...(streaming && { streaming: true }),
       ...(idempotent && { idempotent: true }),
       method,
       path,

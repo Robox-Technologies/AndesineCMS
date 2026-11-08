@@ -1,28 +1,6 @@
 /* eslint-disable max-lines */
 // Generated from openapi.json. Do not edit.
 export interface paths {
-  "/assets/search": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Search assets
-     * @description Finds workspace images by text or SHA-256 checksum. Semantic search defaults to true and uses 1 AI credit for a text query. Returns up to 50 results.
-     *
-     *     Required API key permissions: read:entries, read:collections. Write permissions also grant read access for the same resource.
-     */
-    get: operations["assets.search"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   "/assets/imports": {
     parameters: {
       query?: never;
@@ -118,7 +96,7 @@ export interface paths {
     };
     /**
      * Get credential identity
-     * @description Returns the authenticated user for OAuth or browser credentials, or the key and workspace IDs and the permissions of an API key. Does not require a workspace selection and does not count toward API usage.
+     * @description Returns the signed-in user for browser credentials, or the key and workspace IDs and the permissions of an API key. Does not require a workspace selection.
      */
     get: operations["auth.getIdentity"];
     put?: never;
@@ -323,224 +301,6 @@ export interface paths {
      *     Required API key permissions: read:entries. Write permissions also grant read access for the same resource.
      */
     get: operations["entries.list"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/extensions/self": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Get the extension
-     * @description Returns the installed extension that the token's subject names, including disabled and uninstalled extensions.
-     */
-    get: operations["extensions.getSelf"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/extensions/self/sessions/verify": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Verify a session token
-     * @description Verifies a session token from the extension frontend and returns its member. Tokens of other extensions, expired tokens, and tokens of an earlier extension generation fail with NOT_FOUND. checks evaluates collection and entry actions for the member, in collections the extension can read (restricted collections included), so the backend can authorize the member's request.
-     */
-    post: operations["extensions.verifySession"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/extensions/self/installations": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * List installations
-     * @description Lists the installations of the extension on this instance. Requires an app-level token: an extension JWT without a subject.
-     */
-    get: operations["extensions.listInstallations"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/extensions/self/deliveries/{deliveryID}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Get a delivery
-     * @description Returns the event of a delivery to one of the extension's webhooks. Disabled and uninstalled extensions can read only lifecycle deliveries.
-     */
-    get: operations["extensions.getSelfDelivery"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/extensions/self/configuration": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Get the configuration
-     * @description Returns the extension's configuration, including secret fields, and its revision. Unset fields use their defaults.
-     */
-    get: operations["extensions.getSelfConfiguration"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/extensions/self/publishable-keys": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * List managed publishable keys
-     * @description Lists the publishable keys that the extension manages. Requires the publishable-keys permission.
-     */
-    get: operations["extensions.listSelfPublishableKeys"];
-    put?: never;
-    /**
-     * Create a managed publishable key
-     * @description Creates a publishable key that the extension manages: read:publishing, and ai-answers with answers. Its collections must be readable by the extension. Members see it in API settings and can only delete it. It stops working while the extension is disabled or revoked; losing the permission or read:publishing, or uninstalling, deletes it, and losing ai-answers removes that permission. Up to 10 keys per installation. Requires the publishable-keys permission.
-     */
-    post: operations["extensions.createSelfPublishableKey"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/extensions/self/publishable-keys/{keyID}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    /**
-     * Delete a managed publishable key
-     * @description Deletes a key that the extension manages, if it exists. Requires the publishable-keys permission.
-     */
-    delete: operations["extensions.deleteSelfPublishableKey"];
-    options?: never;
-    head?: never;
-    /**
-     * Update a managed publishable key
-     * @description Changes the name, collections, origins, or AI answers of a key that the extension manages. Requires the publishable-keys permission.
-     */
-    patch: operations["extensions.updateSelfPublishableKey"];
-    trace?: never;
-  };
-  "/extensions/self/storage/entry": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Get a storage entry
-     * @description Returns an entry of the extension's storage, or NOT_FOUND.
-     */
-    get: operations["extensions.getSelfStorageEntry"];
-    /**
-     * Set a storage entry
-     * @description Creates or replaces an entry of the extension's storage. Values are JSON up to 128 KiB; the storage holds up to 10,000 entries and 10 MiB.
-     */
-    put: operations["extensions.setSelfStorageEntry"];
-    post?: never;
-    /**
-     * Delete a storage entry
-     * @description Deletes an entry of the extension's storage, if it exists.
-     */
-    delete: operations["extensions.deleteSelfStorageEntry"];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/extensions/self/storage": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * List storage entries
-     * @description Lists the extension's storage entries in key order, optionally with a key prefix. A page ends early when its values reach 192 KiB.
-     */
-    get: operations["extensions.listSelfStorageEntries"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/extensions/elements": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * List custom elements
-     * @description The custom elements that the workspace's active extensions draw in the editor, e.g. Tabs: their props, whether they have content, which child blocks their content accepts, and the elements that belong inside them. Write them in MDX as <Name prop="value">content</Name>. The editor guides edits by these rules and offers a clean-up; the API doesn't enforce them.
-     *
-     *     Required API key permissions: read:entries. Write permissions also grant read access for the same resource.
-     */
-    get: operations["extensions.listElements"];
     put?: never;
     post?: never;
     delete?: never;
@@ -1147,138 +907,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/search/current": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Search current content
-     * @description Searches current entry content by text and optional property filters. Up to 20 filters and 50 results are allowed. Semantic search is optional, uses 1 AI credit, and has a separate rate limit.
-     *
-     *     Required API key permissions: read:entries, read:collections. Write permissions also grant read access for the same resource.
-     */
-    post: operations["search.current"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/search/published": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Search published content
-     * @description Searches content published to the required channel. Up to 20 filters and 50 results are allowed. Semantic search is optional, uses 1 AI credit, and has a separate rate limit.
-     *
-     *     Required API key permissions: read:publishing. Write permissions also grant read access for the same resource.
-     */
-    post: operations["search.published"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/search/current/ask": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Ask AI about current content
-     * @description Returns a complete answer with numbered sources. Requires explicit ai-answers permission in addition to content read permissions. Accepts up to 1,000 question characters, 10 history messages of up to 4,000 characters each, and 20 property filters. Uses 3 AI credits and the Ask AI rate limit. Use a secret key on your server, or a publishable key for published content.
-     *
-     *     Required API key permissions: ai-answers, read:entries, read:collections. Write permissions also grant read access for the same resource.
-     */
-    post: operations["search.askCurrent"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/search/published/ask": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Ask AI about published content
-     * @description Returns a complete answer with numbered sources. Requires explicit ai-answers permission in addition to content read permissions. Accepts up to 1,000 question characters, 10 history messages of up to 4,000 characters each, and 20 property filters. Uses 3 AI credits and the Ask AI rate limit. Use a secret key on your server, or a publishable key for published content.
-     *
-     *     Required API key permissions: ai-answers, read:publishing. Write permissions also grant read access for the same resource.
-     */
-    post: operations["search.askPublished"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/search/current/ask/stream": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Stream an AI answer about current content
-     * @description Emits sources, textDelta, and completed events over SSE. Uses the same inputs, permissions, AI credits, and rate limit as complete answers. Stream errors use SSE error frames. Never reconnect automatically.
-     *
-     *     Required API key permissions: ai-answers, read:entries, read:collections. Write permissions also grant read access for the same resource.
-     */
-    post: operations["search.askCurrentStream"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/search/published/ask/stream": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Stream an AI answer about published content
-     * @description Emits sources, textDelta, and completed events over SSE. Uses the same inputs, permissions, AI credits, and rate limit as complete answers. Stream errors use SSE error frames. Never reconnect automatically.
-     *
-     *     Required API key permissions: ai-answers, read:publishing. Write permissions also grant read access for the same resource.
-     */
-    post: operations["search.askPublishedStream"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   "/collections/{collectionID}/schema": {
     parameters: {
       query?: never;
@@ -1566,7 +1194,7 @@ export interface paths {
     put?: never;
     /**
      * Invite a workspace member
-     * @description Creates an invitation and attempts email delivery. Check emailDelivery in the result. Requires the Pro plan and permission to delegate the selected role. Existing membership or pending invitation returns a conflict.
+     * @description Creates an invitation and returns its signed link to share with the invitee. Requires permission to delegate the selected role. Existing membership or pending invitation returns a conflict.
      *
      *     Required API key permissions: memberships. Write permissions also grant read access for the same resource.
      */
@@ -1614,35 +1242,13 @@ export interface paths {
     };
     /**
      * List invitations
-     * @description Lists pending, unexpired workspace invitations. Use pagination.nextCursor to continue. Requires the Pro plan.
+     * @description Lists pending, unexpired workspace invitations. Use pagination.nextCursor to continue.
      *
      *     Required API key permissions: memberships. Write permissions also grant read access for the same resource.
      */
     get: operations["memberships.listInvites"];
     put?: never;
     post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/memberships/invites/{id}/resend": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Resend an invitation
-     * @description Attempts email delivery again for a pending invitation. Check emailDelivery in the result. Requires the Pro plan.
-     *
-     *     Required API key permissions: memberships. Write permissions also grant read access for the same resource.
-     */
-    post: operations["memberships.resendInvite"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1661,7 +1267,7 @@ export interface paths {
     post?: never;
     /**
      * Revoke an invitation
-     * @description Revokes a pending invitation so it can no longer be accepted. Requires the Pro plan.
+     * @description Revokes a pending invitation so it can no longer be accepted.
      *
      *     Required API key permissions: memberships. Write permissions also grant read access for the same resource.
      */
@@ -1987,26 +1593,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/workspaces": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * List available workspaces
-     * @description Lists workspaces available to the OAuth user, with current role permissions and plan access. Browser sessions can list workspaces across signed-in accounts. Does not require workspace selection and does not count toward API usage.
-     */
-    get: operations["workspaces.list"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   "/entries/{entryID}/versions": {
     parameters: {
       query?: never;
@@ -2155,21 +1741,6 @@ export interface components {
                     type: "key";
                     keyID: string;
                   }
-                | {
-                    /** @constant */
-                    type: "extension";
-                    extensionID: string;
-                  }
-                | {
-                    /** @constant */
-                    type: "app";
-                    /** @description The member who authorized the app */
-                    memberID: string;
-                    /** @description OAuth client ID */
-                    clientID: string;
-                    /** @description Name that the app registered, such as an MCP client */
-                    name: string;
-                  }
               )
             | null;
           test: boolean;
@@ -2207,21 +1778,6 @@ export interface components {
                     type: "key";
                     keyID: string;
                   }
-                | {
-                    /** @constant */
-                    type: "extension";
-                    extensionID: string;
-                  }
-                | {
-                    /** @constant */
-                    type: "app";
-                    /** @description The member who authorized the app */
-                    memberID: string;
-                    /** @description OAuth client ID */
-                    clientID: string;
-                    /** @description Name that the app registered, such as an MCP client */
-                    name: string;
-                  }
               )
             | null;
           test: boolean;
@@ -2257,21 +1813,6 @@ export interface components {
                     /** @constant */
                     type: "key";
                     keyID: string;
-                  }
-                | {
-                    /** @constant */
-                    type: "extension";
-                    extensionID: string;
-                  }
-                | {
-                    /** @constant */
-                    type: "app";
-                    /** @description The member who authorized the app */
-                    memberID: string;
-                    /** @description OAuth client ID */
-                    clientID: string;
-                    /** @description Name that the app registered, such as an MCP client */
-                    name: string;
                   }
               )
             | null;
@@ -2310,21 +1851,6 @@ export interface components {
                     /** @constant */
                     type: "key";
                     keyID: string;
-                  }
-                | {
-                    /** @constant */
-                    type: "extension";
-                    extensionID: string;
-                  }
-                | {
-                    /** @constant */
-                    type: "app";
-                    /** @description The member who authorized the app */
-                    memberID: string;
-                    /** @description OAuth client ID */
-                    clientID: string;
-                    /** @description Name that the app registered, such as an MCP client */
-                    name: string;
                   }
               )
             | null;
@@ -2413,21 +1939,6 @@ export interface components {
                     type: "key";
                     keyID: string;
                   }
-                | {
-                    /** @constant */
-                    type: "extension";
-                    extensionID: string;
-                  }
-                | {
-                    /** @constant */
-                    type: "app";
-                    /** @description The member who authorized the app */
-                    memberID: string;
-                    /** @description OAuth client ID */
-                    clientID: string;
-                    /** @description Name that the app registered, such as an MCP client */
-                    name: string;
-                  }
               )
             | null;
           test: boolean;
@@ -2466,21 +1977,6 @@ export interface components {
                     type: "key";
                     keyID: string;
                   }
-                | {
-                    /** @constant */
-                    type: "extension";
-                    extensionID: string;
-                  }
-                | {
-                    /** @constant */
-                    type: "app";
-                    /** @description The member who authorized the app */
-                    memberID: string;
-                    /** @description OAuth client ID */
-                    clientID: string;
-                    /** @description Name that the app registered, such as an MCP client */
-                    name: string;
-                  }
               )
             | null;
           test: boolean;
@@ -2516,21 +2012,6 @@ export interface components {
                     /** @constant */
                     type: "key";
                     keyID: string;
-                  }
-                | {
-                    /** @constant */
-                    type: "extension";
-                    extensionID: string;
-                  }
-                | {
-                    /** @constant */
-                    type: "app";
-                    /** @description The member who authorized the app */
-                    memberID: string;
-                    /** @description OAuth client ID */
-                    clientID: string;
-                    /** @description Name that the app registered, such as an MCP client */
-                    name: string;
                   }
               )
             | null;
@@ -2568,21 +2049,6 @@ export interface components {
                     type: "key";
                     keyID: string;
                   }
-                | {
-                    /** @constant */
-                    type: "extension";
-                    extensionID: string;
-                  }
-                | {
-                    /** @constant */
-                    type: "app";
-                    /** @description The member who authorized the app */
-                    memberID: string;
-                    /** @description OAuth client ID */
-                    clientID: string;
-                    /** @description Name that the app registered, such as an MCP client */
-                    name: string;
-                  }
               )
             | null;
           test: boolean;
@@ -2618,21 +2084,6 @@ export interface components {
                     /** @constant */
                     type: "key";
                     keyID: string;
-                  }
-                | {
-                    /** @constant */
-                    type: "extension";
-                    extensionID: string;
-                  }
-                | {
-                    /** @constant */
-                    type: "app";
-                    /** @description The member who authorized the app */
-                    memberID: string;
-                    /** @description OAuth client ID */
-                    clientID: string;
-                    /** @description Name that the app registered, such as an MCP client */
-                    name: string;
                   }
               )
             | null;
@@ -2721,21 +2172,6 @@ export interface components {
                     type: "key";
                     keyID: string;
                   }
-                | {
-                    /** @constant */
-                    type: "extension";
-                    extensionID: string;
-                  }
-                | {
-                    /** @constant */
-                    type: "app";
-                    /** @description The member who authorized the app */
-                    memberID: string;
-                    /** @description OAuth client ID */
-                    clientID: string;
-                    /** @description Name that the app registered, such as an MCP client */
-                    name: string;
-                  }
               )
             | null;
           test: boolean;
@@ -2774,21 +2210,6 @@ export interface components {
                     type: "key";
                     keyID: string;
                   }
-                | {
-                    /** @constant */
-                    type: "extension";
-                    extensionID: string;
-                  }
-                | {
-                    /** @constant */
-                    type: "app";
-                    /** @description The member who authorized the app */
-                    memberID: string;
-                    /** @description OAuth client ID */
-                    clientID: string;
-                    /** @description Name that the app registered, such as an MCP client */
-                    name: string;
-                  }
               )
             | null;
           test: boolean;
@@ -2824,21 +2245,6 @@ export interface components {
                     /** @constant */
                     type: "key";
                     keyID: string;
-                  }
-                | {
-                    /** @constant */
-                    type: "extension";
-                    extensionID: string;
-                  }
-                | {
-                    /** @constant */
-                    type: "app";
-                    /** @description The member who authorized the app */
-                    memberID: string;
-                    /** @description OAuth client ID */
-                    clientID: string;
-                    /** @description Name that the app registered, such as an MCP client */
-                    name: string;
                   }
               )
             | null;
@@ -2878,21 +2284,6 @@ export interface components {
                     type: "key";
                     keyID: string;
                   }
-                | {
-                    /** @constant */
-                    type: "extension";
-                    extensionID: string;
-                  }
-                | {
-                    /** @constant */
-                    type: "app";
-                    /** @description The member who authorized the app */
-                    memberID: string;
-                    /** @description OAuth client ID */
-                    clientID: string;
-                    /** @description Name that the app registered, such as an MCP client */
-                    name: string;
-                  }
               )
             | null;
           test: boolean;
@@ -2929,21 +2320,6 @@ export interface components {
                     /** @constant */
                     type: "key";
                     keyID: string;
-                  }
-                | {
-                    /** @constant */
-                    type: "extension";
-                    extensionID: string;
-                  }
-                | {
-                    /** @constant */
-                    type: "app";
-                    /** @description The member who authorized the app */
-                    memberID: string;
-                    /** @description OAuth client ID */
-                    clientID: string;
-                    /** @description Name that the app registered, such as an MCP client */
-                    name: string;
                   }
               )
             | null;
@@ -3179,22 +2555,12 @@ export interface components {
             | "read:roles"
             | "webhooks"
             | "read:webhooks"
-            | "ai-answers"
           )[];
         }
       | {
-          /** @enum {string} */
-          type: "oauth" | "session";
+          /** @constant */
+          type: "session";
           user: components["schemas"]["UserProfile"];
-          /** @description Scopes of an MCP client's access token */
-          scopes?: string[];
-          /** @description Workspace that an MCP client's access token is for */
-          workspaceID?: string;
-          /** @description The OAuth client of the access token, with the name it registered */
-          client?: {
-            id: string;
-            name: string;
-          };
         };
     WorkspaceListItem: {
       /** @description ID of the workspace */
@@ -3207,101 +2573,10 @@ export interface components {
       userID: string;
       /** @description ID of the member's latest active entry */
       currentEntryID?: string;
-      /** @description ID of the collection with the example content */
-      exampleCollectionID?: string;
       /** @description Permissions granted to the current member */
       permissions: components["schemas"]["Permission"][];
       /** @description Whether the current member has the system admin role */
       admin: boolean;
-      /** @description Effective feature plan identifier */
-      subscriptionPlan: string;
-      /** @description Whether cloud billing is configured */
-      billingEnabled: boolean;
-    };
-    AnswerEvent:
-      | {
-          /** @constant */
-          type: "sources";
-          sources: components["schemas"]["AnswerSource"][];
-        }
-      | {
-          /** @constant */
-          type: "textDelta";
-          text: string;
-        }
-      | {
-          answer: string;
-          sources: components["schemas"]["AnswerSource"][];
-          /** @constant */
-          type: "completed";
-        };
-    PublishedAnswerEvent:
-      | {
-          /** @constant */
-          type: "sources";
-          sources: components["schemas"]["PublishedAnswerSource"][];
-        }
-      | {
-          /** @constant */
-          type: "textDelta";
-          text: string;
-        }
-      | {
-          answer: string;
-          sources: components["schemas"]["PublishedAnswerSource"][];
-          /** @constant */
-          type: "completed";
-        };
-    AnswerSource: {
-      path: string;
-      slugPath: string;
-      anchor?: string;
-      entryID: string;
-      collectionID?: string;
-      collectionPath: string[];
-      headingPath: string[];
-      title: string;
-      snippet: string;
-      properties: components["schemas"]["SearchPropertyValue"][];
-      /** Format: date-time */
-      updatedAt: string;
-      channel?: components["schemas"]["PublishingChannelCode"];
-      versionID?: string;
-      snapshotID?: string;
-      id: number;
-      relevance: number;
-    };
-    PublishedAnswerSource: {
-      path: string;
-      slugPath: string;
-      anchor?: string;
-      entryID: string;
-      collectionID?: string;
-      collectionPath: string[];
-      headingPath: string[];
-      title: string;
-      snippet: string;
-      properties: components["schemas"]["SearchPropertyValue"][];
-      /** Format: date-time */
-      updatedAt: string;
-      channel: components["schemas"]["PublishingChannelCode"];
-      versionID: string;
-      snapshotID: string;
-      id: number;
-      relevance: number;
-    };
-    Answer: {
-      answer: string;
-      sources: components["schemas"]["AnswerSource"][];
-    };
-    PublishedAnswer: {
-      answer: string;
-      sources: components["schemas"]["PublishedAnswerSource"][];
-    };
-    AnswerHistoryMessage: {
-      /** @enum {string} */
-      role: "user" | "assistant";
-      content: string;
     };
     ContentSchemaMetadata: {
       /** @description Recorded effective schema revision */
@@ -3411,11 +2686,6 @@ export interface components {
       /** @description Configured availability; does not imply permission or current service health */
       features: {
         imageStorage: boolean;
-        semanticSearch: boolean;
-        /** @description Whether AI answers are configured */
-        aiAnswers: boolean;
-        /** @description Whether streaming AI answers are configured */
-        aiAnswerStreaming: boolean;
       };
       limits: {
         maxUploadBytes: number;
@@ -3423,7 +2693,6 @@ export interface components {
         defaultPageSize: number;
         maxPageSize: number;
         maxBulkItems: number;
-        maxSearchResults: number;
       };
     };
     AssetValidationErrorData: {
@@ -3446,8 +2715,6 @@ export interface components {
       /** @description Suggested next steps. Wording can change; use error codes and structured data for program logic. */
       hints?: string[];
       missingPermissions?: string[];
-      /** @constant */
-      requiredPlan?: "pro";
       /** @description The requested action that was denied */
       action?: string;
       limitBytes?: number;
@@ -3487,8 +2754,6 @@ export interface components {
       /** @description Suggested next steps. Wording can change; use error codes and structured data for program logic. */
       hints?: string[];
       missingPermissions?: string[];
-      /** @constant */
-      requiredPlan?: "pro";
       /** @description The requested action that was denied */
       action?: string;
     };
@@ -3496,10 +2761,10 @@ export interface components {
       /** @description Suggested next steps. Wording can change; use error codes and structured data for program logic. */
       hints?: string[];
       /**
-       * @description The limit that was reached: a short-term rate limit, or a monthly API call, AI credit, or spending limit
+       * @description The limit that was reached: a short-term rate limit
        * @enum {string}
        */
-      limit?: "rate" | "api-calls" | "ai-credits" | "spending";
+      limit?: "rate";
       /** @description Minimum delay before another attempt, in seconds. Also sent in Retry-After. */
       retryAfterSeconds?: number;
     };
@@ -3565,15 +2830,12 @@ export interface components {
       | "publishing"
       | "api_keys"
       | "read:api_keys"
-      | "billing"
-      | "read:billing"
       | "restricted_collections"
       | "read:restricted_collections"
       | "memberships"
       | "roles"
       | "webhooks"
       | "read:webhooks"
-      | "extensions"
       | "workspace";
     /** @enum {string} */
     BaseRole: "admin" | "viewer";
@@ -4005,16 +3267,8 @@ export interface components {
       filename: string;
       status: components["schemas"]["AssetStatus"];
       failureReason: string | null;
-      analysis: components["schemas"]["AssetAnalysis"] | null;
       files: components["schemas"]["AssetFile"][];
     };
-    AssetAnalysis: {
-      status: components["schemas"]["AssetAnalysisStatus"];
-      description: string | null;
-      extractedText: string | null;
-    };
-    /** @enum {string} */
-    AssetAnalysisStatus: "pending" | "processing" | "ready" | "failed";
     /** @enum {string} */
     AssetStatus: "pending" | "processing" | "ready" | "failed" | "deleting";
     AssetFile: {
@@ -4032,12 +3286,11 @@ export interface components {
     AssetFileFormat: "jpeg" | "png" | "webp";
     /** @enum {string} */
     AssetVariant: "thumbnail" | "display" | "source";
-    AssetSearchResult: {
+    AssetDuplicate: {
       assetID: string;
       entryID: string;
       entryName: string;
       filename: string;
-      description: string;
       /** Format: uri */
       thumbnailURL: string;
       width: number;
@@ -4114,21 +3367,9 @@ export interface components {
       inviteID: string;
       /**
        * Format: uri
-       * @description Invite link that can be shared manually
+       * @description Signed invite link to share with the invitee
        */
       inviteLink: string;
-      /**
-       * @description Whether the invite email was sent, must be shared manually, or failed
-       * @enum {string}
-       */
-      emailDelivery: "sent" | "manual" | "failed";
-    };
-    InviteDeliveryResult: {
-      /**
-       * @description Whether the invitation email was sent, must be shared manually, or failed
-       * @enum {string}
-       */
-      emailDelivery: "sent" | "manual" | "failed";
     };
     PublishedContent: {
       id: string;
@@ -4366,52 +3607,6 @@ export interface components {
       | "greaterThanOrEqual"
       | "lessThan"
       | "lessThanOrEqual";
-    SearchPropertyValue: {
-      key: string;
-      name: string;
-      type: components["schemas"]["EntryPropertyKind"];
-      textValue?: string[];
-      numberValue?: number;
-      booleanValue?: boolean;
-      dateValue?: number;
-    };
-    PublishedSearchResult: {
-      path: string;
-      slugPath: string;
-      anchor?: string;
-      entryID: string;
-      collectionID?: string;
-      collectionPath: string[];
-      headingPath: string[];
-      title: string;
-      snippet: string;
-      properties: components["schemas"]["SearchPropertyValue"][];
-      /** Format: date-time */
-      updatedAt: string;
-      channel: components["schemas"]["PublishingChannelCode"];
-      versionID: string;
-      snapshotID: string;
-    };
-    SearchResult: {
-      path: string;
-      slugPath: string;
-      anchor?: string;
-      entryID: string;
-      collectionID?: string;
-      collectionPath: string[];
-      headingPath: string[];
-      title: string;
-      snippet: string;
-      properties: components["schemas"]["SearchPropertyValue"][];
-      /** Format: date-time */
-      updatedAt: string;
-      channel?: components["schemas"]["PublishingChannelCode"];
-      versionID?: string;
-      snapshotID?: string;
-    };
-    SearchResults: {
-      results: components["schemas"]["SearchResult"][];
-    };
   };
   responses: never;
   parameters: never;
@@ -4431,13 +3626,6 @@ export type TypeMetadataEntry = components["schemas"]["TypeMetadataEntry"];
 export type TypeMetadataTree = components["schemas"]["TypeMetadataTree"];
 export type Identity = components["schemas"]["Identity"];
 export type WorkspaceListItem = components["schemas"]["WorkspaceListItem"];
-export type AnswerEvent = components["schemas"]["AnswerEvent"];
-export type PublishedAnswerEvent = components["schemas"]["PublishedAnswerEvent"];
-export type AnswerSource = components["schemas"]["AnswerSource"];
-export type PublishedAnswerSource = components["schemas"]["PublishedAnswerSource"];
-export type Answer = components["schemas"]["Answer"];
-export type PublishedAnswer = components["schemas"]["PublishedAnswer"];
-export type AnswerHistoryMessage = components["schemas"]["AnswerHistoryMessage"];
 export type ContentSchemaMetadata = components["schemas"]["ContentSchemaMetadata"];
 export type SchemaRevision = components["schemas"]["SchemaRevision"];
 export type ContentSchemaIssue = components["schemas"]["ContentSchemaIssue"];
@@ -4505,18 +3693,15 @@ export type EntryPropertyKind = components["schemas"]["EntryPropertyKind"];
 export type EntryPropertyValue = components["schemas"]["EntryPropertyValue"];
 export type Pagination = components["schemas"]["Pagination"];
 export type Asset = components["schemas"]["Asset"];
-export type AssetAnalysis = components["schemas"]["AssetAnalysis"];
-export type AssetAnalysisStatus = components["schemas"]["AssetAnalysisStatus"];
 export type AssetStatus = components["schemas"]["AssetStatus"];
 export type AssetFile = components["schemas"]["AssetFile"];
 export type AssetFileFormat = components["schemas"]["AssetFileFormat"];
 export type AssetVariant = components["schemas"]["AssetVariant"];
-export type AssetSearchResult = components["schemas"]["AssetSearchResult"];
+export type AssetDuplicate = components["schemas"]["AssetDuplicate"];
 export type AssetUploadRegistration = components["schemas"]["AssetUploadRegistration"];
 export type Membership = components["schemas"]["Membership"];
 export type Invite = components["schemas"]["Invite"];
 export type MembershipInviteResult = components["schemas"]["MembershipInviteResult"];
-export type InviteDeliveryResult = components["schemas"]["InviteDeliveryResult"];
 export type PublishedContent = components["schemas"]["PublishedContent"];
 export type PublishedAsset = components["schemas"]["PublishedAsset"];
 export type PublishedEntry = components["schemas"]["PublishedEntry"];
@@ -4541,272 +3726,13 @@ export type NumberPropertyFilter = components["schemas"]["NumberPropertyFilter"]
 export type BooleanPropertyFilter = components["schemas"]["BooleanPropertyFilter"];
 export type DatePropertyFilter = components["schemas"]["DatePropertyFilter"];
 export type ComparisonOperator = components["schemas"]["ComparisonOperator"];
-export type SearchPropertyValue = components["schemas"]["SearchPropertyValue"];
-export type PublishedSearchResult = components["schemas"]["PublishedSearchResult"];
-export type SearchResult = components["schemas"]["SearchResult"];
-export type SearchResults = components["schemas"]["SearchResults"];
 export type $defs = Record<string, never>;
 export interface operations {
-  "assets.search": {
-    parameters: {
-      query?: {
-        /** @example mountains */
-        query?: string;
-        checksum?: string;
-        semantic?: boolean;
-        /** @example 10 */
-        limit?: number;
-      };
-      header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
-        "x-workspace-id"?: string;
-      };
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          "Cache-Control": "private, no-store";
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["AssetSearchResult"][];
-        };
-      };
-      /** @description 400 */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "BAD_REQUEST";
-                /** @constant */
-                status: 400;
-                /** @default Bad Request */
-                message: string;
-                data?: components["schemas"]["ValidationErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 401 */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "UNAUTHORIZED";
-                /** @constant */
-                status: 401;
-                /** @default Unauthorized */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 403 */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "FORBIDDEN";
-                /** @constant */
-                status: 403;
-                /** @default Forbidden */
-                message: string;
-                data?: components["schemas"]["ForbiddenErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 404 */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "NOT_FOUND";
-                /** @constant */
-                status: 404;
-                /** @default Not Found */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 409 */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "CONFLICT";
-                /** @constant */
-                status: 409;
-                /** @default Conflict */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 429 */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "TOO_MANY_REQUESTS";
-                /** @constant */
-                status: 429;
-                /** @default Too Many Requests */
-                message: string;
-                data?: components["schemas"]["RateLimitErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 500 */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "INTERNAL_SERVER_ERROR";
-                /** @constant */
-                status: 500;
-                /** @default Internal Server Error */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 503 */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "SERVICE_UNAVAILABLE";
-                /** @constant */
-                status: 503;
-                /** @default Service Unavailable */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-    };
-  };
   "assets.importURL": {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path?: never;
@@ -4845,7 +3771,7 @@ export interface operations {
                 assetID: string;
               }
             | {
-                duplicate: components["schemas"]["AssetSearchResult"];
+                duplicate: components["schemas"]["AssetDuplicate"];
               };
         };
       };
@@ -5101,7 +4027,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path?: never;
@@ -5391,7 +4317,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -5684,7 +4610,7 @@ export interface operations {
         entryID?: string;
       };
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -6179,7 +5105,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path?: never;
@@ -6426,7 +5352,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path?: never;
@@ -6849,7 +5775,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path?: never;
@@ -7132,7 +6058,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -7662,7 +6588,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -7934,7 +6860,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path?: never;
@@ -8481,7 +7407,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -8811,7 +7737,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path?: never;
@@ -9154,7 +8080,7 @@ export interface operations {
         contentFormat?: "json" | "mdx" | "blocks";
       };
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path?: never;
@@ -9487,7 +8413,7 @@ export interface operations {
         limit?: number;
       };
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path?: never;
@@ -9733,5093 +8659,11 @@ export interface operations {
       };
     };
   };
-  "extensions.getSelf": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** @description ID of the installed extension */
-            id: string;
-            /** @description Registry name */
-            name: string;
-            /** @description Active version */
-            version: string;
-            workspaceID: string;
-            /** @description The workspace's effective plan, e.g. free or pro; pro when the instance has no billing */
-            workspacePlan: string;
-            /**
-             * @description Uninstalled extensions remain readable until their last lifecycle event expires
-             * @enum {string}
-             */
-            state: "active" | "disabled" | "uninstalled";
-            /** @description Why the extension is disabled; null when it is active or uninstalled */
-            disabledReason:
-              ("manual" | "approval_required" | "configuration_required" | "revoked") | null;
-          };
-        };
-      };
-      /** @description 400 */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "BAD_REQUEST";
-                /** @constant */
-                status: 400;
-                /** @default Bad Request */
-                message: string;
-                data?: components["schemas"]["ValidationErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 401 */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "UNAUTHORIZED";
-                /** @constant */
-                status: 401;
-                /** @default Unauthorized */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 403 */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "FORBIDDEN";
-                /** @constant */
-                status: 403;
-                /** @default Forbidden */
-                message: string;
-                data?: components["schemas"]["ForbiddenErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 404 */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "NOT_FOUND";
-                /** @constant */
-                status: 404;
-                /** @default Not Found */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 409 */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "CONFLICT";
-                /** @constant */
-                status: 409;
-                /** @default Conflict */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 429 */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "TOO_MANY_REQUESTS";
-                /** @constant */
-                status: 429;
-                /** @default Too Many Requests */
-                message: string;
-                data?: components["schemas"]["RateLimitErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 500 */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "INTERNAL_SERVER_ERROR";
-                /** @constant */
-                status: 500;
-                /** @default Internal Server Error */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 503 */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "SERVICE_UNAVAILABLE";
-                /** @constant */
-                status: 503;
-                /** @default Service Unavailable */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-    };
-  };
-  "extensions.verifySession": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          token: string;
-          checks?: {
-            /** @description Collection to check; null for the top level */
-            collectionID: string | null;
-            /** @description Collection and entry actions that the member must be able to take */
-            actions: (
-              | (
-                  | "collection:read"
-                  | "collection:create-child"
-                  | "collection:update"
-                  | "collection:move"
-                  | "collection:delete"
-                  | "collection:set-restricted"
-                  | "collection:manage-restricted-access"
-                  | "collection:set-publishing"
-                  | "publishing:publish-tree"
-                  | "publishing:unpublish-tree"
-                )
-              | (
-                  | "entry:create"
-                  | "entry:read"
-                  | "entry:update"
-                  | "entry:move"
-                  | "entry:delete"
-                  | "version:read"
-                  | "version:create"
-                  | "version:update"
-                  | "version:revert"
-                  | "publishing:read"
-                  | "publishing:publish"
-                  | "publishing:unpublish"
-                )
-            )[];
-          }[];
-        };
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            workspaceID: string;
-            /** @description The workspace's effective plan, e.g. free or pro; pro when the instance has no billing */
-            workspacePlan: string;
-            /** @description The extension version the session was issued for */
-            version: string;
-            member: {
-              /** @description ID of the membership */
-              id: string;
-              /** @description ID of the user */
-              userID: string;
-              profile: {
-                id: string;
-                name?: string;
-                image?: string;
-                /** @description Only with the read:memberships permission */
-                email?: string;
-              };
-            };
-            /** @description Results of the requested checks, in their order */
-            checks: {
-              collectionID: string | null;
-              /** @description Whether the member and the extension can take every action */
-              allowed: boolean;
-              /** @description Actions that are not allowed */
-              denied: (
-                | (
-                    | "collection:read"
-                    | "collection:create-child"
-                    | "collection:update"
-                    | "collection:move"
-                    | "collection:delete"
-                    | "collection:set-restricted"
-                    | "collection:manage-restricted-access"
-                    | "collection:set-publishing"
-                    | "publishing:publish-tree"
-                    | "publishing:unpublish-tree"
-                  )
-                | (
-                    | "entry:create"
-                    | "entry:read"
-                    | "entry:update"
-                    | "entry:move"
-                    | "entry:delete"
-                    | "version:read"
-                    | "version:create"
-                    | "version:update"
-                    | "version:revert"
-                    | "publishing:read"
-                    | "publishing:publish"
-                    | "publishing:unpublish"
-                  )
-              )[];
-            }[];
-          };
-        };
-      };
-      /** @description 400 */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "BAD_REQUEST";
-                /** @constant */
-                status: 400;
-                /** @default Bad Request */
-                message: string;
-                data?: components["schemas"]["ValidationErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 401 */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "UNAUTHORIZED";
-                /** @constant */
-                status: 401;
-                /** @default Unauthorized */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 403 */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "FORBIDDEN";
-                /** @constant */
-                status: 403;
-                /** @default Forbidden */
-                message: string;
-                data?: components["schemas"]["ForbiddenErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 404 */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "NOT_FOUND";
-                /** @constant */
-                status: 404;
-                /** @default Not Found */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 409 */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "CONFLICT";
-                /** @constant */
-                status: 409;
-                /** @default Conflict */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 429 */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "TOO_MANY_REQUESTS";
-                /** @constant */
-                status: 429;
-                /** @default Too Many Requests */
-                message: string;
-                data?: components["schemas"]["RateLimitErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 500 */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "INTERNAL_SERVER_ERROR";
-                /** @constant */
-                status: 500;
-                /** @default Internal Server Error */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 503 */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "SERVICE_UNAVAILABLE";
-                /** @constant */
-                status: 503;
-                /** @default Service Unavailable */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-    };
-  };
-  "extensions.listInstallations": {
-    parameters: {
-      query?: {
-        after?: string;
-        limit?: number;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            data: {
-              id: string;
-              workspaceID: string;
-              version: string;
-              /**
-               * @description Uninstalled extensions remain readable until their last lifecycle event expires
-               * @enum {string}
-               */
-              state: "active" | "disabled" | "uninstalled";
-            }[];
-            hasMore: boolean;
-          };
-        };
-      };
-      /** @description 400 */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "BAD_REQUEST";
-                /** @constant */
-                status: 400;
-                /** @default Bad Request */
-                message: string;
-                data?: components["schemas"]["ValidationErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 401 */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "UNAUTHORIZED";
-                /** @constant */
-                status: 401;
-                /** @default Unauthorized */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 403 */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "FORBIDDEN";
-                /** @constant */
-                status: 403;
-                /** @default Forbidden */
-                message: string;
-                data?: components["schemas"]["ForbiddenErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 404 */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "NOT_FOUND";
-                /** @constant */
-                status: 404;
-                /** @default Not Found */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 409 */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "CONFLICT";
-                /** @constant */
-                status: 409;
-                /** @default Conflict */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 429 */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "TOO_MANY_REQUESTS";
-                /** @constant */
-                status: 429;
-                /** @default Too Many Requests */
-                message: string;
-                data?: components["schemas"]["RateLimitErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 500 */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "INTERNAL_SERVER_ERROR";
-                /** @constant */
-                status: 500;
-                /** @default Internal Server Error */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 503 */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "SERVICE_UNAVAILABLE";
-                /** @constant */
-                status: 503;
-                /** @default Service Unavailable */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-    };
-  };
-  "extensions.getSelfDelivery": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        deliveryID: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            deliveryID: string;
-            /** @description The event as the extension's webhook receives it */
-            event:
-              | {
-                  id: string;
-                  operationID: string;
-                  /** @constant */
-                  schemaVersion: 1;
-                  /** Format: date-time */
-                  occurredAt: string;
-                  workspaceID: string;
-                  /** @default null */
-                  actor?:
-                    | (
-                        | {
-                            /** @constant */
-                            type: "member";
-                            memberID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "key";
-                            keyID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "extension";
-                            extensionID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "app";
-                            /** @description The member who authorized the app */
-                            memberID: string;
-                            /** @description OAuth client ID */
-                            clientID: string;
-                            /** @description Name that the app registered, such as an MCP client */
-                            name: string;
-                          }
-                      )
-                    | null;
-                  test: boolean;
-                  subject: {
-                    /** @constant */
-                    kind: "entry";
-                    id: string;
-                  };
-                  /** @constant */
-                  type: "entry.created";
-                  data: {
-                    name: string;
-                    collectionID: string | null;
-                    contentHash?: string;
-                  };
-                }
-              | {
-                  id: string;
-                  operationID: string;
-                  /** @constant */
-                  schemaVersion: 1;
-                  /** Format: date-time */
-                  occurredAt: string;
-                  workspaceID: string;
-                  /** @default null */
-                  actor?:
-                    | (
-                        | {
-                            /** @constant */
-                            type: "member";
-                            memberID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "key";
-                            keyID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "extension";
-                            extensionID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "app";
-                            /** @description The member who authorized the app */
-                            memberID: string;
-                            /** @description OAuth client ID */
-                            clientID: string;
-                            /** @description Name that the app registered, such as an MCP client */
-                            name: string;
-                          }
-                      )
-                    | null;
-                  test: boolean;
-                  subject: {
-                    /** @constant */
-                    kind: "entry";
-                    id: string;
-                  };
-                  /** @constant */
-                  type: "entry.updated";
-                  data: {
-                    collectionID: string | null;
-                    changedFields: "name"[];
-                  };
-                }
-              | {
-                  id: string;
-                  operationID: string;
-                  /** @constant */
-                  schemaVersion: 1;
-                  /** Format: date-time */
-                  occurredAt: string;
-                  workspaceID: string;
-                  /** @default null */
-                  actor?:
-                    | (
-                        | {
-                            /** @constant */
-                            type: "member";
-                            memberID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "key";
-                            keyID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "extension";
-                            extensionID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "app";
-                            /** @description The member who authorized the app */
-                            memberID: string;
-                            /** @description OAuth client ID */
-                            clientID: string;
-                            /** @description Name that the app registered, such as an MCP client */
-                            name: string;
-                          }
-                      )
-                    | null;
-                  test: boolean;
-                  subject: {
-                    /** @constant */
-                    kind: "entry";
-                    id: string;
-                  };
-                  /** @constant */
-                  type: "entry.content_saved";
-                  data: {
-                    collectionID: string | null;
-                    contentHash: string;
-                    /** Format: date-time */
-                    savedAt: string;
-                  };
-                }
-              | {
-                  id: string;
-                  operationID: string;
-                  /** @constant */
-                  schemaVersion: 1;
-                  /** Format: date-time */
-                  occurredAt: string;
-                  workspaceID: string;
-                  /** @default null */
-                  actor?:
-                    | (
-                        | {
-                            /** @constant */
-                            type: "member";
-                            memberID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "key";
-                            keyID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "extension";
-                            extensionID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "app";
-                            /** @description The member who authorized the app */
-                            memberID: string;
-                            /** @description OAuth client ID */
-                            clientID: string;
-                            /** @description Name that the app registered, such as an MCP client */
-                            name: string;
-                          }
-                      )
-                    | null;
-                  test: boolean;
-                  subject: {
-                    /** @constant */
-                    kind: "entry";
-                    id: string;
-                  };
-                  /** @constant */
-                  type: "entry.moved";
-                  data:
-                    | {
-                        /** @constant */
-                        scopeTransition: "within";
-                        /** @enum {string} */
-                        reason: "direct" | "ancestor_moved" | "reordered";
-                        from: {
-                          /** @constant */
-                          visibility: "visible";
-                          /** @description Null means the workspace root, never a hidden parent */
-                          parentID: string | null;
-                          order?: string;
-                        };
-                        to: {
-                          /** @constant */
-                          visibility: "visible";
-                          /** @description Null means the workspace root, never a hidden parent */
-                          parentID: string | null;
-                          order?: string;
-                        };
-                      }
-                    | {
-                        /** @constant */
-                        scopeTransition: "entered";
-                        /** @enum {string} */
-                        reason: "direct" | "ancestor_moved" | "reordered";
-                        from: {
-                          /** @constant */
-                          visibility: "hidden";
-                        };
-                        to: {
-                          /** @constant */
-                          visibility: "visible";
-                          /** @description Null means the workspace root, never a hidden parent */
-                          parentID: string | null;
-                          order?: string;
-                        };
-                      }
-                    | {
-                        /** @constant */
-                        scopeTransition: "left";
-                        /** @enum {string} */
-                        reason: "direct" | "ancestor_moved" | "reordered";
-                        from: {
-                          /** @constant */
-                          visibility: "visible";
-                          /** @description Null means the workspace root, never a hidden parent */
-                          parentID: string | null;
-                          order?: string;
-                        };
-                        to: {
-                          /** @constant */
-                          visibility: "hidden";
-                        };
-                      };
-                }
-              | {
-                  id: string;
-                  operationID: string;
-                  /** @constant */
-                  schemaVersion: 1;
-                  /** Format: date-time */
-                  occurredAt: string;
-                  workspaceID: string;
-                  /** @default null */
-                  actor?:
-                    | (
-                        | {
-                            /** @constant */
-                            type: "member";
-                            memberID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "key";
-                            keyID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "extension";
-                            extensionID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "app";
-                            /** @description The member who authorized the app */
-                            memberID: string;
-                            /** @description OAuth client ID */
-                            clientID: string;
-                            /** @description Name that the app registered, such as an MCP client */
-                            name: string;
-                          }
-                      )
-                    | null;
-                  test: boolean;
-                  subject: {
-                    /** @constant */
-                    kind: "entry";
-                    id: string;
-                  };
-                  /** @constant */
-                  type: "entry.deleted";
-                  data: {
-                    name: string;
-                    collectionID: string | null;
-                    /** Format: date-time */
-                    deletedAt: string;
-                  };
-                }
-              | {
-                  id: string;
-                  operationID: string;
-                  /** @constant */
-                  schemaVersion: 1;
-                  /** Format: date-time */
-                  occurredAt: string;
-                  workspaceID: string;
-                  /** @default null */
-                  actor?:
-                    | (
-                        | {
-                            /** @constant */
-                            type: "member";
-                            memberID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "key";
-                            keyID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "extension";
-                            extensionID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "app";
-                            /** @description The member who authorized the app */
-                            memberID: string;
-                            /** @description OAuth client ID */
-                            clientID: string;
-                            /** @description Name that the app registered, such as an MCP client */
-                            name: string;
-                          }
-                      )
-                    | null;
-                  test: boolean;
-                  subject: {
-                    /** @constant */
-                    kind: "entry";
-                    id: string;
-                  };
-                  /** @constant */
-                  type: "entry.restored";
-                  data: {
-                    name: string;
-                    collectionID: string | null;
-                  };
-                }
-              | {
-                  id: string;
-                  operationID: string;
-                  /** @constant */
-                  schemaVersion: 1;
-                  /** Format: date-time */
-                  occurredAt: string;
-                  workspaceID: string;
-                  /** @default null */
-                  actor?:
-                    | (
-                        | {
-                            /** @constant */
-                            type: "member";
-                            memberID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "key";
-                            keyID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "extension";
-                            extensionID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "app";
-                            /** @description The member who authorized the app */
-                            memberID: string;
-                            /** @description OAuth client ID */
-                            clientID: string;
-                            /** @description Name that the app registered, such as an MCP client */
-                            name: string;
-                          }
-                      )
-                    | null;
-                  test: boolean;
-                  subject: {
-                    /** @constant */
-                    kind: "collection";
-                    id: string;
-                  };
-                  /** @constant */
-                  type: "collection.created";
-                  data: {
-                    name: string;
-                    parentID: string | null;
-                  };
-                }
-              | {
-                  id: string;
-                  operationID: string;
-                  /** @constant */
-                  schemaVersion: 1;
-                  /** Format: date-time */
-                  occurredAt: string;
-                  workspaceID: string;
-                  /** @default null */
-                  actor?:
-                    | (
-                        | {
-                            /** @constant */
-                            type: "member";
-                            memberID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "key";
-                            keyID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "extension";
-                            extensionID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "app";
-                            /** @description The member who authorized the app */
-                            memberID: string;
-                            /** @description OAuth client ID */
-                            clientID: string;
-                            /** @description Name that the app registered, such as an MCP client */
-                            name: string;
-                          }
-                      )
-                    | null;
-                  test: boolean;
-                  subject: {
-                    /** @constant */
-                    kind: "collection";
-                    id: string;
-                  };
-                  /** @constant */
-                  type: "collection.updated";
-                  data: {
-                    parentID: string | null;
-                    changedFields: ("name" | "restricted" | "publishingEnabled")[];
-                  };
-                }
-              | {
-                  id: string;
-                  operationID: string;
-                  /** @constant */
-                  schemaVersion: 1;
-                  /** Format: date-time */
-                  occurredAt: string;
-                  workspaceID: string;
-                  /** @default null */
-                  actor?:
-                    | (
-                        | {
-                            /** @constant */
-                            type: "member";
-                            memberID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "key";
-                            keyID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "extension";
-                            extensionID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "app";
-                            /** @description The member who authorized the app */
-                            memberID: string;
-                            /** @description OAuth client ID */
-                            clientID: string;
-                            /** @description Name that the app registered, such as an MCP client */
-                            name: string;
-                          }
-                      )
-                    | null;
-                  test: boolean;
-                  subject: {
-                    /** @constant */
-                    kind: "collection";
-                    id: string;
-                  };
-                  /** @constant */
-                  type: "collection.moved";
-                  data:
-                    | {
-                        /** @constant */
-                        scopeTransition: "within";
-                        /** @enum {string} */
-                        reason: "direct" | "ancestor_moved" | "reordered";
-                        from: {
-                          /** @constant */
-                          visibility: "visible";
-                          /** @description Null means the workspace root, never a hidden parent */
-                          parentID: string | null;
-                          order?: string;
-                        };
-                        to: {
-                          /** @constant */
-                          visibility: "visible";
-                          /** @description Null means the workspace root, never a hidden parent */
-                          parentID: string | null;
-                          order?: string;
-                        };
-                      }
-                    | {
-                        /** @constant */
-                        scopeTransition: "entered";
-                        /** @enum {string} */
-                        reason: "direct" | "ancestor_moved" | "reordered";
-                        from: {
-                          /** @constant */
-                          visibility: "hidden";
-                        };
-                        to: {
-                          /** @constant */
-                          visibility: "visible";
-                          /** @description Null means the workspace root, never a hidden parent */
-                          parentID: string | null;
-                          order?: string;
-                        };
-                      }
-                    | {
-                        /** @constant */
-                        scopeTransition: "left";
-                        /** @enum {string} */
-                        reason: "direct" | "ancestor_moved" | "reordered";
-                        from: {
-                          /** @constant */
-                          visibility: "visible";
-                          /** @description Null means the workspace root, never a hidden parent */
-                          parentID: string | null;
-                          order?: string;
-                        };
-                        to: {
-                          /** @constant */
-                          visibility: "hidden";
-                        };
-                      };
-                }
-              | {
-                  id: string;
-                  operationID: string;
-                  /** @constant */
-                  schemaVersion: 1;
-                  /** Format: date-time */
-                  occurredAt: string;
-                  workspaceID: string;
-                  /** @default null */
-                  actor?:
-                    | (
-                        | {
-                            /** @constant */
-                            type: "member";
-                            memberID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "key";
-                            keyID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "extension";
-                            extensionID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "app";
-                            /** @description The member who authorized the app */
-                            memberID: string;
-                            /** @description OAuth client ID */
-                            clientID: string;
-                            /** @description Name that the app registered, such as an MCP client */
-                            name: string;
-                          }
-                      )
-                    | null;
-                  test: boolean;
-                  subject: {
-                    /** @constant */
-                    kind: "collection";
-                    id: string;
-                  };
-                  /** @constant */
-                  type: "collection.deleted";
-                  data: {
-                    name: string;
-                    parentID: string | null;
-                    /** Format: date-time */
-                    deletedAt: string;
-                  };
-                }
-              | {
-                  id: string;
-                  operationID: string;
-                  /** @constant */
-                  schemaVersion: 1;
-                  /** Format: date-time */
-                  occurredAt: string;
-                  workspaceID: string;
-                  /** @default null */
-                  actor?:
-                    | (
-                        | {
-                            /** @constant */
-                            type: "member";
-                            memberID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "key";
-                            keyID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "extension";
-                            extensionID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "app";
-                            /** @description The member who authorized the app */
-                            memberID: string;
-                            /** @description OAuth client ID */
-                            clientID: string;
-                            /** @description Name that the app registered, such as an MCP client */
-                            name: string;
-                          }
-                      )
-                    | null;
-                  test: boolean;
-                  subject: {
-                    /** @constant */
-                    kind: "collection";
-                    id: string;
-                  };
-                  /** @constant */
-                  type: "collection.restored";
-                  data: {
-                    name: string;
-                    parentID: string | null;
-                  };
-                }
-              | {
-                  id: string;
-                  operationID: string;
-                  /** @constant */
-                  schemaVersion: 1;
-                  /** Format: date-time */
-                  occurredAt: string;
-                  workspaceID: string;
-                  /** @default null */
-                  actor?:
-                    | (
-                        | {
-                            /** @constant */
-                            type: "member";
-                            memberID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "key";
-                            keyID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "extension";
-                            extensionID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "app";
-                            /** @description The member who authorized the app */
-                            memberID: string;
-                            /** @description OAuth client ID */
-                            clientID: string;
-                            /** @description Name that the app registered, such as an MCP client */
-                            name: string;
-                          }
-                      )
-                    | null;
-                  test: boolean;
-                  subject: {
-                    /** @constant */
-                    kind: "channel";
-                    code: string;
-                  };
-                  /** @constant */
-                  type: "publishing.channel_advanced";
-                  data: {
-                    previousSnapshotID: string;
-                    snapshotID: string;
-                    /** @enum {string} */
-                    reason: "publish" | "unpublish";
-                  };
-                }
-              | {
-                  id: string;
-                  operationID: string;
-                  /** @constant */
-                  schemaVersion: 1;
-                  /** Format: date-time */
-                  occurredAt: string;
-                  workspaceID: string;
-                  /** @default null */
-                  actor?:
-                    | (
-                        | {
-                            /** @constant */
-                            type: "member";
-                            memberID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "key";
-                            keyID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "extension";
-                            extensionID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "app";
-                            /** @description The member who authorized the app */
-                            memberID: string;
-                            /** @description OAuth client ID */
-                            clientID: string;
-                            /** @description Name that the app registered, such as an MCP client */
-                            name: string;
-                          }
-                      )
-                    | null;
-                  test: boolean;
-                  subject: {
-                    /** @constant */
-                    kind: "channel";
-                    code: string;
-                  };
-                  /** @constant */
-                  type: "publishing.channel_created";
-                  data: {
-                    name: string;
-                    builtIn: boolean;
-                    snapshotID: string;
-                  };
-                }
-              | {
-                  id: string;
-                  operationID: string;
-                  /** @constant */
-                  schemaVersion: 1;
-                  /** Format: date-time */
-                  occurredAt: string;
-                  workspaceID: string;
-                  /** @default null */
-                  actor?:
-                    | (
-                        | {
-                            /** @constant */
-                            type: "member";
-                            memberID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "key";
-                            keyID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "extension";
-                            extensionID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "app";
-                            /** @description The member who authorized the app */
-                            memberID: string;
-                            /** @description OAuth client ID */
-                            clientID: string;
-                            /** @description Name that the app registered, such as an MCP client */
-                            name: string;
-                          }
-                      )
-                    | null;
-                  test: boolean;
-                  subject: {
-                    /** @constant */
-                    kind: "channel";
-                    code: string;
-                  };
-                  /** @constant */
-                  type: "publishing.channel_deleted";
-                  data: {
-                    name: string;
-                    snapshotID: string;
-                  };
-                }
-              | {
-                  id: string;
-                  operationID: string;
-                  /** @constant */
-                  schemaVersion: 1;
-                  /** Format: date-time */
-                  occurredAt: string;
-                  workspaceID: string;
-                  /** @default null */
-                  actor?:
-                    | (
-                        | {
-                            /** @constant */
-                            type: "member";
-                            memberID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "key";
-                            keyID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "extension";
-                            extensionID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "app";
-                            /** @description The member who authorized the app */
-                            memberID: string;
-                            /** @description OAuth client ID */
-                            clientID: string;
-                            /** @description Name that the app registered, such as an MCP client */
-                            name: string;
-                          }
-                      )
-                    | null;
-                  test: boolean;
-                  subject: {
-                    /** @constant */
-                    kind: "extension";
-                    id: string;
-                  };
-                  /** @constant */
-                  type: "extension.installed";
-                  data: {
-                    version: string;
-                  };
-                }
-              | {
-                  id: string;
-                  operationID: string;
-                  /** @constant */
-                  schemaVersion: 1;
-                  /** Format: date-time */
-                  occurredAt: string;
-                  workspaceID: string;
-                  /** @default null */
-                  actor?:
-                    | (
-                        | {
-                            /** @constant */
-                            type: "member";
-                            memberID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "key";
-                            keyID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "extension";
-                            extensionID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "app";
-                            /** @description The member who authorized the app */
-                            memberID: string;
-                            /** @description OAuth client ID */
-                            clientID: string;
-                            /** @description Name that the app registered, such as an MCP client */
-                            name: string;
-                          }
-                      )
-                    | null;
-                  test: boolean;
-                  subject: {
-                    /** @constant */
-                    kind: "extension";
-                    id: string;
-                  };
-                  /** @constant */
-                  type: "extension.enabled";
-                  data: {
-                    version: string;
-                  };
-                }
-              | {
-                  id: string;
-                  operationID: string;
-                  /** @constant */
-                  schemaVersion: 1;
-                  /** Format: date-time */
-                  occurredAt: string;
-                  workspaceID: string;
-                  /** @default null */
-                  actor?:
-                    | (
-                        | {
-                            /** @constant */
-                            type: "member";
-                            memberID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "key";
-                            keyID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "extension";
-                            extensionID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "app";
-                            /** @description The member who authorized the app */
-                            memberID: string;
-                            /** @description OAuth client ID */
-                            clientID: string;
-                            /** @description Name that the app registered, such as an MCP client */
-                            name: string;
-                          }
-                      )
-                    | null;
-                  test: boolean;
-                  subject: {
-                    /** @constant */
-                    kind: "extension";
-                    id: string;
-                  };
-                  /** @constant */
-                  type: "extension.disabled";
-                  data: {
-                    version: string;
-                    /** @enum {string} */
-                    reason: "manual" | "approval_required" | "configuration_required" | "revoked";
-                  };
-                }
-              | {
-                  id: string;
-                  operationID: string;
-                  /** @constant */
-                  schemaVersion: 1;
-                  /** Format: date-time */
-                  occurredAt: string;
-                  workspaceID: string;
-                  /** @default null */
-                  actor?:
-                    | (
-                        | {
-                            /** @constant */
-                            type: "member";
-                            memberID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "key";
-                            keyID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "extension";
-                            extensionID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "app";
-                            /** @description The member who authorized the app */
-                            memberID: string;
-                            /** @description OAuth client ID */
-                            clientID: string;
-                            /** @description Name that the app registered, such as an MCP client */
-                            name: string;
-                          }
-                      )
-                    | null;
-                  test: boolean;
-                  subject: {
-                    /** @constant */
-                    kind: "extension";
-                    id: string;
-                  };
-                  /** @constant */
-                  type: "extension.updated";
-                  data: {
-                    version: string;
-                    previousVersion: string;
-                  };
-                }
-              | {
-                  id: string;
-                  operationID: string;
-                  /** @constant */
-                  schemaVersion: 1;
-                  /** Format: date-time */
-                  occurredAt: string;
-                  workspaceID: string;
-                  /** @default null */
-                  actor?:
-                    | (
-                        | {
-                            /** @constant */
-                            type: "member";
-                            memberID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "key";
-                            keyID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "extension";
-                            extensionID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "app";
-                            /** @description The member who authorized the app */
-                            memberID: string;
-                            /** @description OAuth client ID */
-                            clientID: string;
-                            /** @description Name that the app registered, such as an MCP client */
-                            name: string;
-                          }
-                      )
-                    | null;
-                  test: boolean;
-                  subject: {
-                    /** @constant */
-                    kind: "extension";
-                    id: string;
-                  };
-                  /** @constant */
-                  type: "extension.configured";
-                  data: {
-                    version: string;
-                    /** @description Keys only, never values */
-                    changedFields: string[];
-                  };
-                }
-              | {
-                  id: string;
-                  operationID: string;
-                  /** @constant */
-                  schemaVersion: 1;
-                  /** Format: date-time */
-                  occurredAt: string;
-                  workspaceID: string;
-                  /** @default null */
-                  actor?:
-                    | (
-                        | {
-                            /** @constant */
-                            type: "member";
-                            memberID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "key";
-                            keyID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "extension";
-                            extensionID: string;
-                          }
-                        | {
-                            /** @constant */
-                            type: "app";
-                            /** @description The member who authorized the app */
-                            memberID: string;
-                            /** @description OAuth client ID */
-                            clientID: string;
-                            /** @description Name that the app registered, such as an MCP client */
-                            name: string;
-                          }
-                      )
-                    | null;
-                  test: boolean;
-                  subject: {
-                    /** @constant */
-                    kind: "extension";
-                    id: string;
-                  };
-                  /** @constant */
-                  type: "extension.uninstalled";
-                  data: {
-                    version: string;
-                  };
-                };
-          };
-        };
-      };
-      /** @description 400 */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "BAD_REQUEST";
-                /** @constant */
-                status: 400;
-                /** @default Bad Request */
-                message: string;
-                data?: components["schemas"]["ValidationErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 401 */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "UNAUTHORIZED";
-                /** @constant */
-                status: 401;
-                /** @default Unauthorized */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 403 */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "FORBIDDEN";
-                /** @constant */
-                status: 403;
-                /** @default Forbidden */
-                message: string;
-                data?: components["schemas"]["ForbiddenErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 404 */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "NOT_FOUND";
-                /** @constant */
-                status: 404;
-                /** @default Not Found */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 409 */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "CONFLICT";
-                /** @constant */
-                status: 409;
-                /** @default Conflict */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 429 */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "TOO_MANY_REQUESTS";
-                /** @constant */
-                status: 429;
-                /** @default Too Many Requests */
-                message: string;
-                data?: components["schemas"]["RateLimitErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 500 */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "INTERNAL_SERVER_ERROR";
-                /** @constant */
-                status: 500;
-                /** @default Internal Server Error */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 503 */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "SERVICE_UNAVAILABLE";
-                /** @constant */
-                status: 503;
-                /** @default Service Unavailable */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-    };
-  };
-  "extensions.getSelfConfiguration": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** @description All values, including secret fields */
-            values: {
-              [key: string]:
-                | string
-                | number
-                | boolean
-                | null
-                | (
-                    | string
-                    | number
-                    | boolean
-                    | null
-                    | (unknown | null)[]
-                    | {
-                        [key: string]: unknown;
-                      }
-                  )[]
-                | {
-                    [key: string]:
-                      | string
-                      | number
-                      | boolean
-                      | null
-                      | (unknown | null)[]
-                      | {
-                          [key: string]: unknown;
-                        };
-                  };
-            };
-            revision: number;
-          };
-        };
-      };
-      /** @description 400 */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "BAD_REQUEST";
-                /** @constant */
-                status: 400;
-                /** @default Bad Request */
-                message: string;
-                data?: components["schemas"]["ValidationErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 401 */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "UNAUTHORIZED";
-                /** @constant */
-                status: 401;
-                /** @default Unauthorized */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 403 */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "FORBIDDEN";
-                /** @constant */
-                status: 403;
-                /** @default Forbidden */
-                message: string;
-                data?: components["schemas"]["ForbiddenErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 404 */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "NOT_FOUND";
-                /** @constant */
-                status: 404;
-                /** @default Not Found */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 409 */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "CONFLICT";
-                /** @constant */
-                status: 409;
-                /** @default Conflict */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 429 */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "TOO_MANY_REQUESTS";
-                /** @constant */
-                status: 429;
-                /** @default Too Many Requests */
-                message: string;
-                data?: components["schemas"]["RateLimitErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 500 */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "INTERNAL_SERVER_ERROR";
-                /** @constant */
-                status: 500;
-                /** @default Internal Server Error */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 503 */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "SERVICE_UNAVAILABLE";
-                /** @constant */
-                status: 503;
-                /** @default Service Unavailable */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-    };
-  };
-  "extensions.listSelfPublishableKeys": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            data: {
-              /** @description The ID of the API key */
-              id: string;
-              /** @description The name for the API key */
-              name: string;
-              /** @description The permissions of the API key */
-              permissions: (
-                | "entries"
-                | "read:entries"
-                | "versions"
-                | "read:versions"
-                | "publishing"
-                | "read:publishing"
-                | "collections"
-                | "read:collections"
-                | "memberships"
-                | "read:memberships"
-                | "roles"
-                | "read:roles"
-                | "webhooks"
-                | "read:webhooks"
-                | "ai-answers"
-              )[];
-              /** @description Publishable keys: the collections, with their descendants, that the key can read; none for all */
-              collectionIDs: string[];
-              /** @description Publishable keys: the browser origins that can use the key, with localhost */
-              allowedOrigins: string[];
-              /**
-               * Format: date-time
-               * @description The creation date
-               */
-              createdAt: string;
-              /**
-               * Format: date-time
-               * @description The last update date
-               */
-              updatedAt: string;
-              /** @description The raw key, which is public */
-              value: string;
-            }[];
-          };
-        };
-      };
-      /** @description 400 */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "BAD_REQUEST";
-                /** @constant */
-                status: 400;
-                /** @default Bad Request */
-                message: string;
-                data?: components["schemas"]["ValidationErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 401 */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "UNAUTHORIZED";
-                /** @constant */
-                status: 401;
-                /** @default Unauthorized */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 403 */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "FORBIDDEN";
-                /** @constant */
-                status: 403;
-                /** @default Forbidden */
-                message: string;
-                data?: components["schemas"]["ForbiddenErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 404 */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "NOT_FOUND";
-                /** @constant */
-                status: 404;
-                /** @default Not Found */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 409 */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "CONFLICT";
-                /** @constant */
-                status: 409;
-                /** @default Conflict */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 429 */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "TOO_MANY_REQUESTS";
-                /** @constant */
-                status: 429;
-                /** @default Too Many Requests */
-                message: string;
-                data?: components["schemas"]["RateLimitErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 500 */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "INTERNAL_SERVER_ERROR";
-                /** @constant */
-                status: 500;
-                /** @default Internal Server Error */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 503 */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "SERVICE_UNAVAILABLE";
-                /** @constant */
-                status: 503;
-                /** @default Service Unavailable */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-    };
-  };
-  "extensions.createSelfPublishableKey": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          /** @description A name shown in API settings */
-          name: string;
-          /** @description Collections, with their descendants, that the key can read */
-          collectionIDs: string[];
-          /** @description Browser origins that can use the key, besides localhost */
-          allowedOrigins: string[];
-          /**
-           * @description Whether the key can ask for AI answers; needs the extension's ai-answers permission
-           * @default false
-           */
-          answers?: boolean;
-        };
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** @description The ID of the API key */
-            id: string;
-            /** @description The name for the API key */
-            name: string;
-            /** @description The permissions of the API key */
-            permissions: (
-              | "entries"
-              | "read:entries"
-              | "versions"
-              | "read:versions"
-              | "publishing"
-              | "read:publishing"
-              | "collections"
-              | "read:collections"
-              | "memberships"
-              | "read:memberships"
-              | "roles"
-              | "read:roles"
-              | "webhooks"
-              | "read:webhooks"
-              | "ai-answers"
-            )[];
-            /** @description Publishable keys: the collections, with their descendants, that the key can read; none for all */
-            collectionIDs: string[];
-            /** @description Publishable keys: the browser origins that can use the key, with localhost */
-            allowedOrigins: string[];
-            /**
-             * Format: date-time
-             * @description The creation date
-             */
-            createdAt: string;
-            /**
-             * Format: date-time
-             * @description The last update date
-             */
-            updatedAt: string;
-            /** @description The raw key, which is public */
-            value: string;
-          };
-        };
-      };
-      /** @description 400 */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "BAD_REQUEST";
-                /** @constant */
-                status: 400;
-                /** @default Bad Request */
-                message: string;
-                data?: components["schemas"]["ValidationErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 401 */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "UNAUTHORIZED";
-                /** @constant */
-                status: 401;
-                /** @default Unauthorized */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 403 */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "FORBIDDEN";
-                /** @constant */
-                status: 403;
-                /** @default Forbidden */
-                message: string;
-                data?: components["schemas"]["ForbiddenErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 404 */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "NOT_FOUND";
-                /** @constant */
-                status: 404;
-                /** @default Not Found */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 409 */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "CONFLICT";
-                /** @constant */
-                status: 409;
-                /** @default Conflict */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 429 */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "TOO_MANY_REQUESTS";
-                /** @constant */
-                status: 429;
-                /** @default Too Many Requests */
-                message: string;
-                data?: components["schemas"]["RateLimitErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 500 */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "INTERNAL_SERVER_ERROR";
-                /** @constant */
-                status: 500;
-                /** @default Internal Server Error */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 503 */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "SERVICE_UNAVAILABLE";
-                /** @constant */
-                status: 503;
-                /** @default Service Unavailable */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-    };
-  };
-  "extensions.deleteSelfPublishableKey": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        keyID: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            deleted: boolean;
-          };
-        };
-      };
-      /** @description 400 */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "BAD_REQUEST";
-                /** @constant */
-                status: 400;
-                /** @default Bad Request */
-                message: string;
-                data?: components["schemas"]["ValidationErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 401 */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "UNAUTHORIZED";
-                /** @constant */
-                status: 401;
-                /** @default Unauthorized */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 403 */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "FORBIDDEN";
-                /** @constant */
-                status: 403;
-                /** @default Forbidden */
-                message: string;
-                data?: components["schemas"]["ForbiddenErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 404 */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "NOT_FOUND";
-                /** @constant */
-                status: 404;
-                /** @default Not Found */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 409 */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "CONFLICT";
-                /** @constant */
-                status: 409;
-                /** @default Conflict */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 429 */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "TOO_MANY_REQUESTS";
-                /** @constant */
-                status: 429;
-                /** @default Too Many Requests */
-                message: string;
-                data?: components["schemas"]["RateLimitErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 500 */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "INTERNAL_SERVER_ERROR";
-                /** @constant */
-                status: 500;
-                /** @default Internal Server Error */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 503 */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "SERVICE_UNAVAILABLE";
-                /** @constant */
-                status: 503;
-                /** @default Service Unavailable */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-    };
-  };
-  "extensions.updateSelfPublishableKey": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        keyID: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: {
-      content: {
-        "application/json": {
-          /** @description A name shown in API settings */
-          name?: string;
-          /** @description Collections, with their descendants, that the key can read */
-          collectionIDs?: string[];
-          /** @description Browser origins that can use the key, besides localhost */
-          allowedOrigins?: string[];
-          /** @description Whether the key can ask for AI answers; needs the extension's ai-answers permission */
-          answers?: boolean;
-        };
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** @description The ID of the API key */
-            id: string;
-            /** @description The name for the API key */
-            name: string;
-            /** @description The permissions of the API key */
-            permissions: (
-              | "entries"
-              | "read:entries"
-              | "versions"
-              | "read:versions"
-              | "publishing"
-              | "read:publishing"
-              | "collections"
-              | "read:collections"
-              | "memberships"
-              | "read:memberships"
-              | "roles"
-              | "read:roles"
-              | "webhooks"
-              | "read:webhooks"
-              | "ai-answers"
-            )[];
-            /** @description Publishable keys: the collections, with their descendants, that the key can read; none for all */
-            collectionIDs: string[];
-            /** @description Publishable keys: the browser origins that can use the key, with localhost */
-            allowedOrigins: string[];
-            /**
-             * Format: date-time
-             * @description The creation date
-             */
-            createdAt: string;
-            /**
-             * Format: date-time
-             * @description The last update date
-             */
-            updatedAt: string;
-            /** @description The raw key, which is public */
-            value: string;
-          };
-        };
-      };
-      /** @description 400 */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "BAD_REQUEST";
-                /** @constant */
-                status: 400;
-                /** @default Bad Request */
-                message: string;
-                data?: components["schemas"]["ValidationErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 401 */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "UNAUTHORIZED";
-                /** @constant */
-                status: 401;
-                /** @default Unauthorized */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 403 */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "FORBIDDEN";
-                /** @constant */
-                status: 403;
-                /** @default Forbidden */
-                message: string;
-                data?: components["schemas"]["ForbiddenErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 404 */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "NOT_FOUND";
-                /** @constant */
-                status: 404;
-                /** @default Not Found */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 409 */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "CONFLICT";
-                /** @constant */
-                status: 409;
-                /** @default Conflict */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 429 */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "TOO_MANY_REQUESTS";
-                /** @constant */
-                status: 429;
-                /** @default Too Many Requests */
-                message: string;
-                data?: components["schemas"]["RateLimitErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 500 */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "INTERNAL_SERVER_ERROR";
-                /** @constant */
-                status: 500;
-                /** @default Internal Server Error */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 503 */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "SERVICE_UNAVAILABLE";
-                /** @constant */
-                status: 503;
-                /** @default Service Unavailable */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-    };
-  };
-  "extensions.getSelfStorageEntry": {
-    parameters: {
-      query: {
-        key: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            key: string;
-            value:
-              | string
-              | number
-              | boolean
-              | null
-              | (
-                  | string
-                  | number
-                  | boolean
-                  | null
-                  | (unknown | null)[]
-                  | {
-                      [key: string]: unknown;
-                    }
-                )[]
-              | {
-                  [key: string]:
-                    | string
-                    | number
-                    | boolean
-                    | null
-                    | (unknown | null)[]
-                    | {
-                        [key: string]: unknown;
-                      };
-                };
-            /** Format: date-time */
-            updatedAt: string;
-          };
-        };
-      };
-      /** @description 400 */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "BAD_REQUEST";
-                /** @constant */
-                status: 400;
-                /** @default Bad Request */
-                message: string;
-                data?: components["schemas"]["ValidationErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 401 */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "UNAUTHORIZED";
-                /** @constant */
-                status: 401;
-                /** @default Unauthorized */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 403 */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "FORBIDDEN";
-                /** @constant */
-                status: 403;
-                /** @default Forbidden */
-                message: string;
-                data?: components["schemas"]["ForbiddenErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 404 */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "NOT_FOUND";
-                /** @constant */
-                status: 404;
-                /** @default Not Found */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 409 */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "CONFLICT";
-                /** @constant */
-                status: 409;
-                /** @default Conflict */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 429 */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "TOO_MANY_REQUESTS";
-                /** @constant */
-                status: 429;
-                /** @default Too Many Requests */
-                message: string;
-                data?: components["schemas"]["RateLimitErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 500 */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "INTERNAL_SERVER_ERROR";
-                /** @constant */
-                status: 500;
-                /** @default Internal Server Error */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 503 */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "SERVICE_UNAVAILABLE";
-                /** @constant */
-                status: 503;
-                /** @default Service Unavailable */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-    };
-  };
-  "extensions.setSelfStorageEntry": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          key: string;
-          value:
-            | string
-            | number
-            | boolean
-            | null
-            | (
-                | string
-                | number
-                | boolean
-                | null
-                | unknown[]
-                | {
-                    [key: string]: unknown;
-                  }
-              )[]
-            | {
-                [key: string]:
-                  | string
-                  | number
-                  | boolean
-                  | null
-                  | unknown[]
-                  | {
-                      [key: string]: unknown;
-                    };
-              };
-        };
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            key: string;
-            /** Format: date-time */
-            updatedAt: string;
-          };
-        };
-      };
-      /** @description 400 */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "BAD_REQUEST";
-                /** @constant */
-                status: 400;
-                /** @default Bad Request */
-                message: string;
-                data?: components["schemas"]["ValidationErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 401 */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "UNAUTHORIZED";
-                /** @constant */
-                status: 401;
-                /** @default Unauthorized */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 403 */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "FORBIDDEN";
-                /** @constant */
-                status: 403;
-                /** @default Forbidden */
-                message: string;
-                data?: components["schemas"]["ForbiddenErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 404 */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "NOT_FOUND";
-                /** @constant */
-                status: 404;
-                /** @default Not Found */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 409 */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "CONFLICT";
-                /** @constant */
-                status: 409;
-                /** @default Conflict */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 429 */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "TOO_MANY_REQUESTS";
-                /** @constant */
-                status: 429;
-                /** @default Too Many Requests */
-                message: string;
-                data?: components["schemas"]["RateLimitErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 500 */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "INTERNAL_SERVER_ERROR";
-                /** @constant */
-                status: 500;
-                /** @default Internal Server Error */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 503 */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "SERVICE_UNAVAILABLE";
-                /** @constant */
-                status: 503;
-                /** @default Service Unavailable */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-    };
-  };
-  "extensions.deleteSelfStorageEntry": {
-    parameters: {
-      query: {
-        key: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            deleted: boolean;
-          };
-        };
-      };
-      /** @description 400 */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "BAD_REQUEST";
-                /** @constant */
-                status: 400;
-                /** @default Bad Request */
-                message: string;
-                data?: components["schemas"]["ValidationErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 401 */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "UNAUTHORIZED";
-                /** @constant */
-                status: 401;
-                /** @default Unauthorized */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 403 */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "FORBIDDEN";
-                /** @constant */
-                status: 403;
-                /** @default Forbidden */
-                message: string;
-                data?: components["schemas"]["ForbiddenErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 404 */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "NOT_FOUND";
-                /** @constant */
-                status: 404;
-                /** @default Not Found */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 409 */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "CONFLICT";
-                /** @constant */
-                status: 409;
-                /** @default Conflict */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 429 */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "TOO_MANY_REQUESTS";
-                /** @constant */
-                status: 429;
-                /** @default Too Many Requests */
-                message: string;
-                data?: components["schemas"]["RateLimitErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 500 */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "INTERNAL_SERVER_ERROR";
-                /** @constant */
-                status: 500;
-                /** @default Internal Server Error */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 503 */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "SERVICE_UNAVAILABLE";
-                /** @constant */
-                status: 503;
-                /** @default Service Unavailable */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-    };
-  };
-  "extensions.listSelfStorageEntries": {
-    parameters: {
-      query?: {
-        prefix?: string;
-        after?: string;
-        limit?: number;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            data: {
-              key: string;
-              value:
-                | string
-                | number
-                | boolean
-                | null
-                | (
-                    | string
-                    | number
-                    | boolean
-                    | null
-                    | (unknown | null)[]
-                    | {
-                        [key: string]: unknown;
-                      }
-                  )[]
-                | {
-                    [key: string]:
-                      | string
-                      | number
-                      | boolean
-                      | null
-                      | (unknown | null)[]
-                      | {
-                          [key: string]: unknown;
-                        };
-                  };
-              /** Format: date-time */
-              updatedAt: string;
-            }[];
-            hasMore: boolean;
-          };
-        };
-      };
-      /** @description 400 */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "BAD_REQUEST";
-                /** @constant */
-                status: 400;
-                /** @default Bad Request */
-                message: string;
-                data?: components["schemas"]["ValidationErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 401 */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "UNAUTHORIZED";
-                /** @constant */
-                status: 401;
-                /** @default Unauthorized */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 403 */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "FORBIDDEN";
-                /** @constant */
-                status: 403;
-                /** @default Forbidden */
-                message: string;
-                data?: components["schemas"]["ForbiddenErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 404 */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "NOT_FOUND";
-                /** @constant */
-                status: 404;
-                /** @default Not Found */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 409 */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "CONFLICT";
-                /** @constant */
-                status: 409;
-                /** @default Conflict */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 429 */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "TOO_MANY_REQUESTS";
-                /** @constant */
-                status: 429;
-                /** @default Too Many Requests */
-                message: string;
-                data?: components["schemas"]["RateLimitErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 500 */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "INTERNAL_SERVER_ERROR";
-                /** @constant */
-                status: 500;
-                /** @default Internal Server Error */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 503 */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "SERVICE_UNAVAILABLE";
-                /** @constant */
-                status: 503;
-                /** @default Service Unavailable */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-    };
-  };
-  "extensions.listElements": {
-    parameters: {
-      query?: never;
-      header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
-        "x-workspace-id"?: string;
-      };
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            element: string;
-            name: string;
-            description?: string;
-            /** @description False for an element without content, written as <Name /> */
-            content: boolean;
-            /** @description The direct child blocks that its content accepts; without it, any blocks */
-            accepts?: {
-              elements?: string[];
-              blocks?: string[];
-            };
-            /** @description The direct child blocks that its content doesn't accept, even if `accepts` lists them */
-            rejects?: {
-              elements?: string[];
-              blocks?: string[];
-            };
-            /** @description The props, with their defaults, which a new element gets */
-            props?: (
-              | {
-                  name: string;
-                  title?: string;
-                  description?: string;
-                  /** @constant */
-                  type: "string";
-                  enum?: string[];
-                  /** @enum {string} */
-                  control?: "input" | "textarea" | "icon" | "link" | "select" | "toggle";
-                  placeholder?: string;
-                  minLength?: number;
-                  maxLength?: number;
-                  default?: string;
-                }
-              | {
-                  name: string;
-                  title?: string;
-                  description?: string;
-                  /** @enum {string} */
-                  type: "number" | "integer";
-                  minimum?: number;
-                  maximum?: number;
-                  default?: number;
-                }
-              | {
-                  name: string;
-                  title?: string;
-                  description?: string;
-                  /** @constant */
-                  type: "boolean";
-                  default?: boolean;
-                }
-            )[];
-            /** @description The extension that renders it, e.g. andesine/pages */
-            extension: string;
-            /** @description Elements that belong inside this one, e.g. Tab in Tabs */
-            children: {
-              element: string;
-              name?: string;
-              description?: string;
-              /** @description False for an element without content, written as <Name /> */
-              content: boolean;
-              /** @description The direct child blocks that its content accepts; without it, any blocks */
-              accepts?: {
-                elements?: string[];
-                blocks?: string[];
-              };
-              /** @description The direct child blocks that its content doesn't accept, even if `accepts` lists them */
-              rejects?: {
-                elements?: string[];
-                blocks?: string[];
-              };
-              /** @description The props, with their defaults, which a new element gets */
-              props?: (
-                | {
-                    name: string;
-                    title?: string;
-                    description?: string;
-                    /** @constant */
-                    type: "string";
-                    enum?: string[];
-                    /** @enum {string} */
-                    control?: "input" | "textarea" | "icon" | "link" | "select" | "toggle";
-                    placeholder?: string;
-                    minLength?: number;
-                    maxLength?: number;
-                    default?: string;
-                  }
-                | {
-                    name: string;
-                    title?: string;
-                    description?: string;
-                    /** @enum {string} */
-                    type: "number" | "integer";
-                    minimum?: number;
-                    maximum?: number;
-                    default?: number;
-                  }
-                | {
-                    name: string;
-                    title?: string;
-                    description?: string;
-                    /** @constant */
-                    type: "boolean";
-                    default?: boolean;
-                  }
-              )[];
-            }[];
-          }[];
-        };
-      };
-      /** @description 400 */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "BAD_REQUEST";
-                /** @constant */
-                status: 400;
-                /** @default Bad Request */
-                message: string;
-                data?: components["schemas"]["ValidationErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 401 */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "UNAUTHORIZED";
-                /** @constant */
-                status: 401;
-                /** @default Unauthorized */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 403 */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "FORBIDDEN";
-                /** @constant */
-                status: 403;
-                /** @default Forbidden */
-                message: string;
-                data?: components["schemas"]["ForbiddenErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 404 */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "NOT_FOUND";
-                /** @constant */
-                status: 404;
-                /** @default Not Found */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 409 */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "CONFLICT";
-                /** @constant */
-                status: 409;
-                /** @default Conflict */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 429 */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "TOO_MANY_REQUESTS";
-                /** @constant */
-                status: 429;
-                /** @default Too Many Requests */
-                message: string;
-                data?: components["schemas"]["RateLimitErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 500 */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "INTERNAL_SERVER_ERROR";
-                /** @constant */
-                status: 500;
-                /** @default Internal Server Error */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 503 */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "SERVICE_UNAVAILABLE";
-                /** @constant */
-                status: 503;
-                /** @default Service Unavailable */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-    };
-  };
   "collections.create": {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path?: never;
@@ -15122,7 +8966,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path?: never;
@@ -15405,7 +9249,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -15720,7 +9564,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -15992,7 +9836,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -16326,7 +10170,7 @@ export interface operations {
         collectionSlugPath?: string;
       };
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path?: never;
@@ -16581,7 +10425,7 @@ export interface operations {
         limit?: number;
       };
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path?: never;
@@ -16841,7 +10685,7 @@ export interface operations {
         snapshotID?: string;
       };
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path?: never;
@@ -17107,7 +10951,7 @@ export interface operations {
         filters?: components["schemas"]["PropertyFilter"][];
       };
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path?: never;
@@ -17381,7 +11225,7 @@ export interface operations {
         snapshotID?: string;
       };
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path?: never;
@@ -17907,7 +11751,7 @@ export interface operations {
         contentFormat?: "json" | "mdx";
       };
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path?: never;
@@ -18195,7 +12039,7 @@ export interface operations {
         snapshotID?: string;
       };
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path?: never;
@@ -18456,7 +12300,7 @@ export interface operations {
         limit?: number;
       };
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path?: never;
@@ -18706,7 +12550,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path?: never;
@@ -18992,7 +12836,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -19241,7 +13085,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -19537,7 +13381,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -19792,7 +13636,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path?: never;
@@ -20051,7 +13895,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path?: never;
@@ -20307,7 +14151,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -20568,7 +14412,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -20833,7 +14677,7 @@ export interface operations {
         createdBefore?: string;
       };
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -21085,7 +14929,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -21351,7 +15195,7 @@ export interface operations {
         limit?: number;
       };
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -21607,7 +15451,7 @@ export interface operations {
         limit?: number;
       };
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -21861,7 +15705,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -22117,7 +15961,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -22375,7 +16219,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path?: never;
@@ -22622,7 +16466,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path?: never;
@@ -22908,7 +16752,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -23194,7 +17038,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -23440,1667 +17284,11 @@ export interface operations {
       };
     };
   };
-  "search.current": {
-    parameters: {
-      query?: never;
-      header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
-        "x-workspace-id"?: string;
-      };
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        /**
-         * @example {
-         *       "query": "installation",
-         *       "limit": 10
-         *     }
-         */
-        "application/json": {
-          query: string;
-          collectionID?: string;
-          /** @description Decoded content path, such as /Docs/Page or coll_ID/Page. Names are case-sensitive. Do not URL-encode names before passing them to the SDK. */
-          collectionPath?: string;
-          /** @description Decoded derived slug path, such as /docs/getting-started or coll_ID/getting-started. Use the returned slugPath without URL encoding. */
-          collectionSlugPath?: string;
-          /** @default [] */
-          filters?: components["schemas"]["PropertyFilter"][];
-          /** @default 20 */
-          limit?: number;
-          /**
-           * @description Whether to combine keyword and vector search
-           * @default false
-           */
-          semantic?: boolean;
-        };
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["SearchResults"];
-        };
-      };
-      /** @description 400 */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "BAD_REQUEST";
-                /** @constant */
-                status: 400;
-                /** @default Bad Request */
-                message: string;
-                data?: components["schemas"]["ValidationErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 401 */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "UNAUTHORIZED";
-                /** @constant */
-                status: 401;
-                /** @default Unauthorized */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 403 */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "FORBIDDEN";
-                /** @constant */
-                status: 403;
-                /** @default Forbidden */
-                message: string;
-                data?: components["schemas"]["ForbiddenErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 404 */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "NOT_FOUND";
-                /** @constant */
-                status: 404;
-                /** @default Not Found */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 409 */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "CONFLICT";
-                /** @constant */
-                status: 409;
-                /** @default Conflict */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 429 */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "TOO_MANY_REQUESTS";
-                /** @constant */
-                status: 429;
-                /** @default Too Many Requests */
-                message: string;
-                data?: components["schemas"]["RateLimitErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 500 */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "INTERNAL_SERVER_ERROR";
-                /** @constant */
-                status: 500;
-                /** @default Internal Server Error */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 503 */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "SERVICE_UNAVAILABLE";
-                /** @constant */
-                status: 503;
-                /** @default Service Unavailable */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-    };
-  };
-  "search.published": {
-    parameters: {
-      query?: never;
-      header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
-        "x-workspace-id"?: string;
-      };
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        /**
-         * @example {
-         *       "query": "installation",
-         *       "channel": "published",
-         *       "limit": 10
-         *     }
-         */
-        "application/json": {
-          query: string;
-          collectionID?: string;
-          /** @description Decoded content path, such as /Docs/Page or coll_ID/Page. Names are case-sensitive. Do not URL-encode names before passing them to the SDK. */
-          collectionPath?: string;
-          /** @description Decoded derived slug path, such as /docs/getting-started or coll_ID/getting-started. Use the returned slugPath without URL encoding. */
-          collectionSlugPath?: string;
-          /** @default [] */
-          filters?: components["schemas"]["PropertyFilter"][];
-          /** @default 20 */
-          limit?: number;
-          /**
-           * @description Whether to combine keyword and vector search
-           * @default false
-           */
-          semantic?: boolean;
-          /** @description Publishing channel to search */
-          channel: string;
-        };
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            results: components["schemas"]["PublishedSearchResult"][];
-          };
-        };
-      };
-      /** @description 400 */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "BAD_REQUEST";
-                /** @constant */
-                status: 400;
-                /** @default Bad Request */
-                message: string;
-                data?: components["schemas"]["ValidationErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 401 */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "UNAUTHORIZED";
-                /** @constant */
-                status: 401;
-                /** @default Unauthorized */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 403 */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "FORBIDDEN";
-                /** @constant */
-                status: 403;
-                /** @default Forbidden */
-                message: string;
-                data?: components["schemas"]["ForbiddenErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 404 */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "NOT_FOUND";
-                /** @constant */
-                status: 404;
-                /** @default Not Found */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 409 */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "CONFLICT";
-                /** @constant */
-                status: 409;
-                /** @default Conflict */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 429 */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "TOO_MANY_REQUESTS";
-                /** @constant */
-                status: 429;
-                /** @default Too Many Requests */
-                message: string;
-                data?: components["schemas"]["RateLimitErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 500 */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "INTERNAL_SERVER_ERROR";
-                /** @constant */
-                status: 500;
-                /** @default Internal Server Error */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 503 */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "SERVICE_UNAVAILABLE";
-                /** @constant */
-                status: 503;
-                /** @default Service Unavailable */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-    };
-  };
-  "search.askCurrent": {
-    parameters: {
-      query?: never;
-      header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
-        "x-workspace-id"?: string;
-      };
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        /**
-         * @example {
-         *       "question": "How do I install Andesine?"
-         *     }
-         */
-        "application/json": {
-          question: string;
-          collectionID?: string;
-          /** @description Decoded content path, such as /Docs/Page or coll_ID/Page. Names are case-sensitive. Do not URL-encode names before passing them to the SDK. */
-          collectionPath?: string;
-          /** @description Decoded derived slug path, such as /docs/getting-started or coll_ID/getting-started. Use the returned slugPath without URL encoding. */
-          collectionSlugPath?: string;
-          /** @default [] */
-          filters?: components["schemas"]["PropertyFilter"][];
-          /** @default [] */
-          history?: components["schemas"]["AnswerHistoryMessage"][];
-        };
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["Answer"];
-        };
-      };
-      /** @description 400 */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "BAD_REQUEST";
-                /** @constant */
-                status: 400;
-                /** @default Bad Request */
-                message: string;
-                data?: components["schemas"]["ValidationErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 401 */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "UNAUTHORIZED";
-                /** @constant */
-                status: 401;
-                /** @default Unauthorized */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 403 */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "FORBIDDEN";
-                /** @constant */
-                status: 403;
-                /** @default Forbidden */
-                message: string;
-                data?: components["schemas"]["ForbiddenErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 404 */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "NOT_FOUND";
-                /** @constant */
-                status: 404;
-                /** @default Not Found */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 409 */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "CONFLICT";
-                /** @constant */
-                status: 409;
-                /** @default Conflict */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 429 */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "TOO_MANY_REQUESTS";
-                /** @constant */
-                status: 429;
-                /** @default Too Many Requests */
-                message: string;
-                data?: components["schemas"]["RateLimitErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 500 */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "INTERNAL_SERVER_ERROR";
-                /** @constant */
-                status: 500;
-                /** @default Internal Server Error */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 503 */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "SERVICE_UNAVAILABLE";
-                /** @constant */
-                status: 503;
-                /** @default Service Unavailable */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-    };
-  };
-  "search.askPublished": {
-    parameters: {
-      query?: never;
-      header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
-        "x-workspace-id"?: string;
-      };
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        /**
-         * @example {
-         *       "question": "How do I install Andesine?",
-         *       "channel": "published"
-         *     }
-         */
-        "application/json": {
-          question: string;
-          collectionID?: string;
-          /** @description Decoded content path, such as /Docs/Page or coll_ID/Page. Names are case-sensitive. Do not URL-encode names before passing them to the SDK. */
-          collectionPath?: string;
-          /** @description Decoded derived slug path, such as /docs/getting-started or coll_ID/getting-started. Use the returned slugPath without URL encoding. */
-          collectionSlugPath?: string;
-          /** @default [] */
-          filters?: components["schemas"]["PropertyFilter"][];
-          /** @default [] */
-          history?: components["schemas"]["AnswerHistoryMessage"][];
-          /** @description Publishing channel to search */
-          channel: string;
-        };
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["PublishedAnswer"];
-        };
-      };
-      /** @description 400 */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "BAD_REQUEST";
-                /** @constant */
-                status: 400;
-                /** @default Bad Request */
-                message: string;
-                data?: components["schemas"]["ValidationErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 401 */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "UNAUTHORIZED";
-                /** @constant */
-                status: 401;
-                /** @default Unauthorized */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 403 */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "FORBIDDEN";
-                /** @constant */
-                status: 403;
-                /** @default Forbidden */
-                message: string;
-                data?: components["schemas"]["ForbiddenErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 404 */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "NOT_FOUND";
-                /** @constant */
-                status: 404;
-                /** @default Not Found */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 409 */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "CONFLICT";
-                /** @constant */
-                status: 409;
-                /** @default Conflict */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 429 */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "TOO_MANY_REQUESTS";
-                /** @constant */
-                status: 429;
-                /** @default Too Many Requests */
-                message: string;
-                data?: components["schemas"]["RateLimitErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 500 */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "INTERNAL_SERVER_ERROR";
-                /** @constant */
-                status: 500;
-                /** @default Internal Server Error */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 503 */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "SERVICE_UNAVAILABLE";
-                /** @constant */
-                status: 503;
-                /** @default Service Unavailable */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-    };
-  };
-  "search.askCurrentStream": {
-    parameters: {
-      query?: never;
-      header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
-        "x-workspace-id"?: string;
-      };
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          question: string;
-          collectionID?: string;
-          /** @description Decoded content path, such as /Docs/Page or coll_ID/Page. Names are case-sensitive. Do not URL-encode names before passing them to the SDK. */
-          collectionPath?: string;
-          /** @description Decoded derived slug path, such as /docs/getting-started or coll_ID/getting-started. Use the returned slugPath without URL encoding. */
-          collectionSlugPath?: string;
-          /** @default [] */
-          filters?: components["schemas"]["PropertyFilter"][];
-          /** @default [] */
-          history?: components["schemas"]["AnswerHistoryMessage"][];
-        };
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "text/event-stream":
-            | {
-                /** @constant */
-                event: "message";
-                data: components["schemas"]["AnswerEvent"];
-                id?: string;
-                retry?: number;
-              }
-            | {
-                /** @constant */
-                event: "done";
-                data?: unknown;
-                id?: string;
-                retry?: number;
-              }
-            | {
-                /** @constant */
-                event: "error";
-                data?: unknown;
-                id?: string;
-                retry?: number;
-              };
-        };
-      };
-      /** @description 400 */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "BAD_REQUEST";
-                /** @constant */
-                status: 400;
-                /** @default Bad Request */
-                message: string;
-                data?: components["schemas"]["ValidationErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 401 */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "UNAUTHORIZED";
-                /** @constant */
-                status: 401;
-                /** @default Unauthorized */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 403 */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "FORBIDDEN";
-                /** @constant */
-                status: 403;
-                /** @default Forbidden */
-                message: string;
-                data?: components["schemas"]["ForbiddenErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 404 */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "NOT_FOUND";
-                /** @constant */
-                status: 404;
-                /** @default Not Found */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 409 */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "CONFLICT";
-                /** @constant */
-                status: 409;
-                /** @default Conflict */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 429 */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "TOO_MANY_REQUESTS";
-                /** @constant */
-                status: 429;
-                /** @default Too Many Requests */
-                message: string;
-                data?: components["schemas"]["RateLimitErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 500 */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "INTERNAL_SERVER_ERROR";
-                /** @constant */
-                status: 500;
-                /** @default Internal Server Error */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 503 */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "SERVICE_UNAVAILABLE";
-                /** @constant */
-                status: 503;
-                /** @default Service Unavailable */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-    };
-  };
-  "search.askPublishedStream": {
-    parameters: {
-      query?: never;
-      header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
-        "x-workspace-id"?: string;
-      };
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          question: string;
-          collectionID?: string;
-          /** @description Decoded content path, such as /Docs/Page or coll_ID/Page. Names are case-sensitive. Do not URL-encode names before passing them to the SDK. */
-          collectionPath?: string;
-          /** @description Decoded derived slug path, such as /docs/getting-started or coll_ID/getting-started. Use the returned slugPath without URL encoding. */
-          collectionSlugPath?: string;
-          /** @default [] */
-          filters?: components["schemas"]["PropertyFilter"][];
-          /** @default [] */
-          history?: components["schemas"]["AnswerHistoryMessage"][];
-          /** @description Publishing channel to search */
-          channel: string;
-        };
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "text/event-stream":
-            | {
-                /** @constant */
-                event: "message";
-                data: components["schemas"]["PublishedAnswerEvent"];
-                id?: string;
-                retry?: number;
-              }
-            | {
-                /** @constant */
-                event: "done";
-                data?: unknown;
-                id?: string;
-                retry?: number;
-              }
-            | {
-                /** @constant */
-                event: "error";
-                data?: unknown;
-                id?: string;
-                retry?: number;
-              };
-        };
-      };
-      /** @description 400 */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "BAD_REQUEST";
-                /** @constant */
-                status: 400;
-                /** @default Bad Request */
-                message: string;
-                data?: components["schemas"]["ValidationErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 401 */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "UNAUTHORIZED";
-                /** @constant */
-                status: 401;
-                /** @default Unauthorized */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 403 */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "FORBIDDEN";
-                /** @constant */
-                status: 403;
-                /** @default Forbidden */
-                message: string;
-                data?: components["schemas"]["ForbiddenErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 404 */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "NOT_FOUND";
-                /** @constant */
-                status: 404;
-                /** @default Not Found */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 409 */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "CONFLICT";
-                /** @constant */
-                status: 409;
-                /** @default Conflict */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 429 */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "TOO_MANY_REQUESTS";
-                /** @constant */
-                status: 429;
-                /** @default Too Many Requests */
-                message: string;
-                data?: components["schemas"]["RateLimitErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 500 */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "INTERNAL_SERVER_ERROR";
-                /** @constant */
-                status: 500;
-                /** @default Internal Server Error */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 503 */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "SERVICE_UNAVAILABLE";
-                /** @constant */
-                status: 503;
-                /** @default Service Unavailable */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-    };
-  };
   "schemas.create": {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -25372,7 +17560,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -25663,7 +17851,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -25918,7 +18106,7 @@ export interface operations {
         collectionSlugPath?: string;
       };
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path?: never;
@@ -26165,7 +18353,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -26496,7 +18684,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -26827,7 +19015,7 @@ export interface operations {
         limit?: number;
       };
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -27080,7 +19268,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -27330,7 +19518,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -27584,7 +19772,7 @@ export interface operations {
         limit?: number;
       };
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -27837,7 +20025,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -28087,7 +20275,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -28371,7 +20559,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -28663,7 +20851,7 @@ export interface operations {
         limit?: number;
       };
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path?: never;
@@ -28913,7 +21101,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path?: never;
@@ -29200,7 +21388,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -29450,7 +21638,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -29715,7 +21903,7 @@ export interface operations {
         limit?: number;
       };
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path?: never;
@@ -29961,261 +22149,11 @@ export interface operations {
       };
     };
   };
-  "memberships.resendInvite": {
-    parameters: {
-      query?: never;
-      header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
-        "x-workspace-id"?: string;
-      };
-      path: {
-        /** @example inv_example */
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["InviteDeliveryResult"];
-        };
-      };
-      /** @description 400 */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "BAD_REQUEST";
-                /** @constant */
-                status: 400;
-                /** @default Bad Request */
-                message: string;
-                data?: components["schemas"]["ValidationErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 401 */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "UNAUTHORIZED";
-                /** @constant */
-                status: 401;
-                /** @default Unauthorized */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 403 */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "FORBIDDEN";
-                /** @constant */
-                status: 403;
-                /** @default Forbidden */
-                message: string;
-                data?: components["schemas"]["ForbiddenErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 404 */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "NOT_FOUND";
-                /** @constant */
-                status: 404;
-                /** @default Not Found */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 409 */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "CONFLICT";
-                /** @constant */
-                status: 409;
-                /** @default Conflict */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 429 */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "TOO_MANY_REQUESTS";
-                /** @constant */
-                status: 429;
-                /** @default Too Many Requests */
-                message: string;
-                data?: components["schemas"]["RateLimitErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 500 */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "INTERNAL_SERVER_ERROR";
-                /** @constant */
-                status: 500;
-                /** @default Internal Server Error */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 503 */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "SERVICE_UNAVAILABLE";
-                /** @constant */
-                status: 503;
-                /** @default Service Unavailable */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-    };
-  };
   "memberships.revokeInvite": {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -30465,7 +22403,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -30767,7 +22705,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -31067,7 +23005,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -31356,7 +23294,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path?: never;
@@ -31660,7 +23598,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path?: never;
@@ -31962,7 +23900,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path?: never;
@@ -32253,7 +24191,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -32555,7 +24493,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -32847,7 +24785,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path?: never;
@@ -33151,7 +25089,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path?: never;
@@ -33442,7 +25380,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path?: never;
@@ -33790,7 +25728,7 @@ export interface operations {
         snapshotID?: string;
       };
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -34062,7 +26000,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -34315,7 +26253,7 @@ export interface operations {
         includeAssignmentCount?: boolean;
       };
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path?: never;
@@ -34562,7 +26500,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path?: never;
@@ -34848,7 +26786,7 @@ export interface operations {
         collectionSlugPath?: string;
       };
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -35098,7 +27036,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -35360,7 +27298,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -35636,250 +27574,6 @@ export interface operations {
       };
     };
   };
-  "workspaces.list": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["WorkspaceListItem"][];
-        };
-      };
-      /** @description 400 */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "BAD_REQUEST";
-                /** @constant */
-                status: 400;
-                /** @default Bad Request */
-                message: string;
-                data?: components["schemas"]["ValidationErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 401 */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "UNAUTHORIZED";
-                /** @constant */
-                status: 401;
-                /** @default Unauthorized */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 403 */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "FORBIDDEN";
-                /** @constant */
-                status: 403;
-                /** @default Forbidden */
-                message: string;
-                data?: components["schemas"]["ForbiddenErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 404 */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "NOT_FOUND";
-                /** @constant */
-                status: 404;
-                /** @default Not Found */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 409 */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "CONFLICT";
-                /** @constant */
-                status: 409;
-                /** @default Conflict */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 429 */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "TOO_MANY_REQUESTS";
-                /** @constant */
-                status: 429;
-                /** @default Too Many Requests */
-                message: string;
-                data?: components["schemas"]["RateLimitErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 500 */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "INTERNAL_SERVER_ERROR";
-                /** @constant */
-                status: 500;
-                /** @default Internal Server Error */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-      /** @description 503 */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json":
-            | {
-                /** @constant */
-                defined: true;
-                /** @constant */
-                code: "SERVICE_UNAVAILABLE";
-                /** @constant */
-                status: 503;
-                /** @default Service Unavailable */
-                message: string;
-                data?: components["schemas"]["ErrorData"];
-              }
-            | {
-                /** @constant */
-                defined: false;
-                code: string;
-                status: number;
-                message: string;
-                data?: unknown;
-              };
-        };
-      };
-    };
-  };
   "versions.list": {
     parameters: {
       query?: {
@@ -35888,7 +27582,7 @@ export interface operations {
         limit?: number;
       };
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -36141,7 +27835,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -36536,7 +28230,7 @@ export interface operations {
         contentFormat?: "json" | "mdx";
       };
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -36869,7 +28563,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -37131,7 +28825,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path: {
@@ -37425,7 +29119,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path?: never;
@@ -37728,7 +29422,7 @@ export interface operations {
     parameters: {
       query?: never;
       header?: {
-        /** @description Required for OAuth: ID of the workspace to access. API keys use their own workspace. */
+        /** @description ID of the workspace to access. API keys use their own workspace. */
         "x-workspace-id"?: string;
       };
       path?: never;

@@ -14,7 +14,7 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix && prettier --write .",
     "openapi:export": "turbo run openapi:export --filter=@andesine/backend",
-    "api:generate": "turbo run generate:api --filter=andesine",
+    "api:generate": "pnpm --filter @andesine/backend openapi:export && pnpm --filter @andesine/sdk generate",
     "typecheck": "turbo run typecheck",
     "db:generate": "turbo run db:generate --filter=@andesine/backend",
     "db:migrate": "turbo run db:migrate --filter=@andesine/backend",

@@ -27,13 +27,7 @@ const channelSubjectType = z.strictObject({
 const webhookActorType = z
   .discriminatedUnion("type", [
     z.strictObject({ type: z.literal("member"), memberID: publicID("ms") }),
-    z.strictObject({ type: z.literal("key"), keyID: publicID("adn") }),
-    z.strictObject({
-      type: z.literal("app"),
-      memberID: publicID("ms").describe("The member who authorized the app"),
-      clientID: z.string().min(1).max(2048).describe("OAuth client ID"),
-      name: z.string().max(200).describe("Name that the app registered, such as an MCP client")
-    })
+    z.strictObject({ type: z.literal("key"), keyID: publicID("adn") })
   ])
   .describe("Who made the change; null for changes by Andesine itself");
 const envelopeType = z.strictObject({

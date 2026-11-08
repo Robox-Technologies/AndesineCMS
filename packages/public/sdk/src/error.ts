@@ -51,45 +51,4 @@ class AndesineAPIError extends Error {
   }
 }
 
-/** An API error frame received after SSE headers. status is the frame status, not HTTP 200. */
-class AndesineStreamError extends AndesineAPIError {
-  override readonly status: number;
-  /**
-   * @param response - Original SSE response; response.status retains its actual HTTP status.
-   * @param body - Parsed error frame. Its numeric status overrides the HTTP status on this error.
-   */
-  constructor(response: Response, body: unknown) {
-    super(response, body);
-    this.name = "AndesineStreamError";
-    this.status =
-      body && typeof body === "object" && "status" in body && typeof body.status === "number"
-        ? body.status
-        : response.status;
-  }
-}
-
-/** A local invalid/incomplete stream failure. It does not invent an API error or HTTP status. */
-class AndesineStreamProtocolError extends Error {
-  readonly code: "INVALID_STREAM" | "INCOMPLETE_STREAM";
-  readonly response: Response;
-
-  /**
-   * @param code - INVALID_STREAM for malformed events; INCOMPLETE_STREAM for missing completion.
-   * @param response - Original SSE response for inspection.
-   * @param message - Description of the protocol failure.
-   * @param options - Optional underlying cause.
-   */
-  constructor(
-    code: "INVALID_STREAM" | "INCOMPLETE_STREAM",
-    response: Response,
-    message: string,
-    options?: ErrorOptions
-  ) {
-    super(message, options);
-    this.name = "AndesineStreamProtocolError";
-    this.code = code;
-    this.response = response;
-  }
-}
-
-export { AndesineAPIError, AndesineStreamError, AndesineStreamProtocolError };
+export { AndesineAPIError };

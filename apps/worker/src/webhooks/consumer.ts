@@ -85,7 +85,7 @@ const startWebhookConsumer = (publish: PublishEvent): WebhookConsumer => {
   const start = (): void => {
     if (stopped) return;
 
-    const redis = createClient({ url: config.QUEUE_REDIS_URL, disableOfflineQueue: true });
+    const redis = createClient({ url: config.REDIS_URL, disableOfflineQueue: true });
     const currentConnection = createNodeRedisClient(redis);
     const currentWorker = new Worker(WEBHOOK_QUEUE_NAME, processJob, {
       connection: currentConnection,
