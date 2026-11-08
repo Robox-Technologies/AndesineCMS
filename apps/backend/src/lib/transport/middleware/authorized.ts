@@ -1,8 +1,5 @@
 import { Auth } from "#backend/services/auth";
-import {
-  assertAuthorizationRequirements,
-  type SessionData
-} from "#backend/lib/policy";
+import { assertAuthorizationRequirements, type SessionData } from "#backend/lib/policy";
 import { ORPCError } from "@orpc/server";
 import { base } from "../orpc";
 import { setErrorResponseHeaders } from "../error";

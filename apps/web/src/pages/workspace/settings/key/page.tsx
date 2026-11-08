@@ -166,12 +166,7 @@ const KeySettingsPage: Component = () => {
         <SettingsSection label="Permissions">
           <For each={resources}>
             {(resource) => (
-              <Setting
-                label={resource.label}
-                description={resource.description}
-                fade={false}
-                hover
-              >
+              <Setting label={resource.label} description={resource.description} fade={false} hover>
                 <ToggleGroup
                   disabled={disabled()}
                   value={resourceAccess()[resource.id]}

@@ -13,10 +13,9 @@ const publishWebhookUpdate = (
   const channel = `${workspaceID}:webhooks`;
   const event: WebhookUpdateEvent = { action: "webhook:update", data: { id: endpointID } };
 
-  void publish(channel, JSON.stringify(event))
-    .catch((error: unknown) => {
-      console.error("Failed to publish webhook update", { endpointID, error });
-    });
+  void publish(channel, JSON.stringify(event)).catch((error: unknown) => {
+    console.error("Failed to publish webhook update", { endpointID, error });
+  });
 };
 
 export { publishWebhookUpdate };

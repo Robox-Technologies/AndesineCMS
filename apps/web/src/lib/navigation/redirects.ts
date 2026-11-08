@@ -25,10 +25,6 @@ const appendRedirectTo = (path: string, redirectTo?: string | null, addAccount =
   return `${url.pathname}${url.search}`;
 };
 
-const toCallbackURL = (redirectTo?: string | null) => {
-  return `${config.PUBLIC_APP_URL}${normalizeRedirectTo(redirectTo) || ""}`;
-};
-
 const getPostAuthRedirectPath = async (redirectTo?: string | null) => {
   const normalizedRedirectTo = normalizeRedirectTo(redirectTo);
 
@@ -48,10 +44,4 @@ const redirectAfterAuth = async (redirectTo?: string | null) => {
   window.location.assign(await getPostAuthRedirectPath(redirectTo));
 };
 
-export {
-  appendRedirectTo,
-  getPostAuthRedirectPath,
-  normalizeRedirectTo,
-  redirectAfterAuth,
-  toCallbackURL
-};
+export { appendRedirectTo, getPostAuthRedirectPath, normalizeRedirectTo, redirectAfterAuth };

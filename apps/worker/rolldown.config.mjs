@@ -13,7 +13,7 @@ const externals = new Set([
 export default defineConfig({
   cwd: __dirname,
   input: {
-    "index": "./src/index.ts"
+    index: "./src/index.ts"
   },
   platform: "node",
   tsconfig: "./tsconfig.json",

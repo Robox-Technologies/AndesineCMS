@@ -51,8 +51,4 @@ const canGrantRole = (
   return role.permissions.every((permission) => canGrantRolePermission(auth, permission));
 };
 
-export {
-  canGrantKeyPermission,
-  canGrantRolePermission,
-  canGrantRole
-};
+export { canGrantKeyPermission, canGrantRolePermission, canGrantRole };

@@ -95,7 +95,7 @@ const schema = {
   outboundEventResources,
   outboundDeliveries,
   outboundDeliveryRuns,
-  outboundDeliveryAttempts,
+  outboundDeliveryAttempts
 };
 
 export { schema };

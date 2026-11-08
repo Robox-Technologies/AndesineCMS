@@ -1,4 +1,15 @@
-import { Button, Card, createRef, Dialog, IconButton, Input, ScrollShadow, Select, Skeleton, Tooltip } from "@andesine/components";
+import {
+  Button,
+  Card,
+  createRef,
+  Dialog,
+  IconButton,
+  Input,
+  ScrollShadow,
+  Select,
+  Skeleton,
+  Tooltip
+} from "@andesine/components";
 import { toContentSlug } from "@andesine/sdk/slug";
 import { createResource, createSignal, For, Show, type Component } from "solid-js";
 import { useNotify } from "#web/context/notifications";
@@ -143,7 +154,12 @@ const NewGroupDialog: Component<NewGroupDialogProps> = (props) => {
   };
 
   return (
-    <Dialog opened={props.opened} onOverlayClick={close} size="small" aria-label="New resource group">
+    <Dialog
+      opened={props.opened}
+      onOverlayClick={close}
+      size="small"
+      aria-label="New resource group"
+    >
       <div class="flex flex-col gap-0.5">
         <h3 class="text-lg font-semibold leading-tight">New resource group</h3>
         <p class="text-sm leading-tight text-gray-400">
@@ -247,10 +263,7 @@ const GroupsPanel: Component = () => {
           <Show when={groups()} fallback={<Skeleton class={["h-12 w-full", "h-12 w-full"]} />}>
             {(rows) => (
               <div class="flex flex-col gap-1">
-                <For
-                  each={rows()}
-                  fallback={<p class="text-sm text-gray-400">No groups yet</p>}
-                >
+                <For each={rows()} fallback={<p class="text-sm text-gray-400">No groups yet</p>}>
                   {(group) => (
                     <Card class="flex flex-col gap-0.5 rounded-lg px-2 py-1.5" color="contrast">
                       <div class="flex items-center gap-1.5">

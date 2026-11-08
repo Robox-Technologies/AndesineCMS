@@ -18,10 +18,5 @@ const baseContract = oc.$meta<ORPCMeta>({}).errors(commonErrors);
 const authenticatedContract = baseContract.meta({ required: true });
 const sessionContract = baseContract.meta({ required: { session: true } });
 
-export {
-  authenticatedContract,
-  baseContract,
-  sessionContract,
-  isPublicAPI
-};
+export { authenticatedContract, baseContract, sessionContract, isPublicAPI };
 export type { ORPCMeta };

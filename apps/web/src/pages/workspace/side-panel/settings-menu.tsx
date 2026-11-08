@@ -54,7 +54,11 @@ const SettingsMenuItemRow: Component<SettingsMenuItemRowProps> = (props) => (
     </Show>
     <div class="relative flex h-6 w-6 items-center justify-center">
       <div
-        class={clsx("h-5 w-5 text-gray-400", props.item.icon, props.item.active && "bg-gradient-to-tr")}
+        class={clsx(
+          "h-5 w-5 text-gray-400",
+          props.item.icon,
+          props.item.active && "bg-gradient-to-tr"
+        )}
       />
     </div>
     <span class="relative flex-1 line-clamp-1" title={props.item.label}>

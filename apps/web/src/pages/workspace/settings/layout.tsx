@@ -191,23 +191,23 @@ const SettingsLayout: Component<RouteSectionProps> = (props) => {
                   {/* A new boundary for each page, so navigating shows it at once. */}
                   <Show when={location.pathname} keyed>
                     <Suspense fallback={<PageSpinner />}>
-                        <div class="mb-3 flex items-start gap-3">
-                          <h1 class="min-w-0 text-4xl font-semibold md:text-5xl">{title()}</h1>
-                        </div>
-                        <Show
-                          when={canAccessRoute()}
-                          fallback={
-                            <Card
-                              class="flex h-16 items-center justify-center gap-1 rounded-lg bg-gray-50 px-2 text-sm text-gray-400"
-                              shade
-                            >
-                              <div class="i-lucide:lock h-5.5 w-5.5 text-gray-300" />
-                              You don’t have access to this setting.
-                            </Card>
-                          }
-                        >
-                          {props.children}
-                        </Show>
+                      <div class="mb-3 flex items-start gap-3">
+                        <h1 class="min-w-0 text-4xl font-semibold md:text-5xl">{title()}</h1>
+                      </div>
+                      <Show
+                        when={canAccessRoute()}
+                        fallback={
+                          <Card
+                            class="flex h-16 items-center justify-center gap-1 rounded-lg bg-gray-50 px-2 text-sm text-gray-400"
+                            shade
+                          >
+                            <div class="i-lucide:lock h-5.5 w-5.5 text-gray-300" />
+                            You don’t have access to this setting.
+                          </Card>
+                        }
+                      >
+                        {props.children}
+                      </Show>
                     </Suspense>
                   </Show>
                 </div>

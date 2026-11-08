@@ -121,11 +121,7 @@ const APIKeyList: Component<APIKeyListProps> = (props) => {
 
   return (
     <>
-      <SecretDialog
-        kind="api-key"
-        secret={revealedKey()}
-        onClose={() => setRevealedKey("")}
-      />
+      <SecretDialog kind="api-key" secret={revealedKey()} onClose={() => setRevealedKey("")} />
       <RotateKeyDialog
         key={rotationTarget()}
         loading={rotateKeyMutation.isPending}

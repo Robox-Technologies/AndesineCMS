@@ -9,9 +9,7 @@ const isAdminAuthorization = (auth: SessionData): boolean => {
 const getGrantedPermissions = (
   auth: SessionData
 ): Array<KeyPermission | Permission> | undefined => {
-  return (
-    getUserAuthorization(auth)?.permissions ?? auth.key?.permissions
-  );
+  return getUserAuthorization(auth)?.permissions ?? auth.key?.permissions;
 };
 const getMissingAuthorizationPermissions = (
   auth: SessionData,

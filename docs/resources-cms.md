@@ -15,8 +15,8 @@ how the system works.
  ───────                                  ────────────────────
  Andesine web app ── edit, publish ──▶  Collections + schemas + `published` channel
    + built-in Callout/Output                 │                     │
-   + Ro/Box extension                        │ content API         │ webhook
-     (Groups panel)                          │ (read:publishing)   │ (channel advanced,
+   + Resource groups panel                   │ content API         │ webhook
+                                             │ (read:publishing)   │ (channel advanced,
                                              ▼                     ▼  entry/collection deleted)
                                          Resources API  (apps/resources-api, Cloudflare Worker)
                                            · maps content to groups and content items
@@ -35,7 +35,7 @@ how the system works.
 | ------------------ | --------------------------------------- | ---------------------------------------------------------------------------- |
 | Content model      | Andesine workspace (set up by the seed) | `Resources` and `Resource Groups` collections, their schemas, and publishing |
 | Editor built-ins   | `packages/private/editor/src`           | Callout view and the Ro/Box slash items, in every workspace                  |
-| Editor extension   | `packages/robox/extension`              | Resource groups panel                                                        |
+| Groups panel       | `apps/web/.../side-panel/groups`        | Resource groups panel in the web app's left menu                             |
 | Markdown converter | `packages/robox/markdown`               | Converts Andesine content to and from Ro/Box Markdown                        |
 | Resources API      | `apps/resources-api/src`                | The read API the website calls, and the webhook receiver                     |
 | Seed               | `apps/resources-api/scripts/seed.ts`    | Sets up the workspace and imports the repo's articles                        |
@@ -132,14 +132,12 @@ How it works:
 - `packages/private/editor/src/ui/views/element-view/callout-view.ts` draws `<Callout>` elements.
 - `packages/private/editor/src/lib/built-in-elements.ts` supplies the view, its props, its content rules (no nested
   callouts) and the slash items.
-- The editor merges these with any extension views, and an extension's view of the same element takes priority.
-- Extensions can add their own slash items the same way, with `snippets` (see the extensions README).
 
-### The Ro/Box extension (Groups panel)
+### Resource groups panel
 
-| Feature             | Where      | What it does                                                                                                                                                                                                 |
-| ------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Resource groups** | Left panel | Lists the groups in order and flags problems: a missing settings entry, a reserved slug, or an empty tag, blurb or accent. **New resource group** creates the collection and its settings entry in one step. |
+| Feature             | Where     | What it does                                                                                                                                                                                                 |
+| ------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Resource groups** | Left menu | Lists the groups in order and flags problems: a missing settings entry, a reserved slug, or an empty tag, blurb or accent. **New resource group** creates the collection and its settings entry in one step. |
 
 A new group from the panel starts unpublished. Publish its settings entry to show it on the website.
 
@@ -405,21 +403,9 @@ Not yet included: importing the old Payload "Teacher Resources" and "Student Res
 Set the secrets with `wrangler secret put <NAME>`. For local runs, copy `.dev.vars.example` to `.dev.vars`.
 
 ```sh
-pnpm --filter @robox/resources-api dev      # http://localhost:43220 (43218/43219 are mailpit)
+pnpm --filter @robox/resources-api dev      # http://localhost:43220
 pnpm --filter @robox/resources-api deploy
 ```
-
-### Editor extension
-
-```sh
-cd packages/robox/extension
-pnpm build     # andesine extensions build → dist/
-pnpm dev       # andesine extensions dev, against a running Andesine
-```
-
-Install it in the Ro/Box workspace (Settings → Extensions) and approve its permissions: read and write for
-collections and entries. If the `andesine` binary isn't linked yet, build the CLI with
-`pnpm --filter andesine build` and run `node node_modules/andesine/dist/cli.js extensions build`.
 
 ### Website side (later, out of scope here)
 
@@ -438,7 +424,6 @@ At build time, the website:
 pnpm --filter @robox/resources-markdown test   # converter: callouts, code/output, links, round trip
 pnpm --filter @robox/resources-api test        # mapping, validation, draft vs published, redirects, rendering
 pnpm --filter @robox/resources-api typecheck
-pnpm --filter @robox/resources-extension typecheck
 ```
 
 `packages/robox/markdown/test/fixtures/all-elements.md` uses every element in the website's formatting table. Add
@@ -459,5 +444,5 @@ it in `src/resources.ts` through its camelCase key.
 - **Draft image URLs expire.** Don't store draft reads.
 - **Group order** in draft reads follows `collections.list`, which returns collections in their parent's order.
   Published reads use the published tree, which is ordered by rank.
-- **Not yet run against a live instance.** Everything above has unit tests and typechecks. The end-to-end flow (seed,
-  publish, webhook, rebuild) still needs one real run.
+- **Not yet deployed.** The end-to-end flow (seed, edit and publish in the app, webhook, Resources API read, build
+  hook) runs locally against a fresh database; it has not run against a hosted instance.

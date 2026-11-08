@@ -1,66 +1,71 @@
-> [!IMPORTANT]
-> This is a WIP branch for _Andesine_ (the v2 rewrite of Vrite). For the latest stable version of Vrite, please check out the [main branch](https://github.com/vriteio/andesine/tree/main)
+# Ro/Box Resources CMS
 
-<h4 align="center">
-  <a href="https://docs.vrite.io">Usage Guide</a> |
-  <a href="https://vrite.io">Website</a> |
-  <a href="https://app.vrite.io">Vrite Cloud</a>
-</h4>
-<p align="center">
-  <a href="https://github.com/vriteio/andesine/blob/main/LICENSE">
-    <img src="https://img.shields.io/github/license/vriteio/andesine" alt="Vrite is available under the AGPL-3.0 license." />
-  </a>
-  <a href="https://discord.gg/yYqDWyKnqE">
-    <img src="https://img.shields.io/badge/chat-on%20discord-7289DA.svg" alt="Discord Chat" />
-  </a>
-  <a href="https://twitter.com/intent/follow?screen_name=vriteio">
-    <img src="https://img.shields.io/twitter/follow/vriteio.svg?label=Follow%20@vriteio" alt="Follow @vriteio" />
-  </a>
-</p>
+The content management system for the Ro/Box website's `/resources` section: lesson plans, instructions, Python
+guides and any groups added later. Editors write and publish in the web app; the website reads published content
+through the Resources API at build time.
 
-Vrite is an open-source, collaborative space to create, manage, and deploy product documentation, technical blogs, and knowledge bases. It aims to provide a high-quality, integrated user and developer experience, with features like:
+It is a trimmed fork of [Andesine](https://github.com/vriteio/andesine) (Vrite v2), reduced to what Ro/Box uses:
+collaborative editing, collections and schemas, versions, publishing channels, API keys and webhooks. Billing,
+analytics, search and AI, email, social sign-in, OAuth/MCP and the extension system have been removed.
 
-- **Built-in management dashboard** for managing content production and delivery using Kanban or List view;
-- Modern **WYSIWYG** editing experience with support for **Markdown**, integrated **code editor**, code formatting and real-time collaboration;
-- AI-powered **semantic search** for organizing and searching through your content base;
-- Versitile **API** and **Extension System** for customizing your experience and delivering content to any frontend;
-- **Open-source**, with options to both self-host and use [Vrite Cloud](https://app.vrite.io).
+- How the system works: [docs/resources-cms.md](docs/resources-cms.md)
+- Build plan and status: [docs/resources-cms-plan.md](docs/resources-cms-plan.md)
+- How the fork was trimmed: [docs/lean-plan.md](docs/lean-plan.md)
 
-Learn more about all the features of Vrite and how to use them from the [official Usage Guide](https://docs.vrite.io).
+## What's here
 
-## Server configuration
+| Path                      | What it is                                                                      |
+| ------------------------- | ------------------------------------------------------------------------------- |
+| `apps/backend`            | API (Fastify + oRPC), auth, collaboration server (Hocuspocus), DB migrations    |
+| `apps/worker`             | Background jobs: webhook delivery, image processing, schema migrations, cleanup |
+| `apps/web`                | Editor web app (SolidJS), including the Resource groups panel                   |
+| `apps/resources-api`      | Cloudflare Worker the website calls; webhook receiver; seed script              |
+| `packages/private/*`      | Shared contracts, server code, document model, editor, UI components, styles    |
+| `packages/public/*`       | Typed API client (`@andesine/sdk`) and document converters (private packages)   |
+| `packages/robox/markdown` | Ro/Box Markdown converter used by the Resources API and the seed                |
 
-Product analytics are off unless `PUBLIC_POSTHOG_KEY` is set, together with `POSTHOG_HOST` for
-server events (backend, usage reporter) or `PUBLIC_POSTHOG_HOST` for client analytics (web app,
-landing page). Self-hosted instances send nothing by default. See [.env.example](.env.example).
+Services: PostgreSQL, one Redis (caches, sessions, collaboration and job queues) and, for images, an S3-compatible
+bucket.
 
-Billing is off unless `BILLING_ENABLED=true` is set in the backend, worker, and usage reporter.
-All three deployments must use the same value, and an invalid value stops startup. Use a shared
-deployment variable where possible. With billing disabled, all Pro features remain available and
-the reporter skips Stripe usage reporting.
+## Local development
 
-| Application    | Stripe settings required when billing is enabled                                                                                                 |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Backend        | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRO_SEAT_PRICE_ID`, `STRIPE_PRO_API_CALL_PRICE_ID`, `STRIPE_PRO_API_CALL_METER_EVENT_NAME` |
-| Worker         | None                                                                                                                                             |
-| Usage reporter | `STRIPE_SECRET_KEY`, `STRIPE_PRO_API_CALL_METER_EVENT_NAME`                                                                                      |
+Requires Node.js 24, pnpm (see `packageManager` in `package.json`) and Docker.
 
-The reporter always requires `DATABASE_URL`. It does not require backend host, authentication,
-email, Redis, or search configuration. Match its database, Stripe account, and meter event name
-to the backend. Match `VERSION_RETENTION_DAYS` and `PRO_VERSION_RETENTION_DAYS` between backend
-and worker; both version cleanup and webhook recording use these durations. See [.env.example](.env.example)
-for the other settings.
+```sh
+cp .env.example .env              # then fill in SECRET and ENCRYPTION_KEYS, and use the local URLs it lists
+pnpm install
+pnpm services                     # Postgres on 43214, Redis on 43215 (compose.dev.yaml)
+pnpm db:migrate
+pnpm user:create you@example.com "Your Name" --workspace "Ro/Box" --role Admin
+pnpm dev                          # web on PUBLIC_APP_HOST, API on PUBLIC_API_HOST
+```
 
-Before deploying this refactor, set the explicit billing mode on all three applications. Stripe
-credentials no longer select the mode. Existing deployments without this variable will fail startup.
+There is no sign-up and no email: accounts are created with `pnpm user:create`, which asks for a password.
 
-## Links
+To fill a workspace with the website's existing articles and set up the webhook, see **Seed** in
+[docs/resources-cms.md](docs/resources-cms.md).
 
-- 🔥 [**Try out Vrite**](https://app.vrite.io)
-- ℹ️ [**Usage guide**](https://docs.vrite.io)
-- 🚀 [**Blog**](https://vrite.io/blog)
-- 📝 [**Report a bug**](https://github.com/vriteio/andesine/issues)
-- 🙋‍♀️ [**Request a feature**](https://github.com/vriteio/andesine/discussions)
-- 💬 [**Join Discord**](https://discord.gg/yYqDWyKnqE)
-- 🐦 [**Follow on Twitter**](https://twitter.com/vriteio)
-- 💼 [**Follow on LinkedIn**](https://www.linkedin.com/company/vrite)
+## Checks
+
+```sh
+pnpm typecheck
+pnpm lint
+pnpm build
+pnpm --filter @robox/resources-markdown test
+pnpm --filter @robox/resources-api test
+```
+
+After changing an API contract, run `pnpm api:generate` to export `openapi.json` and regenerate the SDK. After
+changing a database schema, run `pnpm db:generate`.
+
+## Self-hosting
+
+`compose.yaml` runs Postgres, Redis, migrations, the backend, the worker and the web app. Configure it through
+`.env` (see [.env.example](.env.example)). Backend and worker must share `ENCRYPTION_KEYS`, `REDIS_URL`, the
+storage settings and `VERSION_RETENTION_DAYS`. The Resources API deploys separately with Wrangler; its settings are
+in [docs/resources-cms.md](docs/resources-cms.md).
+
+## License
+
+As the upstream project: AGPL-3.0 by default, with MIT or other licenses where a subdirectory's license file or a
+file header says so (e.g. `packages/public/*` are MIT). See [LICENSE](LICENSE).

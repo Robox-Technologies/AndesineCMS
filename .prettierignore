@@ -1,3 +1,3 @@
-apps/migrate/drizzle/meta/
+apps/backend/drizzle/meta/
 pnpm-lock.yaml
 **/.wrangler/**

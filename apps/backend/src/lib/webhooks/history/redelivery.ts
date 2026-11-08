@@ -4,10 +4,7 @@ import {
   type DatabaseTransaction
 } from "@andesine/server/database";
 import { getDeliveryAccessStopReason, getDeliveryTime } from "@andesine/server/webhooks/delivery";
-import {
-  getWebhookConfiguration,
-  loadWebhookEndpoint
-} from "@andesine/server/webhooks/recording";
+import { getWebhookConfiguration, loadWebhookEndpoint } from "@andesine/server/webhooks/recording";
 import {
   type WebhookBulkRedeliveryInput,
   type WebhookDeliveryInput,

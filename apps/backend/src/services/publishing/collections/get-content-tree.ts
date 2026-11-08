@@ -6,10 +6,7 @@ import {
 import { createContentPaths } from "@andesine/server/content";
 import { type CollectionSelector } from "@andesine/contracts/content";
 import { withPublicWorkspace } from "#backend/lib/policy";
-import {
-  normalizePublishingChannelCode,
-  resolvePublishingSnapshot
-} from "#backend/lib/publishing";
+import { normalizePublishingChannelCode, resolvePublishingSnapshot } from "#backend/lib/publishing";
 import { PUBLISHED_CHANNEL_CODE } from "@andesine/contracts/publishing";
 import {
   toCollectionID,

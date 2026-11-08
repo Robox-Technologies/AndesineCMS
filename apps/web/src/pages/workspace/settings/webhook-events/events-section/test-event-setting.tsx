@@ -43,11 +43,7 @@ const TestEventSetting: Component<TestEventSettingProps> = (props) => {
   };
 
   return (
-    <Setting
-      label="Send test event"
-      description="Send a sample of a selected event"
-      fade={false}
-    >
+    <Setting label="Send test event" description="Send a sample of a selected event" fade={false}>
       <DropdownMenu
         title="Send test event"
         placement="bottom-end"

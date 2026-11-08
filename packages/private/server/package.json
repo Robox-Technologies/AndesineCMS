@@ -93,7 +93,6 @@
     "@andesine/document": "workspace:*",
     "drizzle-orm": "catalog:",
     "pg": "catalog:",
-    "@andesine/converters": "workspace:*",
     "@andesine/sdk": "workspace:*",
     "@aws-sdk/client-s3": "catalog:",
     "@orpc/server": "catalog:",
