@@ -9,8 +9,7 @@ import {
 } from "solid-js";
 import clsx from "clsx";
 import { TreeItem, useTree } from "#web/components/tree";
-import { useClipboard } from "#web/context/clipboard";
-import type { KeyKind, KeyPermission } from "#web/lib/api";
+import type { KeyPermission } from "#web/lib/api";
 import { useDelegationPermissions } from "#web/lib/policy/delegation";
 import { formatDate, formatRelativeTime } from "#web/lib/primitives";
 
@@ -19,13 +18,9 @@ interface APIKeyItemProps {
   id: string;
   name: string;
   prefix: string;
-  kind: KeyKind;
-  /** The raw value of a publishable key. */
-  value: string | null;
   permissions: KeyPermission[];
   createdAt: Date | string;
   expiresAt: string | null;
-  managed: boolean;
   loading?: boolean;
   onEdit(): void;
   onRotate(): void;
@@ -36,30 +31,12 @@ const APIKeyItem: Component<APIKeyItemProps> = (props) => {
   const [{ selection }, { setSelection }] = useTree();
   const [menuOpened, setMenuOpened] = createSignal(false);
   const { canGrantKeyPermission } = useDelegationPermissions();
-  const { copyText } = useClipboard();
   const dropdownOptions = createMemo(() => {
     const selectedIDs = selection();
     const isMulti = selectedIDs.length > 1;
 
     return [
-      ...(!isMulti && props.value
-        ? [
-            [
-              {
-                label: "Copy key",
-                shortcut: "$mod+alt+c",
-                icon: "i-lucide:copy",
-                onClick: () => {
-                  void copyText(props.value!, {
-                    success: "Publishable key copied to clipboard",
-                    fallback: { title: "Copy publishable key manually" }
-                  });
-                }
-              }
-            ]
-          ]
-        : []),
-      ...(!isMulti && !props.expiresAt && !props.managed
+      ...(!isMulti && !props.expiresAt
         ? [
             [
               { label: "Edit", shortcut: "f2", icon: "i-lucide:pencil", onClick: props.onEdit },
@@ -109,21 +86,14 @@ const APIKeyItem: Component<APIKeyItemProps> = (props) => {
         icon={
           <Show
             when={props.expiresAt}
-            fallback={
-              <div
-                class={clsx(
-                  "h-5 w-5 text-gray-400",
-                  props.kind === "publishable" ? "i-tabler:circle-key" : "i-lucide:key-round"
-                )}
-              />
-            }
+            fallback={<div class="h-5 w-5 text-gray-400 i-lucide:key-round" />}
           >
             <Tooltip content={`Expires ${formatRelativeTime(props.expiresAt!)}`} fixed>
               <div class="h-5 w-5 i-lucide:clock bg-gradient-to-tr from-primary to-secondary" />
             </Tooltip>
           </Show>
         }
-        onClick={props.canManage && !props.managed ? props.onEdit : undefined}
+        onClick={props.canManage ? props.onEdit : undefined}
         renderLabel={(label) => (
           <div class="flex min-w-0 flex-1 items-center gap-1.5">
             <div class="flex min-w-0 flex-1 items-center gap-1.5" title={props.name}>
@@ -133,9 +103,6 @@ const APIKeyItem: Component<APIKeyItemProps> = (props) => {
                 {props.prefix}...
               </span>
               <div class="flex-1" />
-              <Show when={props.managed}>
-                <span class="shrink-0 text-xs text-gray-400">Managed by an extension</span>
-              </Show>
               <span class={clsx("text-xs text-gray-400 shrink-0")}>
                 {formatDate(props.createdAt)}
               </span>

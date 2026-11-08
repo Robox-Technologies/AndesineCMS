@@ -1,12 +1,12 @@
 import { createMutation } from "@tanstack/solid-query";
 import { query, revalidate } from "@solidjs/router";
-import { client, type KeyKind } from "#web/lib/api";
+import { client } from "#web/lib/api";
 import { useNotify } from "#web/context/notifications";
 
 interface KeyMutationsInput {
   keyID(): string | null;
   navigateToAPI(): void;
-  onCreated(rawKey: string, kind: KeyKind): void;
+  onCreated(rawKey: string): void;
 }
 
 type CreateKeyVariables = Parameters<typeof client.keys.create>[0];
@@ -23,7 +23,7 @@ const useKeyMutations = (input: KeyMutationsInput) => {
   const createKeyMutation = createMutation(() => ({
     mutationFn: (variables: CreateKeyVariables) => client.keys.create(variables),
     onSuccess: (data) => {
-      input.onCreated(data.rawKey, data.kind);
+      input.onCreated(data.rawKey);
       void revalidate(apiKeysQuery.key);
     },
     onError: (error) => {

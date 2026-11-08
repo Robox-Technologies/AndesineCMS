@@ -6,7 +6,7 @@ import { db } from "#backend/lib/adapters";
 import { type Key } from "@andesine/contracts/entities";
 import { withAuthorization } from "#backend/lib/policy";
 import { generateKeyValue, generateSalt, hashKey } from "#backend/lib/security";
-import { assertUnmanagedKey, encryptKeyValue, mapAPIKey } from "#backend/lib/data";
+import { mapAPIKey } from "#backend/lib/data";
 import { and, eq } from "drizzle-orm";
 import { ORPCError } from "@orpc/server";
 
@@ -49,11 +49,9 @@ const rotateKeyOperation = async (
 
     if (!oldKey) throw new ORPCError("NOT_FOUND", { message: "Key not found" });
 
-    assertUnmanagedKey(oldKey);
-
     assertKeyDelegation(input.auth, oldKey.permissions);
 
-    const value = generateKeyValue(oldKey.kind);
+    const value = generateKeyValue();
 
     raw = value.raw;
 
@@ -65,11 +63,7 @@ const rotateKeyOperation = async (
       .insert(apiKeys)
       .values({
         name: oldKey.name,
-        kind: oldKey.kind,
         permissions: oldKey.permissions,
-        collectionIDs: oldKey.collectionIDs,
-        allowedOrigins: oldKey.allowedOrigins,
-        encryptedValue: encryptKeyValue(oldKey.kind, raw),
         prefix: value.prefix,
         workspaceID,
         hash: hashKey(raw, salt),

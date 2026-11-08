@@ -98,8 +98,7 @@ const appCORS = {
   credentials: true,
   maxAge: 86400
 };
-// Other origins get no credentials, so only API keys work there, e.g. publishable keys on docs
-// sites; publishable keys also check their own origins.
+// Other origins get no credentials, so only API keys work there.
 const publicCORS = { ...appCORS, origin: true, credentials: false };
 
 // Keeps the proxy's client IPs trustworthy; Render's health checks reach the service directly.

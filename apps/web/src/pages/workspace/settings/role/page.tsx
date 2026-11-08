@@ -13,7 +13,7 @@ import { type Component, createEffect, createSignal, Suspense, For, Show } from 
 import { Dynamic } from "solid-js/web";
 
 import { useNotify } from "#web/context/notifications";
-import { config, type Permission } from "#web/lib/api";
+import { type Permission } from "#web/lib/api";
 import { Setting } from "../setting";
 import { SettingsSection } from "../settings-section";
 import { rolesQuery, useRoleMutations } from "#web/lib/data";
@@ -27,7 +27,6 @@ type Resource =
   | "memberships"
   | "roles"
   | "webhooks"
-  | "extensions"
   | "workspace";
 type ResourceAccess = Record<Resource, AccessLevel>;
 
@@ -65,12 +64,6 @@ const resources: Array<{
     description: "View or manage webhooks"
   },
   {
-    id: "extensions",
-    label: "Extensions",
-    description: "Install, configure, and remove workspace extensions",
-    defaultView: true
-  },
-  {
     id: "memberships",
     label: "Members",
     description: "Invite and remove members, manage groups, and assign permitted roles",
@@ -89,9 +82,6 @@ const resources: Array<{
     defaultView: true
   }
 ];
-const visibleResources = resources.filter((resource) => {
-  return resource.id !== "extensions" || config.PUBLIC_EXTENSIONS_ENABLED;
-});
 const { accessToPermissions, emptyAccess, permissionsToAccess } = createPermissionAccessMapper<
   Resource,
   Permission
@@ -108,7 +98,6 @@ const { accessToPermissions, emptyAccess, permissionsToAccess } = createPermissi
     },
     { id: "memberships", write: "memberships" },
     { id: "roles", write: "roles" },
-    { id: "extensions", write: "extensions" },
     { id: "workspace", write: "workspace" }
   ]
 });
@@ -233,7 +222,7 @@ const RoleSettingsPage: Component = () => {
           </Setting>
         </SettingsSection>
         <SettingsSection label="Permissions">
-          <For each={visibleResources}>
+          <For each={resources}>
             {(resource) => (
               <Setting label={resource.label} description={resource.description} fade={false} hover>
                 <ToggleGroup

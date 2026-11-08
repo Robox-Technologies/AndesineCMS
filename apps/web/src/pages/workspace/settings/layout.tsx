@@ -8,10 +8,7 @@ import {
   useParams
 } from "@solidjs/router";
 import { type Component, createEffect, onCleanup, Show, Suspense } from "solid-js";
-import { ExtensionIcon } from "#web/components/extensions/extension-icon";
 import { useWorkspace } from "#web/context/workspace";
-import { config } from "#web/lib/api";
-import { isExtensionChange } from "#web/lib/extensions";
 import { useRouteData } from "#web/lib/navigation";
 import { SettingsProvider } from "./settings-context";
 import { VerificationDialog } from "./verification-dialog";
@@ -68,10 +65,6 @@ const SettingsLayout: Component<RouteSectionProps> = (props) => {
       return params.webhookID ? hasPermission("read:webhooks") : hasPermission("webhooks");
     }
 
-    if (route === "extensions" || route === "extension" || route === "extension-install") {
-      return config.PUBLIC_EXTENSIONS_ENABLED;
-    }
-
     return false;
   };
 
@@ -124,8 +117,7 @@ const SettingsLayout: Component<RouteSectionProps> = (props) => {
       queryKeys.add("memberships");
     }
 
-    // Extensions manage some keys.
-    if (route === "api" && (event.action.startsWith("key:") || isExtensionChange(event.action))) {
+    if (route === "api" && event.action.startsWith("key:")) {
       queryKeys.add("api-keys");
     }
 
@@ -136,19 +128,6 @@ const SettingsLayout: Component<RouteSectionProps> = (props) => {
     if (route === "webhook" && event.action.startsWith("webhook:")) {
       queryKeys.add("webhooks");
       queryKeys.add("webhook");
-      queryKeys.add("webhook-events");
-      queryKeys.add("webhook-event");
-      queryKeys.add("webhook-event-timeline");
-    }
-
-    if (route?.startsWith("extension") && isExtensionChange(event.action)) {
-      queryKeys.add("extensions");
-      queryKeys.add("extension");
-      queryKeys.add("extension-configuration");
-      queryKeys.add("extension-catalog");
-      queryKeys.add("extension-catalog-item");
-      queryKeys.add("extension-element-views");
-      queryKeys.add("extension-webhooks");
       queryKeys.add("webhook-events");
       queryKeys.add("webhook-event");
       queryKeys.add("webhook-event-timeline");
@@ -209,25 +188,10 @@ const SettingsLayout: Component<RouteSectionProps> = (props) => {
             >
               <div class="flex w-full flex-1 flex-col items-center px-2.5 pb-5 pt-5 md:px-10 md:pb-10 md:pt-9">
                 <div class="relative flex w-full max-w-[44rem] flex-1 flex-col">
-                  {/* A new boundary for each page, so navigating shows it at once. The same spinner
-                  covers the extension's name loading in the browser and the page's data. */}
+                  {/* A new boundary for each page, so navigating shows it at once. */}
                   <Show when={location.pathname} keyed>
                     <Suspense fallback={<PageSpinner />}>
-                      <Show when={!routeData()?.loading} fallback={<PageSpinner />}>
                         <div class="mb-3 flex items-start gap-3">
-                          <Show when={routeData()?.extensionIcon}>
-                            {(source) => (
-                              // One line of the title tall, so the icon centers on its first line.
-                              <div class="flex h-[1lh] shrink-0 items-center text-4xl md:text-5xl">
-                                <ExtensionIcon
-                                  name={source().name}
-                                  icon={source().icon}
-                                  iconStyles={source().iconStyles}
-                                  class="h-8 w-8 md:h-10 md:w-10"
-                                />
-                              </div>
-                            )}
-                          </Show>
                           <h1 class="min-w-0 text-4xl font-semibold md:text-5xl">{title()}</h1>
                         </div>
                         <Show
@@ -244,7 +208,6 @@ const SettingsLayout: Component<RouteSectionProps> = (props) => {
                         >
                           {props.children}
                         </Show>
-                      </Show>
                     </Suspense>
                   </Show>
                 </div>

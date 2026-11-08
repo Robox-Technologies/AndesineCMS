@@ -134,7 +134,7 @@ const getUserActions = (auth: SessionData, permissions: Permission[]): Collectio
   return { collectionActions, entryActions };
 };
 const getKeyActions = (auth: SessionData): CollectionAccess => {
-  const permissions = auth.key?.permissions ?? auth.extension?.permissions;
+  const permissions = auth.key?.permissions;
 
   if (getUserAuthorization(auth) || !permissions) {
     return { collectionActions: [], entryActions: [] };
@@ -269,7 +269,7 @@ const createAuthorizedCollectionTree = (
     if (!isCollectionVisible(input.auth, boundaryIDs, input.permissionsByBoundaryID)) continue;
 
     const access =
-      input.auth.type === "key" || input.auth.type === "extension"
+      input.auth.type === "key"
         ? getKeyActions(input.auth)
         : getUserActions(
             input.auth,

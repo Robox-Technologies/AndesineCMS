@@ -8,30 +8,18 @@ import {
   ToggleGroup,
   Tooltip
 } from "@andesine/components";
-import { createAsync, useNavigate, useParams, useSearchParams } from "@solidjs/router";
-import {
-  type Component,
-  createEffect,
-  createMemo,
-  createSignal,
-  Suspense,
-  For,
-  Show,
-  untrack
-} from "solid-js";
+import { createAsync, useNavigate, useParams } from "@solidjs/router";
+import { type Component, createEffect, createMemo, createSignal, Suspense, For } from "solid-js";
 
-import { useClipboard } from "#web/context/clipboard";
 import { useNotify } from "#web/context/notifications";
-import { type KeyKind, type KeyPermission } from "#web/lib/api";
+import { type KeyPermission } from "#web/lib/api";
 import { Setting } from "../setting";
 import { SettingsSection } from "../settings-section";
 import { SecretDialog } from "../secret-dialog";
 import { Dynamic } from "solid-js/web";
 import { useWorkspace } from "#web/context/workspace";
-import { apiKeyQuery, useKeyMutations, type Webhook } from "#web/lib/data";
+import { apiKeyQuery, useKeyMutations } from "#web/lib/data";
 import { type AccessLevel, createPermissionAccessMapper } from "#web/lib/permissions";
-import { getScopeItems } from "../webhook/configuration";
-import { BrowserAccessSection, originPattern } from "./browser-access-section";
 
 type Resource =
   "collections" | "entries" | "memberships" | "publishing" | "roles" | "versions" | "webhooks";
@@ -74,12 +62,10 @@ const { accessToPermissions, permissionsToAccess } = createPermissionAccessMappe
 
 const KeySettingsPage: Component = () => {
   const notify = useNotify();
-  const { copyText } = useClipboard();
   const { canGrantKeyPermission } = useDelegationPermissions();
   const { hasPermission } = useWorkspace();
   const navigate = useNavigate();
   const params = useParams<{ workspaceID?: string; keyID?: string }>();
-  const [searchParams, setSearchParams] = useSearchParams<{ kind?: string }>();
   const keyID = () => params.keyID || null;
   const navigateToAPI = () => navigate(`/${params.workspaceID || ""}/settings/api`);
   const keyResult = createAsync(async () => {
@@ -95,36 +81,22 @@ const KeySettingsPage: Component = () => {
   });
   const key = () => keyResult()?.key ?? null;
   const [keyName, setKeyName] = createSignal("");
-  // New keys take their kind from the link; existing keys from their data.
-  const [kind, setKind] = createSignal<KeyKind>(
-    searchParams.kind === "publishable" ? "publishable" : "secret"
-  );
   const [resourceAccess, setResourceAccess] = createSignal<ResourceAccess>(permissionsToAccess([]));
-  const [collections, setCollections] = createSignal<Webhook["collections"]>({ mode: "all" });
-  const [allowedOrigins, setAllowedOrigins] = createSignal<string[]>([]);
-  const [revealedKey, setRevealedKey] = createSignal<{ value: string; kind: KeyKind }>();
+  const [revealedKey, setRevealedKey] = createSignal<string>();
   const { createKeyMutation, updateKeyMutation } = useKeyMutations({
     keyID,
     navigateToAPI,
-    onCreated: (value, createdKind) => setRevealedKey({ value, kind: createdKind })
+    onCreated: setRevealedKey
   });
-  const publishable = () => kind() === "publishable";
-  const managed = () => Boolean(key()?.extensionID);
   const disabled = () => {
     return (
       !hasPermission("api_keys") ||
       (Boolean(keyID()) && !keyResult()) ||
-      managed() ||
       createKeyMutation.isPending ||
       updateKeyMutation.isPending
     );
   };
-  // Publishable keys only read published content.
-  const permissions = (): KeyPermission[] => {
-    if (!publishable()) return accessToPermissions(resourceAccess());
-
-    return ["read:publishing"];
-  };
+  const permissions = (): KeyPermission[] => accessToPermissions(resourceAccess());
   const permissionsChanged = createMemo(() => {
     const currentPermissions = key()?.permissions;
     const selected = permissions();
@@ -136,18 +108,8 @@ const KeySettingsPage: Component = () => {
     );
   });
   const fillError = createMemo((): string => {
-    const noCollections = collections().mode === "selected" && !getScopeItems(collections()).length;
-
     if (!keyName().trim()) {
       return "Key name is required";
-    }
-
-    if (publishable() && noCollections) return "Select at least one collection";
-
-    if (publishable() && !allowedOrigins().length) return "Add an allowed origin";
-
-    if (publishable() && allowedOrigins().some((origin) => !originPattern.test(origin))) {
-      return "Use origins without a path, e.g. https://docs.example.com";
     }
 
     if (!permissionsChanged()) return "";
@@ -174,27 +136,15 @@ const KeySettingsPage: Component = () => {
 
     if (currentKey) {
       setKeyName(currentKey.name);
-      setKind(currentKey.kind);
-      // Titles and the settings menu read the kind from the URL.
-      if (untrack(() => searchParams.kind) !== currentKey.kind) {
-        setSearchParams({ kind: currentKey.kind }, { replace: true });
-      }
-
       setResourceAccess(permissionsToAccess(currentKey.permissions));
-      setCollections(
-        currentKey.collectionIDs.length
-          ? { mode: "selected", roots: currentKey.collectionIDs }
-          : { mode: "all" }
-      );
-      setAllowedOrigins(currentKey.allowedOrigins);
     }
   });
 
   return (
     <>
       <SecretDialog
-        kind={revealedKey()?.kind === "publishable" ? "publishable-key" : "api-key"}
-        secret={revealedKey()?.value ?? ""}
+        kind="api-key"
+        secret={revealedKey() ?? ""}
         onClose={() => {
           setRevealedKey(undefined);
           createKeyMutation.reset();
@@ -205,86 +155,46 @@ const KeySettingsPage: Component = () => {
         <SettingsSection label="Key details">
           <Setting label="Name" description="A clear name for this key" fade={false}>
             <Input
-              placeholder={publishable() ? "Docs site" : "My API key"}
+              placeholder="My API key"
               value={keyName()}
               setValue={setKeyName}
-              disabled={
-                !hasPermission("api_keys") || (Boolean(keyID()) && !keyResult()) || managed()
-              }
+              disabled={!hasPermission("api_keys") || (Boolean(keyID()) && !keyResult())}
               class="w-full max-w-md"
             />
           </Setting>
-          <Show when={key()?.value}>
-            {(value) => (
+        </SettingsSection>
+        <SettingsSection label="Permissions">
+          <For each={resources}>
+            {(resource) => (
               <Setting
-                label="Key"
-                description="Publishable keys are public, so you can use them in site code"
+                label={resource.label}
+                description={resource.description}
                 fade={false}
+                hover
               >
-                <div class="flex w-full max-w-md items-center gap-1">
-                  <span class="min-w-0 flex-1 truncate text-end font-mono text-sm text-gray-500">
-                    {value()}
-                  </span>
-                  <Tooltip content="Copy key">
-                    <IconButton
-                      variant="ghost"
-                      icon="i-lucide:copy"
-                      onClick={() => {
-                        void copyText(value(), {
-                          success: "Publishable key copied to clipboard",
-                          fallback: { title: "Copy publishable key manually" }
-                        });
-                      }}
-                    />
-                  </Tooltip>
-                </div>
+                <ToggleGroup
+                  disabled={disabled()}
+                  value={resourceAccess()[resource.id]}
+                  setValue={(value) => {
+                    setResourceAccess((prev) => ({
+                      ...prev,
+                      [resource.id]: value as AccessLevel
+                    }));
+                  }}
+                  options={accessLevels.filter(
+                    (option) =>
+                      option.value === "default" ||
+                      canGrantKeyPermission(
+                        (option.value === "write"
+                          ? resource.id
+                          : `read:${resource.id}`) as KeyPermission
+                      )
+                  )}
+                />
               </Setting>
             )}
-          </Show>
+          </For>
         </SettingsSection>
-        <Show when={publishable()}>
-          <BrowserAccessSection
-            disabled={disabled()}
-            collections={collections()}
-            allowedOrigins={allowedOrigins()}
-            setCollections={setCollections}
-            setAllowedOrigins={setAllowedOrigins}
-          />
-        </Show>
-        <Show when={!publishable()}>
-          <SettingsSection label="Permissions">
-            <For each={resources}>
-              {(resource) => (
-                <Setting
-                  label={resource.label}
-                  description={resource.description}
-                  fade={false}
-                  hover
-                >
-                  <ToggleGroup
-                    disabled={disabled()}
-                    value={resourceAccess()[resource.id]}
-                    setValue={(value) => {
-                      setResourceAccess((prev) => ({
-                        ...prev,
-                        [resource.id]: value as AccessLevel
-                      }));
-                    }}
-                    options={accessLevels.filter(
-                      (option) =>
-                        option.value === "default" ||
-                        canGrantKeyPermission(
-                          (option.value === "write"
-                            ? resource.id
-                            : `read:${resource.id}`) as KeyPermission
-                        )
-                    )}
-                  />
-                </Setting>
-              )}
-            </For>
-          </SettingsSection>
-        </Show>
         <div class="w-full h-4 flex justify-center items-center">
           <div class="flex-1 h-px bg-gray-200" />
         </div>
@@ -300,31 +210,21 @@ const KeySettingsPage: Component = () => {
             >
               <Button
                 onClick={() => {
-                  const scope = publishable()
-                    ? {
-                        collectionIDs: getScopeItems(collections()),
-                        allowedOrigins: allowedOrigins()
-                      }
-                    : {};
-
                   if (keyID()) {
                     updateKeyMutation.mutate({
                       id: keyID()!,
                       name: keyName(),
-                      ...(permissionsChanged() && { permissions: permissions() }),
-                      ...scope
+                      ...(permissionsChanged() && { permissions: permissions() })
                     });
                   } else {
                     createKeyMutation.mutate({
                       name: keyName(),
-                      kind: kind(),
-                      permissions: permissions(),
-                      ...scope
+                      permissions: permissions()
                     });
                   }
                 }}
                 class="flex items-center gap-1 w-full justify-center"
-                disabled={!hasPermission("api_keys") || managed() || Boolean(fillError())}
+                disabled={!hasPermission("api_keys") || Boolean(fillError())}
                 loading={createKeyMutation.isPending || updateKeyMutation.isPending}
               >
                 {Boolean(keyID()) ? "Save changes" : "Create key"}

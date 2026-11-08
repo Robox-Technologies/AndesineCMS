@@ -10,7 +10,7 @@ const getGrantedPermissions = (
   auth: SessionData
 ): Array<KeyPermission | Permission> | undefined => {
   return (
-    getUserAuthorization(auth)?.permissions ?? auth.key?.permissions ?? auth.extension?.permissions
+    getUserAuthorization(auth)?.permissions ?? auth.key?.permissions
   );
 };
 const getMissingAuthorizationPermissions = (
@@ -19,16 +19,9 @@ const getMissingAuthorizationPermissions = (
 ): Array<KeyPermission | Permission> | null => {
   if (!required || required === true) return [];
 
-  if (required.extension) {
-    if (auth.type === "extension") return [];
-    // With `session`, the operation is also for members (for example extension storage).
-    if (!required.session) return null;
-  }
-
   if (isAdminAuthorization(auth)) return [];
 
-  const requirementType = auth.type === "extension" ? "key" : auth.type;
-  const requiredPermissions = required[requirementType];
+  const requiredPermissions = required[auth.type];
 
   if (!requiredPermissions) return null;
   if (requiredPermissions === true || isAdminAuthorization(auth)) return [];

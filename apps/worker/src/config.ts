@@ -3,7 +3,6 @@ import { webhookDestinationConfigSchema } from "@andesine/server/webhooks/destin
 import { versionRetentionConfigSchema } from "@andesine/server/versioning/config";
 import { createWebhookRetentionPolicy } from "@andesine/server/webhooks/retention";
 import { assetConfigSchema } from "@andesine/server/assets/config";
-import { extensionsConfigSchema } from "@andesine/server/extensions/config";
 import * as z from "zod";
 
 const configSchema = z
@@ -17,7 +16,6 @@ const configSchema = z
   })
   .extend({
     ...assetConfigSchema.shape,
-    ...extensionsConfigSchema.shape,
     WORKER_CONCURRENCY: z.coerce
       .number()
       .int()
@@ -27,13 +25,13 @@ const configSchema = z
     WEBHOOK_WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(256).default(4),
     WEBHOOK_GLOBAL_CONCURRENCY: z.coerce.number().int().min(1).max(1024).default(16),
     WEBHOOK_WORKSPACE_CONCURRENCY: z.coerce.number().int().min(1).max(1024).default(4),
-    PUBLIC_API_HOST: z.string().describe("Public host of the API, for extension notifications"),
+    PUBLIC_API_HOST: z.string().describe("Public host of the API"),
     PUBLIC_SECURE: z.stringbool().optional().describe("Whether public URLs use HTTPS")
   });
 const baseConfig = configSchema.parse({ ...process.env });
 const config = {
   ...baseConfig,
-  // Same composition as the backend; extension backends check it against their allowlist.
+  // Same composition as the backend.
   PUBLIC_API_URL: `${baseConfig.PUBLIC_SECURE ? "https" : "http"}://${baseConfig.PUBLIC_API_HOST}`
 };
 

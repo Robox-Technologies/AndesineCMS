@@ -62,12 +62,12 @@ const routerPlugin: FastifyPluginAsync = async (app) => {
   };
   // Never log values: request options hold credentials and validation errors hold the input.
   const logORPCError = (error: unknown, pathname: string) => {
-    const group = /^\/(?:rpc\/)?(webhooks|extensions)(?:\/|$)/.exec(pathname)?.[1];
+    const isWebhook = /^\/(?:rpc\/)?webhooks(?:\/|$)/.test(pathname);
     const code = error instanceof ORPCError ? error.code : "INTERNAL_SERVER_ERROR";
 
-    // Webhook and extension inputs can contain credentials, session tokens, or secrets.
-    if (group) {
-      console.error(`${group === "webhooks" ? "Webhook" : "Extension"} request failed`, { code });
+    // Webhook inputs can contain credentials or secrets.
+    if (isWebhook) {
+      console.error("Webhook request failed", { code });
       return;
     }
 

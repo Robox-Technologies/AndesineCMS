@@ -3,7 +3,6 @@ import { assetConfigSchema } from "@andesine/server/assets/config";
 import { encryptionConfigSchema } from "@andesine/server/security/config";
 import { webhookDestinationConfigSchema } from "@andesine/server/webhooks/destination/config";
 import * as z from "zod";
-import { extensionsConfigSchema } from "@andesine/server/extensions/config";
 
 const cookieDomain = z.preprocess(
   (value) => {
@@ -43,7 +42,6 @@ const configSchema = z.object({
     .min(32, "ORIGIN_SECRET must contain at least 32 characters")
     .optional()
     .describe("Secret that the proxy adds as X-Origin-Secret; other requests are refused"),
-  ...extensionsConfigSchema.shape,
   // Secrets
   SECRET: secret.describe("Secret for signing tokens and encrypting data"),
   ...encryptionConfigSchema.shape,

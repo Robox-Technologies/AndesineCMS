@@ -1,10 +1,9 @@
 import { apiKeys } from "@andesine/server/database";
 import { assertKeyDelegation } from "#backend/lib/policy/delegation";
-import { toCollectionID, toUUID } from "@andesine/contracts/primitives";
+import { toUUID } from "@andesine/contracts/primitives";
 import { db } from "#backend/lib/adapters";
 import { type KeyPermission } from "@andesine/contracts/entities";
 import { withAuthorization } from "#backend/lib/policy";
-import { assertUnmanagedKey, resolveKeyScope } from "#backend/lib/data";
 import { and, eq } from "drizzle-orm";
 import { ORPCError } from "@orpc/server";
 
@@ -12,8 +11,6 @@ interface UpdateKeyInput {
   id: string;
   name?: string;
   permissions?: KeyPermission[];
-  collectionIDs?: string[];
-  allowedOrigins?: string[];
 }
 
 const updateKeyOperation = async (
@@ -27,19 +24,13 @@ const updateKeyOperation = async (
 
   if (!key) throw new ORPCError("NOT_FOUND", { message: "Key not found" });
 
-  assertUnmanagedKey(key);
-
-  // The kind cannot change, so the changed values are checked with the stored ones.
-  const scope = await resolveKeyScope(input.workspaceID, {
-    kind: key.kind,
-    permissions: input.permissions ?? key.permissions,
-    collectionIDs: input.collectionIDs ?? key.collectionIDs.map(toCollectionID),
-    allowedOrigins: input.allowedOrigins ?? key.allowedOrigins
-  });
-
   await db
     .update(apiKeys)
-    .set({ ...(input.name !== undefined && { name: input.name }), ...scope, updatedAt: new Date() })
+    .set({
+      ...(input.name !== undefined && { name: input.name }),
+      ...(input.permissions !== undefined && { permissions: [...new Set(input.permissions)] }),
+      updatedAt: new Date()
+    })
     .where(where);
 };
 const updateKey = withAuthorization<UpdateKeyInput>(

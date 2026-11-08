@@ -68,7 +68,6 @@ const contentContract = baseContract.prefix("/content").router({
       tags: ["content"]
     })
     .meta({
-      publishable: true,
       required: { key: ["read:publishing"] },
       example: { channel: "published", limit: 20 }
     })
@@ -172,7 +171,6 @@ const contentContract = baseContract.prefix("/content").router({
     })
     .meta({ example: { entryID: "ent_example", channel: "published" } })
     .meta({
-      publishable: true,
       required: {
         key: ["read:publishing"]
       }
@@ -211,7 +209,6 @@ const contentContract = baseContract.prefix("/content").router({
     })
     .meta({ example: { collectionID: "coll_example", channel: "published" } })
     .meta({
-      publishable: true,
       required: {
         key: ["read:publishing"]
       }

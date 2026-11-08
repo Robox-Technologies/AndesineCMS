@@ -15,8 +15,6 @@ import { and, asc, count, eq, gt, inArray, isNull, sql } from "drizzle-orm";
 interface WebhookEndpointQuery {
   workspaceID: string;
   includeDeleted?: boolean;
-  /** An extension's UUID selects its managed webhooks; otherwise only HTTP webhooks match. */
-  extensionID?: string;
 }
 interface WebhookEndpointLookup extends WebhookEndpointQuery {
   id: string;
@@ -30,14 +28,9 @@ interface WebhookEndpointListQuery extends WebhookEndpointQuery {
 type WebhookEndpointRow = typeof webhookEndpoints.$inferSelect;
 
 const MAX_WORKSPACE_WEBHOOKS = 10;
-// Keep public endpoint discovery separate from internal delivery queries. Public paths never
-// pass `extensionID`, so managed extension webhooks stay invisible to them.
 const endpointScope = (input: WebhookEndpointQuery) =>
   and(
     eq(webhookEndpoints.workspaceID, toUUID(input.workspaceID)),
-    input.extensionID
-      ? eq(webhookEndpoints.extensionID, input.extensionID)
-      : eq(webhookEndpoints.kind, "http"),
     input.includeDeleted ? undefined : isNull(webhookEndpoints.deletedAt)
   );
 const loadWebhookEndpoint = async (
@@ -128,7 +121,6 @@ const describeWebhookEndpoints = async (
     destinationRevision: endpoint.destinationRevision,
     createdAt: endpoint.createdAt.toISOString(),
     updatedAt: endpoint.updatedAt.toISOString(),
-    // `extension` applies only to extension webhooks, which public paths never describe.
     disabledReason: endpoint.disabledReason as WebhookEndpoint["disabledReason"],
     health: {
       consecutiveFailures: endpoint.consecutiveFailures,

@@ -8,7 +8,7 @@ interface SettingProps {
   fade?: boolean;
   hover?: boolean;
   /**
-   * Lays out by the width of the container, not the screen, e.g. in extension pages next to the
+   * Lays out by the width of the container, not the screen, e.g. next to the
    * right panel: one row from 32rem, stacked in narrower panels.
    */
   container?: boolean;

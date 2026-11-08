@@ -58,8 +58,7 @@ const startWebhookConsumer = (publish: PublishEvent): WebhookConsumer => {
           database: db,
           claim,
           encryption,
-          config,
-          instance: config.PUBLIC_API_URL
+          config
         });
 
     // If completion fails, preserve the lease for unknown-outcome recovery.

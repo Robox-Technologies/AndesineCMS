@@ -28,7 +28,6 @@ const webhookActorType = z
   .discriminatedUnion("type", [
     z.strictObject({ type: z.literal("member"), memberID: publicID("ms") }),
     z.strictObject({ type: z.literal("key"), keyID: publicID("adn") }),
-    z.strictObject({ type: z.literal("extension"), extensionID: publicID("ext") }),
     z.strictObject({
       type: z.literal("app"),
       memberID: publicID("ms").describe("The member who authorized the app"),

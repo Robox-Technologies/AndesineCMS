@@ -5,26 +5,25 @@ import { db } from "#backend/lib/adapters";
 import { type Key } from "@andesine/contracts/entities";
 import { withAuthorization } from "#backend/lib/policy";
 import { generateKeyValue, generateSalt, hashKey } from "#backend/lib/security";
-import { encryptKeyValue, mapAPIKey, resolveKeyScope, type KeyScopeInput } from "#backend/lib/data";
+import { type KeyPermission } from "@andesine/contracts/entities";
+import { mapAPIKey } from "#backend/lib/data";
 
-interface CreateKeyInput extends KeyScopeInput {
+interface CreateKeyInput {
   name: string;
+  permissions: KeyPermission[];
 }
 
 const createKeyOperation = async (
   input: CreateKeyInput & { workspaceID: string }
 ): Promise<Key & { rawKey: string }> => {
-  const scope = await resolveKeyScope(input.workspaceID, input);
-  const { raw, prefix } = generateKeyValue(input.kind);
+  const { raw, prefix } = generateKeyValue();
   const salt = generateSalt();
   const now = new Date();
   const [key] = await db
     .insert(apiKeys)
     .values({
       name: input.name,
-      kind: input.kind,
-      ...scope,
-      encryptedValue: encryptKeyValue(input.kind, raw),
+      permissions: [...new Set(input.permissions)],
       prefix,
       workspaceID: toUUID(input.workspaceID),
       hash: hashKey(raw, salt),

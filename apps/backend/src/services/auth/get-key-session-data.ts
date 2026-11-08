@@ -1,28 +1,17 @@
 import { workspaces } from "@andesine/server/database";
-import { verifyAPIKey, type VerifiedAPIKey } from "#backend/lib/data";
-import { toCollectionID, toKeyID, toWorkspaceID } from "@andesine/contracts/primitives";
+import { verifyAPIKey } from "#backend/lib/data";
+import { toKeyID, toWorkspaceID } from "@andesine/contracts/primitives";
 import { db, redis } from "#backend/lib/adapters";
 import { parseSessionData, type SessionData } from "#backend/lib/policy";
 import { eq } from "drizzle-orm";
 import { ORPCError } from "@orpc/server";
 
 const SESSION_TTL = 300;
-const assertManagerActive = ({ key, extension }: VerifiedAPIKey): void => {
-  const isStopped =
-    !extension?.enabled ||
-    extension.disabledReason === "revoked" ||
-    Boolean(extension.uninstalledAt);
-
-  if (key.extensionID && isStopped) throw new ORPCError("UNAUTHORIZED");
-};
 const getKeySessionData = async (token: string): Promise<SessionData> => {
-  const verified = await verifyAPIKey(token);
+  const key = await verifyAPIKey(token);
 
-  if (!verified) throw new ORPCError("UNAUTHORIZED");
+  if (!key) throw new ORPCError("UNAUTHORIZED");
 
-  assertManagerActive(verified);
-
-  const { key } = verified;
   const cacheKey = `session:key:${key.id}`;
   const cached = await redis.get(cacheKey);
 
@@ -47,15 +36,7 @@ const getKeySessionData = async (token: string): Promise<SessionData> => {
     workspaceID: toWorkspaceID(workspace.id),
     key: {
       keyID: toKeyID(key.id),
-      permissions: key.permissions,
-      ...(key.kind === "publishable" && {
-        publishable: {
-          ...(key.collectionIDs.length && {
-            collectionIDs: key.collectionIDs.map(toCollectionID)
-          }),
-          allowedOrigins: key.allowedOrigins
-        }
-      })
+      permissions: key.permissions
     }
   };
 

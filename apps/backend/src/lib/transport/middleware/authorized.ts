@@ -1,7 +1,6 @@
 import { Auth } from "#backend/services/auth";
 import {
   assertAuthorizationRequirements,
-  assertPublishableKeyAccess,
   type SessionData
 } from "#backend/lib/policy";
 import { ORPCError } from "@orpc/server";
@@ -16,18 +15,6 @@ const authorized = base.middleware(async ({ procedure, context, next }) => {
     requireWorkspace: meta.requireWorkspace !== false
   });
 
-  if (sessionData.extension && !sessionData.extension.active && !meta.inactiveExtensions) {
-    throw new ORPCError("FORBIDDEN", {
-      message: "The extension is disabled or uninstalled",
-      data: { hints: ["Read the extension's state with GET /extensions/self."] }
-    });
-  }
-
-  assertPublishableKeyAccess(
-    sessionData,
-    meta.publishable === true,
-    context.reqHeaders?.get("origin")
-  );
   assertAuthorizationRequirements(sessionData, meta.required);
   await enforceRateLimit({
     scope: "api",

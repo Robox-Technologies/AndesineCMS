@@ -3,7 +3,6 @@ import { toUserID } from "@andesine/contracts/primitives";
 import { type SessionData } from "#backend/lib/policy";
 import { resolveUserAuthorization } from "#backend/lib/auth/user-authorization";
 import { ORPCError } from "@orpc/server";
-import { getExtensionSessionData, isExtensionToken } from "./get-extension-session-data";
 import { getKeySessionData } from "./get-key-session-data";
 
 interface GetSessionDataInput {
@@ -20,11 +19,7 @@ const getSessionData = async (input: GetSessionDataInput): Promise<SessionData> 
 
     if (!token) throw new ORPCError("UNAUTHORIZED");
 
-    if (isExtensionToken(token)) {
-      data = await getExtensionSessionData(token);
-    } else {
-      data = await getKeySessionData(token);
-    }
+    data = await getKeySessionData(token);
   } else {
     const result = await auth.api.getSession({ headers: input.headers });
 

@@ -1,5 +1,4 @@
 import {
-  extensions,
   outboundDeliveries,
   outboundDeliveryRuns,
   outboundEvents,
@@ -48,8 +47,6 @@ const createWebhookRecorder = async (
     input.operation.id,
     input.operation.actor
   );
-  const originExtensionID =
-    operation.actor?.type === "extension" ? toUUID(operation.actor.extensionID) : null;
   const workspaceID = toUUID(operation.workspaceID);
 
   if (typeof database.rollback !== "function") {
@@ -70,13 +67,9 @@ const createWebhookRecorder = async (
       revision: webhookEndpoints.revision,
       destinationRevision: webhookEndpoints.destinationRevision,
       executionGeneration: webhookEndpoints.executionGeneration,
-      kind: webhookEndpoints.kind,
-      extensionID: webhookEndpoints.extensionID,
-      extensionActive: sql<boolean>`coalesce(${extensions.enabled} and ${extensions.disabledReason} is null and ${extensions.uninstalledAt} is null, false)`,
       configuration: webhookEndpointRevisions.configuration
     })
     .from(webhookEndpoints)
-    .leftJoin(extensions, eq(extensions.id, webhookEndpoints.extensionID))
     .leftJoin(
       webhookEndpointRevisions,
       and(
@@ -125,16 +118,6 @@ const createWebhookRecorder = async (
       const runs: Array<typeof outboundDeliveryRuns.$inferInsert> = [];
 
       for (const endpoint of endpoints) {
-        // Lifecycle events reach only the described extension, even when inactive; other events
-        // reach only active extensions, except the one that made the change.
-        const isSelectable =
-          event.subject.kind === "extension"
-            ? endpoint.extensionID === toUUID(event.subject.id)
-            : endpoint.kind === "http" ||
-              (endpoint.extensionActive && endpoint.extensionID !== originExtensionID);
-
-        if (!isSelectable) continue;
-
         const payload = projectWebhookEvent(change, endpoint.configuration, index);
 
         if (!payload) continue;

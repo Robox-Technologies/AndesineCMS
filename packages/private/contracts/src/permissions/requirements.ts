@@ -4,8 +4,6 @@ import { type Permission } from "../entities/roles";
 interface TypedAuthorizationRequirements {
   key?: KeyPermission[] | true;
   session?: Permission[] | true;
-  /** Operations of the extension API: only the extension principal (extension JWT). */
-  extension?: true;
 }
 interface ParsedPermission {
   access: string;

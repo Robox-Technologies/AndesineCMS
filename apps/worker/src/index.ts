@@ -25,19 +25,16 @@ import {
   recoverAbandonedSchemaMigrations,
   reconcileFailedSchemaMigrationJob
 } from "./schema-migrations";
-import {
-  EXTENSION_REGISTRY_JOB_NAME,
-  isExtensionRegistryEnabled,
-  refreshExtensions
-} from "./extensions/registry";
 
 const MAINTENANCE_QUEUE_NAME = "maintenance";
 const MAINTENANCE_INTERVAL_MS = 60_000;
-// Removed features (search, image analysis, OAuth apps); their schedulers may still be in Redis.
+// Removed features (search, image analysis, OAuth apps, extensions); their schedulers may still
+// be in Redis.
 const RETIRED_MAINTENANCE_JOBS = [
   "asset-search-indexing",
   "asset-analysis-recovery",
-  "oauth-client-cleanup"
+  "oauth-client-cleanup",
+  "extension-registry-refresh"
 ];
 const queueRedisClient = createClient({ url: config.QUEUE_REDIS_URL });
 
@@ -72,14 +69,6 @@ const maintenanceHandlers = new Map([
 ]);
 const maintenanceIntervals = new Map<string, number>();
 const reconciliations = new Set<Promise<void>>();
-
-if (isExtensionRegistryEnabled()) {
-  maintenanceHandlers.set(EXTENSION_REGISTRY_JOB_NAME, () => refreshExtensions(publishEvent));
-  maintenanceIntervals.set(
-    EXTENSION_REGISTRY_JOB_NAME,
-    config.EXTENSIONS_REGISTRY_REFRESH_SECONDS * 1000
-  );
-}
 
 const assetStorage = createAssetStorage(config);
 if (assetStorage) {
@@ -263,8 +252,8 @@ const startBackgroundWorkers = async (): Promise<void> => {
       { name, data: {}, opts: BACKGROUND_JOB_OPTIONS }
     );
   }
-  // Jobs scheduled by earlier versions, or before the registry was turned off, have no handler.
-  for (const name of [EXTENSION_REGISTRY_JOB_NAME, ...RETIRED_MAINTENANCE_JOBS]) {
+  // Jobs scheduled by earlier versions have no handler.
+  for (const name of RETIRED_MAINTENANCE_JOBS) {
     if (!maintenanceHandlers.has(name)) await maintenanceQueue.removeJobScheduler(name);
   }
   if (shutdownPromise) return;

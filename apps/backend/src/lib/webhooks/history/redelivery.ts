@@ -6,7 +6,6 @@ import {
 import { getDeliveryAccessStopReason, getDeliveryTime } from "@andesine/server/webhooks/delivery";
 import {
   getWebhookConfiguration,
-  loadStoredWebhookEvent,
   loadWebhookEndpoint
 } from "@andesine/server/webhooks/recording";
 import {
@@ -55,14 +54,9 @@ const redeliverWebhookDelivery = async (
     ...input,
     workspaceID,
     now: checkedAt,
-    lock: true,
-    extensionID: endpoint.extensionID ?? undefined
+    lock: true
   });
-  // Extension webhooks send a notification, not the payload; the access check below applies.
-  const { event, allowed } =
-    endpoint.kind === "extension"
-      ? { event: await loadStoredWebhookEvent(database, delivery), allowed: true }
-      : await readRetainedWebhookPayload(database, auth, delivery);
+  const { event, allowed } = await readRetainedWebhookPayload(database, auth, delivery);
 
   if (!allowed) {
     throw new ORPCError("FORBIDDEN", {

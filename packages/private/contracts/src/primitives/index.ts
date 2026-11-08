@@ -26,7 +26,6 @@ export {
   toWebhookOperationID,
   toWebhookDeliveryID,
   toWebhookRunID,
-  toWebhookAttemptID,
-  toExtensionID
+  toWebhookAttemptID
 } from "./id";
 export type { PublicIDPrefix } from "./id";

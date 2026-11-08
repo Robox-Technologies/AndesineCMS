@@ -1,6 +1,6 @@
 import { type Webhook, type WebhookQueryInput } from "#web/lib/data";
 
-/** Endpoint state shared by HTTP and extension webhooks. */
+/** Endpoint state for the webhook events page. */
 interface WebhookEventsEndpoint {
   url: string;
   enabled: boolean;

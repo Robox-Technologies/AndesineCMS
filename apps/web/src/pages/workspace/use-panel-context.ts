@@ -1,4 +1,4 @@
-import { useParams, useSearchParams } from "@solidjs/router";
+import { useParams } from "@solidjs/router";
 import { usePublishing } from "#web/context/publishing";
 import { useWorkspace } from "#web/context/workspace";
 
@@ -9,16 +9,14 @@ interface PanelContext {
 
 /**
  * The entry and the collection that the right side panels are for: the open entry and its
- * collection, the open collection page (e.g. its access control), or an extension page's.
+ * collection, or the open collection page (e.g. its access control).
  */
 const usePanelContext = () => {
-  const params = useParams<{ slug?: string; pageID?: string }>();
-  const [searchParams] = useSearchParams<{ collectionID?: string; entryID?: string }>();
+  const params = useParams<{ slug?: string }>();
   const { content } = useWorkspace();
 
   return (): PanelContext => {
-    const pageContext = params.pageID ? searchParams : {};
-    const entry = content.entries.get({ entryID: params.slug || pageContext.entryID || "" });
+    const entry = content.entries.get({ entryID: params.slug || "" });
 
     if (entry) return { entryID: entry.id, collectionID: entry.collectionID || undefined };
     if (params.slug?.startsWith("coll_")) return { collectionID: params.slug };
@@ -27,7 +25,7 @@ const usePanelContext = () => {
 
     if (schema) return { collectionID: schema.collectionID };
 
-    return { collectionID: pageContext.collectionID };
+    return {};
   };
 };
 

@@ -136,10 +136,6 @@ const lockWorkspace = async (
 };
 /** Principals without a membership have no actor. */
 const getWebhookActor = (auth: SessionData): WebhookActor | null => {
-  if (auth.type === "extension" && auth.extension) {
-    return { type: "extension", extensionID: auth.extension.extensionID };
-  }
-
   if (auth.type === "key" && auth.key) return { type: "key", keyID: auth.key.keyID };
 
   return auth.session?.memberID ? { type: "member", memberID: auth.session.memberID } : null;
@@ -263,7 +259,7 @@ function withAuthorization<Input, Resolved = undefined, Result = void>(
     );
   };
 
-  // Webhook events name the actor; an extension's own webhooks skip its changes.
+  // Webhook events name the actor.
   return (serviceInput: Input & AuthorizedServiceInput): Promise<Result> => {
     return runWithWebhookActor(getWebhookActor(serviceInput.auth), () => runService(serviceInput));
   };

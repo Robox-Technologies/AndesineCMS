@@ -1,6 +1,6 @@
 import { IconButton, Skeleton, Tooltip } from "@andesine/components";
 import { useLocation, useParams, useSearchParams } from "@solidjs/router";
-import { type Component, createEffect, createMemo, For, type JSX, Show, Suspense } from "solid-js";
+import { type Component, createEffect, createMemo, For, Show, Suspense } from "solid-js";
 import { Dynamic } from "solid-js/web";
 import { useLayout } from "#web/context/layout";
 import { useWorkspace } from "#web/context/workspace";
@@ -11,34 +11,20 @@ import { PublishingPanel, PublishingPanelFallback } from "./publishing";
 import { usePublishing } from "#web/context/publishing";
 import { RIGHT_SIDE_PANEL_PARAM } from "./panel-navigation";
 import { usePanelContext, usePublishingResolved } from "./use-panel-context";
-import { ExtensionIconScope, ExtensionPanelView } from "#web/components/extensions/panel-view";
-import {
-  extensionsLoading,
-  getExtensionPanels,
-  runningExtensions,
-  type RunningExtensionPanel
-} from "#web/lib/extensions";
 
 interface RightSidePanelOption {
   id: string;
   label: string;
   icon: string;
-  /** The extension whose manifest icon CSS styles `icon`. */
-  extension?: string;
   component: Component<{ opened?: boolean }>;
   fallback: Component;
   available(): boolean;
-}
-interface RightSidePanelIconProps {
-  option: RightSidePanelOption;
-  children: JSX.Element;
 }
 
 const DEFAULT_RIGHT_SIDE_PANEL_WIDTH = 248;
 const PUBLISHING_PANEL_ID = "publishing";
 // The built-in versions panels are the default, so they have no search parameter.
 const DEFAULT_PANEL_IDS = ["versions", "schema-versions"];
-const extensionOptions = new WeakMap<RunningExtensionPanel, RightSidePanelOption>();
 
 const VersionHistoryPanelFallback: Component = () => {
   return (
@@ -58,22 +44,16 @@ const useRightSidePanelHidden = () => {
 
   return () => location.pathname.startsWith(`/${params.workspaceID || ""}/settings`);
 };
-/** Whether the panels may still change, e.g. while the publishing state and extensions load. */
+/** Whether the panels may still change, e.g. while the publishing state loads. */
 const useRightSidePanelLoading = () => {
   const { content } = useWorkspace();
   const publishingAvailabilityResolved = usePublishingResolved();
 
-  return () => {
-    // Offline, extensions don't load and no panels show.
-    if (content.offline()) return false;
-
-    const isStarting = runningExtensions().some((extension) => extension.status() === "starting");
-
-    return !publishingAvailabilityResolved() || extensionsLoading() || isStarting;
-  };
+  // Offline, no panels show.
+  return () => !content.offline() && !publishingAvailabilityResolved();
 };
 const useRightSidePanelOptions = () => {
-  const params = useParams<{ slug?: string; extensionID?: string; pageID?: string }>();
+  const params = useParams<{ slug?: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
   const { content, currentWorkspace } = useWorkspace();
   const publishing = usePublishing();
@@ -90,7 +70,7 @@ const useRightSidePanelOptions = () => {
     const currentDeletedEntry = deletedEntry();
     const status = currentEntry ? content.getEntryPublishingStatus(currentEntry.id) : null;
     const publishedRoot = publishing.getPublishedEntryRoot(params.slug || "");
-    // Collection and schema pages and collection-bound extension pages show their collection's.
+    // Collection and schema pages show their collection's.
     const collectionID = currentEntry || currentDeletedEntry ? null : panelContext().collectionID;
     const publishingCollectionID = collectionID && content.getPublishingCollectionID(collectionID);
 
@@ -106,54 +86,6 @@ const useRightSidePanelOptions = () => {
     );
   });
   const publishingAvailabilityResolved = usePublishingResolved();
-  // Extensions get only context IDs: the panel's entry and collection.
-  const context = createMemo((): Record<string, string> => {
-    const { entryID, collectionID } = panelContext();
-    // The nearest collection with publishing on, e.g. a docs site's root for a nested entry.
-    const publishingCollectionID = collectionID && content.getPublishingCollectionID(collectionID);
-
-    return {
-      ...(entryID && { entryID }),
-      ...(collectionID && { collectionID }),
-      ...(publishingCollectionID && { publishingCollectionID })
-    };
-  });
-  const getPanelContext = (item: RunningExtensionPanel): Record<string, string> => {
-    const isOwnPage = params.pageID && params.extensionID === item.extension.extensionID;
-    // The open page of the panel's extension, e.g. to mark it in the panel's navigation.
-    const page: Record<string, string> = isOwnPage ? { pageID: params.pageID! } : {};
-
-    if (item.panel.side !== "right" || item.panel.context === "workspace") return page;
-
-    // Collection panels also get the open entry, e.g. to link its page.
-    return item.panel.context === "entry" || context().collectionID
-      ? { ...context(), ...page }
-      : {};
-  };
-  const isPanelAvailable = (item: RunningExtensionPanel): boolean => {
-    const context = getPanelContext(item);
-
-    if (item.panel.side !== "right" || item.panel.context === "workspace") return true;
-    // Its `publishingCollectionID` is known only then; the panel's loading state shows meanwhile.
-    if (!publishingAvailabilityResolved()) return false;
-
-    return Boolean(item.panel.context === "entry" ? context.entryID : context.collectionID);
-  };
-  const getExtensionOption = (item: RunningExtensionPanel): RightSidePanelOption => {
-    const option = extensionOptions.get(item) ?? {
-      id: item.id,
-      label: item.panel.name,
-      icon: item.panel.icon,
-      extension: item.extension.name,
-      component: () => <ExtensionPanelView item={item} context={getPanelContext(item)} />,
-      fallback: () => null,
-      available: () => isPanelAvailable(item)
-    };
-
-    extensionOptions.set(item, option);
-
-    return option;
-  };
   const options: RightSidePanelOption[] = [
     {
       id: "versions",
@@ -211,22 +143,10 @@ const useRightSidePanelOptions = () => {
   });
 
   return createMemo(() => {
-    const extensions = getExtensionPanels("right").map(getExtensionOption);
-
-    return content.offline()
-      ? []
-      : [...options, ...extensions].filter((option) => option.available());
+    return content.offline() ? [] : options.filter((option) => option.available());
   });
 };
 
-// Extension icons come from their manifest icon CSS, which applies only inside the scope.
-const RightSidePanelIcon: Component<RightSidePanelIconProps> = (props) => (
-  <Show when={props.option.extension} fallback={props.children}>
-    {(extension) => (
-      <ExtensionIconScope extension={extension()}>{props.children}</ExtensionIconScope>
-    )}
-  </Show>
-);
 const RightSidePanel: Component = () => {
   const { layout } = useLayout();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -237,7 +157,7 @@ const RightSidePanel: Component = () => {
     const requestedOptionID = typeof requested === "string" && requested ? requested : "versions";
     const option = options().find((item) => item.id === requestedOptionID);
 
-    // A requested extension panel shows once its extension starts, not another panel meanwhile.
+    // A requested panel shows once it's available, not another panel meanwhile.
     return option || (loading() && requested ? undefined : options()[0]);
   });
   const selectOption = (option: RightSidePanelOption) => {
@@ -262,18 +182,16 @@ const RightSidePanel: Component = () => {
                   <Show when={selected()}>
                     <div class="absolute left-0 top-0 h-full w-full rounded-lg bg-gradient-to-tr opacity-10" />
                   </Show>
-                  <RightSidePanelIcon option={option}>
-                    <IconButton
-                      // The selected option shows a gradient icon on its highlight.
-                      variant={selected() ? "link" : "ghost"}
-                      hover={!selected()}
-                      iconProps={{ class: "h-5 w-5" }}
-                      icon={option.icon}
-                      onClick={() => selectOption(option)}
-                      aria-label={option.label}
-                      aria-pressed={selected()}
-                    />
-                  </RightSidePanelIcon>
+                  <IconButton
+                    // The selected option shows a gradient icon on its highlight.
+                    variant={selected() ? "link" : "ghost"}
+                    hover={!selected()}
+                    iconProps={{ class: "h-5 w-5" }}
+                    icon={option.icon}
+                    onClick={() => selectOption(option)}
+                    aria-label={option.label}
+                    aria-pressed={selected()}
+                  />
                 </div>
               </Tooltip>
             );
@@ -336,7 +254,6 @@ const RightSidePanelToggle: Component = () => {
 export {
   DEFAULT_RIGHT_SIDE_PANEL_WIDTH,
   RightSidePanel,
-  RightSidePanelIcon,
   RightSidePanelToggle,
   useRightSidePanelHidden,
   useRightSidePanelLoading,

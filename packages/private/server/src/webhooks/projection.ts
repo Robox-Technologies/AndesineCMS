@@ -32,9 +32,6 @@ const projectWebhookEvent = (
     return null;
   }
 
-  // The recorder offers lifecycle events only to the described extension's webhooks.
-  if (event.subject.kind === "extension") return event;
-
   if (event.subject.kind === "channel") {
     if (!access.allowsChannel(event.subject.code)) return null;
 

@@ -11,7 +11,6 @@ import { QueryClient, QueryClientProvider } from "@tanstack/solid-query";
 import { ErrorBoundary, type ParentComponent, Show, Suspense, createSignal } from "solid-js";
 import { NotificationsProvider } from "./context/notifications";
 import { ClipboardProvider } from "./context/clipboard";
-import { ExtensionHostActions } from "./components/extensions/host-actions";
 import { LayoutProvider } from "./context/layout";
 import { authClient, client, config } from "./lib/api";
 import { getRequestEvent } from "solid-js/web";
@@ -163,9 +162,6 @@ const RootLayout: ParentComponent = (props) => {
             <ShortcutsProvider>
               <NotificationsProvider>
                 <ClipboardProvider>
-                  <Show when={config.PUBLIC_EXTENSIONS_ENABLED}>
-                    <ExtensionHostActions />
-                  </Show>
                   <LayoutProvider>
                     <ErrorBoundary
                       fallback={(error, reset) => {

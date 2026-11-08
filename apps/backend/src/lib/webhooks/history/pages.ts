@@ -25,12 +25,10 @@ import { describeWebhookAttempt, describeWebhookDeliveries, describeWebhookRuns 
 import { readRetainedWebhookPayload } from "./payload";
 import { loadWebhookAttempt, loadWebhookDelivery, loadWebhookRun } from "./records";
 
-// Shared by the Webhooks API and the extension webhook views; services authorize first.
+// Used by the Webhooks API; services authorize first.
 interface HistoryScope {
   workspaceID: string;
   now: Date;
-  /** The extension's UUID, for its managed webhooks. */
-  extensionID?: string;
 }
 interface PageScope extends HistoryScope {
   limit: number;
@@ -48,13 +46,12 @@ const listWebhookDeliveryPage = async (
   database: DatabaseClient,
   page: DeliveryListInput
 ): Promise<Page<WebhookDelivery>> => {
-  const { workspaceID, now, extensionID } = page;
+  const { workspaceID, now } = page;
 
   await loadWebhookEndpoint(database, {
     workspaceID,
     id: page.id,
-    includeDeleted: true,
-    extensionID
+    includeDeleted: true
   });
 
   const cursor = page.cursor
@@ -62,8 +59,7 @@ const listWebhookDeliveryPage = async (
         workspaceID,
         id: page.id,
         deliveryID: page.cursor,
-        now,
-        extensionID
+        now
       })
     : null;
   const { payload: _payload, ...columns } = getTableColumns(outboundDeliveries);

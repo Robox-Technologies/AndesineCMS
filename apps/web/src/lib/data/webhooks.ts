@@ -11,8 +11,6 @@ import { client } from "#web/lib/api";
 interface WebhookQueryInput {
   webhookID: string;
   workspaceID: string;
-  /** Selects an extension's webhook; `webhookID` is then its manifest webhook ID. */
-  extensionID?: string;
 }
 interface WebhookCatalogEvent extends WebhookEventDefinition {
   type: WebhookEventName;
@@ -36,13 +34,12 @@ interface WebhookRunTimeline {
 
 type Webhook = Awaited<ReturnType<typeof client.webhooks.get>>;
 type WebhookEventType = WebhookEventName;
-// Extension webhook history types also allow lifecycle events, so they cover both kinds.
-type WebhookEventPage = Awaited<ReturnType<typeof client.extensions.listWebhookDeliveries>>;
+type WebhookEventPage = Awaited<ReturnType<typeof client.webhooks.listDeliveries>>;
 type WebhookEvent = WebhookEventPage["data"][number];
 type WebhookEventState = WebhookEvent["state"];
 type WebhookRun = Awaited<ReturnType<typeof client.webhooks.listRuns>>["data"][number];
 type WebhookAttempt = Awaited<ReturnType<typeof client.webhooks.listAttempts>>["data"][number];
-type WebhookEventDetails = Awaited<ReturnType<typeof client.extensions.getWebhookDelivery>>;
+type WebhookEventDetails = Awaited<ReturnType<typeof client.webhooks.getDelivery>>;
 type WebhookFailureCategory = NonNullable<WebhookEvent["lastFailureCategory"]>;
 
 // The workspace ID is part of each cache key so workspace switches never reuse settings.
@@ -57,34 +54,20 @@ const webhookQuery = query(
   "webhook"
 );
 const listDeliveries = (input: WebhookQueryInput, page: DeliveryPageInput) => {
-  const { extensionID, webhookID } = input;
-
-  return extensionID
-    ? client.extensions.listWebhookDeliveries({ extensionID, webhookID, ...page })
-    : client.webhooks.listDeliveries({ id: webhookID, ...page });
+  return client.webhooks.listDeliveries({ id: input.webhookID, ...page });
 };
 const getDelivery = (input: WebhookEventQueryInput) => {
-  const { extensionID, webhookID, deliveryID } = input;
-
-  return extensionID
-    ? client.extensions.getWebhookDelivery({ extensionID, webhookID, deliveryID })
-    : client.webhooks.getDelivery({ id: webhookID, deliveryID });
+  return client.webhooks.getDelivery({ id: input.webhookID, deliveryID: input.deliveryID });
 };
 const listRuns = (input: WebhookEventQueryInput, cursor: string | undefined) => {
-  const { extensionID, webhookID, deliveryID } = input;
-  const page = { deliveryID, cursor, limit: 100 };
+  const { webhookID, deliveryID } = input;
 
-  return extensionID
-    ? client.extensions.listWebhookRuns({ extensionID, webhookID, ...page })
-    : client.webhooks.listRuns({ id: webhookID, ...page });
+  return client.webhooks.listRuns({ id: webhookID, deliveryID, cursor, limit: 100 });
 };
 const listAttempts = (input: WebhookEventQueryInput, runID: string) => {
-  const { extensionID, webhookID, deliveryID } = input;
-  const page = { deliveryID, runID, limit: 100 };
+  const { webhookID, deliveryID } = input;
 
-  return extensionID
-    ? client.extensions.listWebhookAttempts({ extensionID, webhookID, ...page })
-    : client.webhooks.listAttempts({ id: webhookID, ...page });
+  return client.webhooks.listAttempts({ id: webhookID, deliveryID, runID, limit: 100 });
 };
 // Rebuild the cursor chain on each refresh so page boundaries follow current results.
 const webhookEventsQuery = query(async (input: WebhookEventsQueryInput) => {

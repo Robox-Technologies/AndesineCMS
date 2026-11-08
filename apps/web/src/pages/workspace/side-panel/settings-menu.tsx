@@ -1,23 +1,16 @@
 import clsx from "clsx";
 import { createRef, ScrollShadow } from "@andesine/components";
-import { A, createAsync, useLocation, useParams } from "@solidjs/router";
+import { A, useLocation, useParams } from "@solidjs/router";
 import { type Component, createMemo, For, Show } from "solid-js";
 import { Dynamic } from "solid-js/web";
 
-import { ExtensionIcon, type ExtensionIconSource } from "#web/components/extensions/extension-icon";
 import { MenuSection } from "#web/components/menu-section";
 import { useWorkspace } from "#web/context/workspace";
-import { config } from "#web/lib/api";
-import { extensionsQuery } from "#web/lib/data";
-import { useRouteExtension } from "#web/lib/navigation";
-import { isSystemDisabled } from "../settings/extensions/state";
 
 interface SettingsMenuItem {
   icon: string;
-  /** Replaces `icon` with the extension's own icon. */
-  extensionIcon?: ExtensionIconSource | null;
   label: string;
-  /** A link, or a button with `onClick`, e.g. in an extension's navigation. */
+  /** A link, or a button with `onClick`. */
   href?: string;
   onClick?(): void;
   active?: boolean;
@@ -60,27 +53,9 @@ const SettingsMenuItemRow: Component<SettingsMenuItemRowProps> = (props) => (
       />
     </Show>
     <div class="relative flex h-6 w-6 items-center justify-center">
-      <Show
-        when={props.item.extensionIcon}
-        fallback={
-          <div
-            class={clsx(
-              "h-5 w-5 text-gray-400",
-              props.item.icon,
-              props.item.active && "bg-gradient-to-tr"
-            )}
-          />
-        }
-      >
-        {(source) => (
-          <ExtensionIcon
-            name={source().name}
-            icon={source().icon}
-            iconStyles={source().iconStyles}
-            class={clsx("h-5 w-5 text-gray-400", props.item.active && "bg-gradient-to-tr")}
-          />
-        )}
-      </Show>
+      <div
+        class={clsx("h-5 w-5 text-gray-400", props.item.icon, props.item.active && "bg-gradient-to-tr")}
+      />
     </div>
     <span class="relative flex-1 line-clamp-1" title={props.item.label}>
       {props.item.label}
@@ -99,22 +74,10 @@ const SettingsMenu: Component = () => {
     roleID?: string;
     webhookID?: string;
     workspaceID?: string;
-    extensionID?: string;
-    scope?: string;
-    name?: string;
   }>();
   const { sessions, currentWorkspace, hasPermission } = useWorkspace();
   const [scrollableContainerRef, setScrollableContainerRef] = createRef<HTMLElement | null>(null);
-  const routeExtension = useRouteExtension();
   const settingsPath = () => `/${params.workspaceID || ""}/settings`;
-  // Managers see when an update or a revocation keeps an extension disabled.
-  const extensions = createAsync(async () => {
-    const workspaceID = params.workspaceID;
-
-    if (!config.PUBLIC_EXTENSIONS_ENABLED || !workspaceID) return [];
-
-    return extensionsQuery(workspaceID).catch(() => []);
-  });
   const isRoute = (route: string) => location.pathname === `${settingsPath()}${route}`;
   const userName = createMemo(() => {
     const user = sessions().find((session) => session.user.id === currentWorkspace()?.userID)?.user;
@@ -128,19 +91,9 @@ const SettingsMenu: Component = () => {
     const roleActive = isRoute("/role") || editingRole;
     const groupActive = isRoute("/group") || editingGroup;
     const keyActive = isRoute("/key") || editingKey;
-    const publishableKey = keyActive && location.query.kind === "publishable";
-    const editingWebhook = Boolean(params.webhookID) && !params.extensionID;
+    const editingWebhook = Boolean(params.webhookID);
     const viewingEvents = editingWebhook && location.pathname.endsWith("/events");
     const webhookActive = isRoute("/webhook") || editingWebhook;
-    const editingExtension = Boolean(params.extensionID);
-    const installingExtension = Boolean(params.scope);
-    const viewingExtensionEvents = editingExtension && location.pathname.endsWith("/events");
-    const viewingExtensionSettings = editingExtension && location.pathname.endsWith("/settings");
-    // The overview and settings pages name the extension; the events page names the webhook.
-    const namesExtension = editingExtension && !viewingExtensionEvents;
-    const extension = namesExtension ? routeExtension() : null;
-    const needsAttention =
-      hasPermission("extensions") && (extensions() ?? []).some(isSystemDisabled);
 
     return [
       {
@@ -207,40 +160,6 @@ const SettingsMenu: Component = () => {
                   visible: true
                 },
                 {
-                  icon: "i-tabler:puzzle",
-                  label: "Extensions",
-                  href: `${settingsPath()}/extensions`,
-                  active: isRoute("/extensions"),
-                  visible: config.PUBLIC_EXTENSIONS_ENABLED,
-                  indicator: needsAttention,
-                  subItems: [
-                    {
-                      icon: installingExtension
-                        ? "i-lucide:download"
-                        : viewingExtensionEvents
-                          ? "i-lucide:send"
-                          : viewingExtensionSettings
-                            ? "i-lucide:settings-2"
-                            : "i-lucide:info",
-                      label: installingExtension
-                        ? "Install extension"
-                        : viewingExtensionEvents
-                          ? "Webhook events"
-                          : viewingExtensionSettings
-                            ? extension
-                              ? `${extension.displayName} settings`
-                              : "Extension settings"
-                            : (extension?.displayName ?? "Extension"),
-                      extensionIcon: extension,
-                      href: installingExtension
-                        ? `${settingsPath()}/extension-install/${params.scope}/${params.name}`
-                        : `${settingsPath()}/extension/${encodeURIComponent(params.extensionID || "")}${viewingExtensionSettings ? "/settings" : ""}`,
-                      active: editingExtension || installingExtension,
-                      visible: editingExtension || installingExtension
-                    }
-                  ]
-                },
-                {
                   icon: "i-lucide:code-xml",
                   label: "API",
                   href: `${settingsPath()}/api`,
@@ -248,9 +167,11 @@ const SettingsMenu: Component = () => {
                   visible: hasPermission("read:api_keys") || hasPermission("read:webhooks"),
                   subItems: [
                     {
-                      icon: publishableKey ? "i-tabler:circle-key" : "i-lucide:key-round",
-                      label: `${editingKey ? "Edit" : "Create"} ${publishableKey ? "publishable" : "secret"} key`,
-                      href: `${editingKey ? `${settingsPath()}/key/${encodeURIComponent(params.keyID!)}` : `${settingsPath()}/key`}?kind=${publishableKey ? "publishable" : "secret"}`,
+                      icon: "i-lucide:key-round",
+                      label: `${editingKey ? "Edit" : "Create"} API key`,
+                      href: editingKey
+                        ? `${settingsPath()}/key/${encodeURIComponent(params.keyID!)}`
+                        : `${settingsPath()}/key`,
                       active: keyActive,
                       visible: Boolean(params.keyID) || hasPermission("read:api_keys")
                     },

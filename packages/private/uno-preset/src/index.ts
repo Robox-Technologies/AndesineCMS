@@ -57,7 +57,7 @@ const andesineRules: Rule[] = [
     }
   ]
 ];
-/** Andesine theme tokens and rules, shared by the web app, landing, and extension builds. */
+/** Andesine theme tokens and rules for the web app. */
 const presetAndesine = definePreset(() => ({
   name: "andesine",
   theme: andesineTheme,

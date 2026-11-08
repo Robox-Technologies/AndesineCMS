@@ -85,12 +85,7 @@ const EventsSection: Component<EventsSectionProps> = (props) => {
       console.error(error);
       setReplayTargets([]);
       notify({ type: "error", text: getReplayErrorMessage(getWebhookErrorCode(error)) });
-      void revalidate([
-        "webhook",
-        "extension-webhooks",
-        "webhook-events",
-        "webhook-event-timeline"
-      ]);
+      void revalidate(["webhook", "webhook-events", "webhook-event-timeline"]);
     }
   }));
   const replayLabel = () => getReplayLabel(replayTargets());

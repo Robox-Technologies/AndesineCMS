@@ -15,7 +15,6 @@ import { useExplorerCollection, type ExplorerCollectionProps } from "./use-explo
 import { EXPLORER_GESTURE_PROPS } from "./explorer-dnd";
 import { usePublishing } from "#web/context/publishing";
 import { useParams } from "@solidjs/router";
-import { useExtensionPageHighlight } from "#web/lib/navigation/extension-page-highlight";
 import { ExplorerSchemaMigrationIndicator } from "./explorer-schema-migration";
 import { OverlayCollection } from "./overlay-collection";
 import { OverlayEntry } from "./overlay-entry";
@@ -23,7 +22,6 @@ import { OverlayEntry } from "./overlay-entry";
 const ExplorerCollection: Component<ExplorerCollectionProps> = (props) => {
   const publishing = usePublishing();
   const params = useParams<{ slug?: string }>();
-  const pageHighlight = useExtensionPageHighlight();
   const {
     BoundaryDropTarget,
     closestEdge,
@@ -53,9 +51,9 @@ const ExplorerCollection: Component<ExplorerCollectionProps> = (props) => {
     return content.isCollectionPublishingEnabled(props.collection.id);
   });
   const schema = createMemo(() => content.schemas.get(props.collection.id));
-  // Without a slug, e.g. on extension pages, nothing is open; collections may have no schema.
+  // Without a slug nothing is open; collections may have no schema.
   const schemaOpened = () => Boolean(params.slug) && params.slug === schema()?.id;
-  const highlighted = () => schemaOpened() || props.collection.id === pageHighlight();
+  const highlighted = () => schemaOpened();
   const collectionEditorOpened = () => props.collection.id === params.slug || highlighted();
   const schemaMigration = () => content.getSchemaMigration(props.collection.id);
   const restricted = createMemo(() => {

@@ -8,9 +8,6 @@ import {
   useParams
 } from "@solidjs/router";
 import { type Accessor, createMemo, lazy } from "solid-js";
-import { type ExtensionIconSource } from "#web/components/extensions/extension-icon";
-import { findExtensionPage, getExtensionPagePath } from "#web/lib/extensions";
-import { useRouteExtension } from "./route-extension";
 
 import CollectionPage from "../../pages/workspace/collection/page";
 import SettingsLayout from "../../pages/workspace/settings/layout";
@@ -25,11 +22,6 @@ import APISettingsPage from "../../pages/workspace/settings/api/page";
 import KeySettingsPage from "../../pages/workspace/settings/key/page";
 import WebhookSettingsPage from "../../pages/workspace/settings/webhook/page";
 import WebhookEventsPage from "../../pages/workspace/settings/webhook-events/page";
-import ExtensionsSettingsPage from "../../pages/workspace/settings/extensions/page";
-import ExtensionPage from "../../pages/workspace/settings/extension/page";
-import ExtensionSettingsPage from "../../pages/workspace/settings/extension-settings/page";
-import ExtensionInstallPage from "../../pages/workspace/settings/extension-install/page";
-import ExtensionWebhookEventsPage from "../../pages/workspace/settings/extension-webhook-events/page";
 
 const AuthLayout = lazy(() => import("../../pages/auth/layout"));
 const SignInPage = lazy(() => import("../../pages/auth/sign-in/page"));
@@ -38,28 +30,16 @@ const NewWorkspacePage = lazy(() => import("../../pages/new-workspace/page"));
 const WorkspaceLayout = lazy(() => import("../../pages/workspace/layout"));
 const EntryPage = lazy(() => import("../../pages/workspace/entry/page"));
 const SchemaPage = lazy(() => import("../../pages/workspace/schema/page"));
-const ExtensionPagePage = lazy(() => import("../../pages/workspace/extension/page"));
 
 interface RouteData {
   title: string;
-  /** Shown at the top-left of the settings header. */
-  extensionIcon?: ExtensionIconSource;
-  /** Data the page names, e.g. its extension, loads in the browser; a spinner shows meanwhile. */
-  loading?: boolean;
   breadcrumbs: Array<{
     label: string;
     path?: string;
   }>;
 }
-/** Loaded data that route titles and breadcrumbs name. */
-interface RouteContext {
-  extension: (ExtensionIconSource & { displayName: string }) | null;
-}
 
-const routesData: Record<
-  string,
-  (params: Params, query: SearchParams, context: RouteContext) => RouteData
-> = {
+const routesData: Record<string, (params: Params, query: SearchParams) => RouteData> = {
   "/:workspaceID/settings/personal": () => ({
     title: "Personal",
     breadcrumbs: [{ label: "Settings" }, { label: "Personal", path: "/settings/personal" }]
@@ -110,16 +90,15 @@ const routesData: Record<
     title: "API",
     breadcrumbs: [{ label: "Settings" }, { label: "API", path: "/settings/api" }]
   }),
-  "/:workspaceID/settings/key/:keyID?": (params, query) => {
-    const kind = query.kind === "publishable" ? "publishable" : "secret";
-    const label = `${params.keyID ? "Edit" : "Create"} ${kind} key`;
+  "/:workspaceID/settings/key/:keyID?": (params) => {
+    const label = `${params.keyID ? "Edit" : "Create"} API key`;
 
     return {
       title: label,
       breadcrumbs: [
         { label: "Settings" },
         { label: "API", path: "/settings/api" },
-        { label, path: `/settings/key/${params.keyID || ""}?kind=${kind}` }
+        { label, path: `/settings/key/${params.keyID || ""}` }
       ]
     };
   },
@@ -131,90 +110,6 @@ const routesData: Record<
       {
         label: params.webhookID ? "Edit webhook" : "Create webhook",
         path: `/settings/webhook/${params.webhookID || ""}`
-      }
-    ]
-  }),
-  "/:workspaceID/settings/extensions": () => ({
-    title: "Extensions",
-    breadcrumbs: [{ label: "Settings" }, { label: "Extensions", path: "/settings/extensions" }]
-  }),
-  "/:workspaceID/extensions/:extensionID/:pageID": (params, query, { extension }) => {
-    const found = findExtensionPage(params.extensionID ?? "", params.pageID ?? "");
-    const page = found?.page;
-    const parent = page?.parent && found?.extension.pages.find(({ id }) => id === page.parent);
-    // Breadcrumb paths are relative to the workspace; the parent gets the same context.
-    const parentPath =
-      parent &&
-      getExtensionPagePath(params.workspaceID ?? "", params.extensionID ?? "", parent, {
-        collectionID: query.collectionID as string | undefined,
-        entryID: query.entryID as string | undefined
-      })?.slice(`/${params.workspaceID}`.length);
-
-    return {
-      title: page?.name ?? "Extension",
-      extensionIcon: extension ?? undefined,
-      loading: !extension,
-      breadcrumbs: [
-        { label: extension?.displayName ?? "Extension" },
-        ...(parent ? [{ label: parent.name, path: parentPath || undefined }] : []),
-        { label: page?.name ?? "Page" }
-      ]
-    };
-  },
-  "/:workspaceID/settings/extension/:extensionID": (params, _query, { extension }) => ({
-    title: extension?.displayName ?? "Extension",
-    extensionIcon: extension ?? undefined,
-    loading: !extension,
-    breadcrumbs: [
-      { label: "Settings" },
-      { label: "Extensions", path: "/settings/extensions" },
-      {
-        label: extension?.displayName ?? "Extension",
-        path: `/settings/extension/${params.extensionID}`
-      }
-    ]
-  }),
-  "/:workspaceID/settings/extension/:extensionID/settings": (params, _query, { extension }) => ({
-    title: extension ? `${extension.displayName} settings` : "Extension settings",
-    extensionIcon: extension ?? undefined,
-    loading: !extension,
-    breadcrumbs: [
-      { label: "Settings" },
-      { label: "Extensions", path: "/settings/extensions" },
-      {
-        label: extension?.displayName ?? "Extension",
-        path: `/settings/extension/${params.extensionID}`
-      },
-      { label: "Settings", path: `/settings/extension/${params.extensionID}/settings` }
-    ]
-  }),
-  "/:workspaceID/settings/extension/:extensionID/webhook/:webhookID/events": (
-    params,
-    _query,
-    { extension }
-  ) => ({
-    title: "Webhook events",
-    breadcrumbs: [
-      { label: "Settings" },
-      { label: "Extensions", path: "/settings/extensions" },
-      {
-        label: extension?.displayName ?? "Extension",
-        path: `/settings/extension/${params.extensionID}`
-      },
-      {
-        label: "Webhook events",
-        path: `/settings/extension/${params.extensionID}/webhook/${params.webhookID}/events`
-      }
-    ]
-  }),
-  "/:workspaceID/settings/extension-install/:scope/:name": (params) => ({
-    title: "Install extension",
-    breadcrumbs: [
-      { label: "Settings" },
-      { label: "Extensions", path: "/settings/extensions" },
-      {
-        label: "Install extension",
-        path: `/settings/extension-install/${params.scope}/${params.name}`
       }
     ]
   }),
@@ -292,26 +187,6 @@ const routes: RouteDefinition[] = [
             component: KeySettingsPage
           },
           {
-            path: "/extensions",
-            component: ExtensionsSettingsPage
-          },
-          {
-            path: "/extension/:extensionID/webhook/:webhookID/events",
-            component: ExtensionWebhookEventsPage
-          },
-          {
-            path: "/extension/:extensionID/settings",
-            component: ExtensionSettingsPage
-          },
-          {
-            path: "/extension/:extensionID",
-            component: ExtensionPage
-          },
-          {
-            path: "/extension-install/:scope/:name",
-            component: ExtensionInstallPage
-          },
-          {
             path: "/webhook/:webhookID/events",
             component: WebhookEventsPage
           },
@@ -322,7 +197,6 @@ const routes: RouteDefinition[] = [
         ]
       },
       { path: "/", component: EntryPage },
-      { path: "/extensions/:extensionID/:pageID", component: ExtensionPagePage },
       {
         path: "/:slug",
         matchFilters: { slug: /^ent_/ },
@@ -342,21 +216,18 @@ const routes: RouteDefinition[] = [
   }
 ];
 
-/** Data such as an extension's name fills in after hydration. */
 const useRouteData = (): Accessor<RouteData | null> => {
   const params = useParams();
   const location = useLocation();
   const currentMatches = useCurrentMatches();
-  const extension = useRouteExtension();
   const routeData = createMemo(() => {
     const matches = currentMatches();
-    const context: RouteContext = { extension: extension() };
 
     for (const match of matches) {
       const routeData = routesData[match.route.pattern];
 
       if (routeData) {
-        return routeData(params, location.query, context);
+        return routeData(params, location.query);
       }
     }
 
@@ -373,7 +244,7 @@ const useRouteData = (): Accessor<RouteData | null> => {
       ? routesData[optionalRoutePatterns[settingsRoute]]
       : null;
 
-    if (optionalRouteData) return optionalRouteData(params, location.query, context);
+    if (optionalRouteData) return optionalRouteData(params, location.query);
 
     return null;
   });

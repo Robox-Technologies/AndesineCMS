@@ -61,13 +61,6 @@ const validateWebhookEventChange = (
     }
   }
 
-  // Lifecycle events describe an extension, not workspace content.
-  if (event.subject.kind === "extension") {
-    if (resources.length) throw new Error("Extension lifecycle events have no resources");
-
-    return { event, resources };
-  }
-
   if (event.subject.kind === "channel") {
     const needsResources = event.type === "publishing.channel_advanced";
 

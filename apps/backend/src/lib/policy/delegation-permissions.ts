@@ -1,9 +1,4 @@
 import { keyPermissionRequirements } from "@andesine/contracts/permissions";
-import {
-  PUBLISHABLE_KEYS_PERMISSION,
-  RESTRICTED_CONTENT_PERMISSION,
-  type ExtensionPermission
-} from "@andesine/contracts/extensions";
 import { type KeyPermission, type Permission } from "@andesine/contracts/entities";
 import { hasAuthPermission, isAdminAuthorization } from "./permissions";
 import type { SessionData } from "./session";
@@ -16,34 +11,14 @@ const rolePermissionRequirements: Partial<Record<Permission, KeyPermission[]>> =
   "webhooks": ["webhooks"],
   "read:webhooks": ["read:webhooks"]
 };
-// API keys and extensions hold API-key permissions, not role permissions.
-const isAPIAuthorization = (auth: SessionData): boolean => {
-  return auth.type === "key" || auth.type === "extension";
-};
+// API keys hold API-key permissions, not role permissions.
+const isAPIAuthorization = (auth: SessionData): boolean => auth.type === "key";
 const canGrantKeyPermission = (auth: SessionData, permission: KeyPermission): boolean => {
   return (
     auth.type === "session" &&
     keyPermissionRequirements[permission].every((required) => hasAuthPermission(auth, required))
   );
 };
-// Grants follow API-key delegation; restricted content needs workspace-wide read access.
-const canGrantExtensionPermission = (
-  auth: SessionData,
-  permission: ExtensionPermission
-): boolean => {
-  if (permission === PUBLISHABLE_KEYS_PERMISSION) {
-    return auth.type === "session" && hasAuthPermission(auth, "api_keys");
-  }
-
-  if (permission !== RESTRICTED_CONTENT_PERMISSION) return canGrantKeyPermission(auth, permission);
-
-  return auth.type === "session" && hasAuthPermission(auth, RESTRICTED_CONTENT_PERMISSION);
-};
-// Development extensions run only locally; the member grants as in a session.
-const canGrantDevelopmentPermission = (
-  auth: SessionData,
-  permission: ExtensionPermission
-): boolean => canGrantExtensionPermission(auth, permission);
 const canGrantRolePermission = (auth: SessionData, permission: Permission): boolean => {
   if (!isAPIAuthorization(auth)) return hasAuthPermission(auth, permission);
 
@@ -78,8 +53,6 @@ const canGrantRole = (
 
 export {
   canGrantKeyPermission,
-  canGrantExtensionPermission,
-  canGrantDevelopmentPermission,
   canGrantRolePermission,
   canGrantRole
 };

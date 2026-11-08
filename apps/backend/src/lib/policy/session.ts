@@ -5,10 +5,6 @@ import {
   type Permission
 } from "@andesine/contracts/entities";
 import { type WorkspaceEvent } from "@andesine/contracts/events";
-import {
-  type ExtensionPermission,
-  type PUBLISHABLE_KEYS_PERMISSION
-} from "@andesine/contracts/extensions";
 import * as z from "zod";
 
 interface UserAuthorization {
@@ -19,32 +15,12 @@ interface UserAuthorization {
   admin?: boolean;
 }
 
-/** The scope of a publishable key: short collection IDs (all when unset), and the browser origins. */
-interface PublishableKeyScope {
-  collectionIDs?: string[];
-  allowedOrigins: string[];
-}
-
-/** An extension backend, authenticated with its JWT; it has the extension grant only. */
-interface ExtensionAuthorization {
-  extensionID: string;
-  name: string;
-  version: string;
-  generation: number;
-  permissions: Array<Exclude<ExtensionPermission, typeof PUBLISHABLE_KEYS_PERMISSION>>;
-  publishableKeys: boolean;
-  /** Enabled, without a disabled reason, and installed. */
-  active: boolean;
-  uninstalled: boolean;
-}
-
 interface SessionData {
   id: string;
-  type: "key" | "session" | "extension";
+  type: "key" | "session";
   workspaceID: string;
   session?: UserAuthorization;
-  key?: { keyID: string; permissions: KeyPermission[]; publishable?: PublishableKeyScope };
-  extension?: ExtensionAuthorization;
+  key?: { keyID: string; permissions: KeyPermission[] };
 }
 
 const userAuthorizationType = z.object({
@@ -71,13 +47,7 @@ const sessionDataType: z.ZodType<SessionData> = z.discriminatedUnion("type", [
     type: z.literal("key"),
     key: z.object({
       keyID: z.string(),
-      permissions: z.array(keyPermissionType),
-      publishable: z
-        .object({
-          collectionIDs: z.array(z.string()).optional(),
-          allowedOrigins: z.array(z.string())
-        })
-        .optional()
+      permissions: z.array(keyPermissionType)
     })
   })
 ]);
@@ -117,4 +87,4 @@ export {
   parseSessionData,
   sessionDataType
 };
-export type { ExtensionAuthorization, PublishableKeyScope, SessionData, UserAuthorization };
+export type { SessionData, UserAuthorization };

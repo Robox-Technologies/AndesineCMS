@@ -23,17 +23,9 @@ import { useWorkspace, WorkspaceProvider } from "#web/context/workspace";
 import { EditorToolbar } from "./editor-toolbar";
 import { Menu } from "./menu";
 import { ProfileMenu } from "./profile-menu";
-import {
-  findLeftExtensionPanel,
-  type PrimaryPanel,
-  SidePanel,
-  usePrimaryPanel
-} from "./side-panel";
+import { type PrimaryPanel, SidePanel, usePrimaryPanel } from "./side-panel";
 import { VerticalResizeHandle } from "./vertical-resize-handle";
 import { SnapshotErrorDialog } from "./snapshot-error-dialog";
-import { ExtensionLoader } from "#web/components/extensions/extension-loader";
-import { ExtensionMember } from "#web/components/extensions/extension-member";
-import { ExtensionNotices } from "#web/components/extensions/extension-notices";
 import { isOffline } from "#web/lib/offline";
 import { createMediaQuery } from "@solid-primitives/media";
 import { useNotify } from "#web/context/notifications";
@@ -63,7 +55,7 @@ const WorkspaceRightSidePanel: Component<WorkspaceRightSidePanelProps> = (props)
   const isDocumentRoute = () => {
     return Boolean(params.slug?.startsWith("ent_") || params.slug?.startsWith("sch_"));
   };
-  // An open panel stays while its panels load: a requested extension's, or the document's
+  // An open panel stays while its panels load: a requested one, or the document's
   // until content shows whether it exists.
   const available = () => {
     const isLoadingRequested = loading() && Boolean(searchParams[RIGHT_SIDE_PANEL_PARAM]);
@@ -145,7 +137,9 @@ const WorkspaceLayout: Component<RouteSectionProps> = (props) => {
     } else {
       setSearchParams({
         [LEFT_SIDE_PANEL_PARAM]:
-          nextPanel === "help" || nextPanel.startsWith("ext:") ? nextPanel : undefined
+          nextPanel === "help" || nextPanel === "groups" || nextPanel.startsWith("ext:")
+            ? nextPanel
+            : undefined
       });
     }
 
@@ -266,9 +260,12 @@ const WorkspaceLayout: Component<RouteSectionProps> = (props) => {
         </div>
         <Dropdown
           title={
-            findLeftExtensionPanel(mobilePanel())?.panel.name ??
-            { explorer: "Explorer", settings: "Settings", help: "Help" }[mobilePanel() as string] ??
-            "Help"
+            {
+              explorer: "Explorer",
+              groups: "Resource groups",
+              settings: "Settings",
+              help: "Help"
+            }[mobilePanel()]
           }
           class="md:hidden"
           anchorPoint={{ x: 0, y: 0 }}
@@ -285,11 +282,6 @@ const WorkspaceLayout: Component<RouteSectionProps> = (props) => {
           </div>
         </Dropdown>
         <SnapshotErrorDialog />
-        <Show when={config.PUBLIC_EXTENSIONS_ENABLED}>
-          <ExtensionMember />
-          <ExtensionLoader />
-          <ExtensionNotices />
-        </Show>
       </PublishingProvider>
     </WorkspaceProvider>
   );

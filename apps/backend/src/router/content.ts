@@ -17,8 +17,7 @@ const contentRouter = handlers.router({
   listEntries: authorizedHandlers.listEntries.handler(({ context, input }) =>
     Publishing.Entries.listContent({
       ...input,
-      workspaceID: context.auth.workspaceID,
-      collectionScope: context.auth.key?.publishable?.collectionIDs
+      workspaceID: context.auth.workspaceID
     })
   ),
   getSchema: authorizedHandlers.getSchema.handler(({ context, input }) =>
@@ -41,7 +40,6 @@ const contentRouter = handlers.router({
       expectedSchemaHash: input.expectedSchemaHash,
       channel: input.channel,
       snapshotID: input.snapshotID,
-      collectionScope: context.auth.key?.publishable?.collectionIDs,
       format: input.contentFormat
     });
     const entityTag = hashEntityTag(content);
@@ -60,8 +58,7 @@ const contentRouter = handlers.router({
       collectionSlugPath: input.collectionSlugPath,
       collectionPath: input.collectionPath,
       channel: input.channel,
-      snapshotID: input.snapshotID,
-      collectionScope: context.auth.key?.publishable?.collectionIDs
+      snapshotID: input.snapshotID
     });
     const entityTag = hashEntityTag(content);
     const headers = getCacheHeaders(entityTag);

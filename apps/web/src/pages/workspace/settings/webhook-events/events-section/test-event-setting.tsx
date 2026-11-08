@@ -45,11 +45,7 @@ const TestEventSetting: Component<TestEventSettingProps> = (props) => {
   return (
     <Setting
       label="Send test event"
-      description={
-        props.source.target.extensionID
-          ? "Send a sample of a selected event to the development backend"
-          : "Send a sample of a selected event"
-      }
+      description="Send a sample of a selected event"
       fade={false}
     >
       <DropdownMenu

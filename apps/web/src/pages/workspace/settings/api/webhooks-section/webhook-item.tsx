@@ -29,7 +29,6 @@ interface WebhookItemProps {
   onSetEnabled(webhooks: Webhook[], enabled: boolean): void;
 }
 
-// Extension webhooks also pause while their extension is off (`extension`).
 const getStateIcon = (webhook: WebhookState) => {
   if (webhook.enabled) return "i-lucide:webhook text-gray-400";
   if (webhook.disabledReason === "failures") return "i-lucide:circle-alert text-red-500";
@@ -48,7 +47,6 @@ const getStateLabel = (webhook: WebhookState) => {
       : "Disabled after repeated failures";
   }
 
-  if (webhook.disabledReason === "extension") return "Paused while the extension is off";
   if (!webhook.enabled) return "Disabled";
 
   if (consecutiveFailures > 0 && lastFailureAt) {
