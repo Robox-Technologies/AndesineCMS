@@ -1,4 +1,7 @@
-import { DEFAULT_MAX_UPLOAD_BYTES } from "@andesine/contracts/assets";
+import {
+  DEFAULT_MAX_FILE_UPLOAD_BYTES,
+  DEFAULT_MAX_UPLOAD_BYTES
+} from "@andesine/contracts/assets";
 import * as z from "zod";
 
 const optionalString = z.preprocess(
@@ -21,6 +24,8 @@ const assetConfigSchema = z.object({
   ASSET_S3_SECRET_ACCESS_KEY: optionalString,
   ASSET_S3_FORCE_PATH_STYLE: z.stringbool().default(false),
   ASSET_MAX_UPLOAD_BYTES: positiveInteger(DEFAULT_MAX_UPLOAD_BYTES, 64 * 1024 ** 2),
+  // PDF, PPTX and DOCX uploads, which are stored without processing.
+  ASSET_MAX_FILE_UPLOAD_BYTES: positiveInteger(DEFAULT_MAX_FILE_UPLOAD_BYTES, 256 * 1024 ** 2),
   ASSET_MAX_INPUT_PIXELS: positiveInteger(25_000_000, 100_000_000),
   ASSET_STORAGE_BYTES: positiveInteger(50 * 1024 ** 3),
   ASSET_UPLOAD_EXPIRY_HOURS: positiveInteger(3, 168),
@@ -29,5 +34,10 @@ const assetConfigSchema = z.object({
 
 type AssetConfig = z.infer<typeof assetConfigSchema>;
 
-export { assetConfigSchema };
+/** The largest upload of any kind; the transport limit for upload requests. */
+const getMaxAssetUploadBytes = (config: AssetConfig): number => {
+  return Math.max(config.ASSET_MAX_UPLOAD_BYTES, config.ASSET_MAX_FILE_UPLOAD_BYTES);
+};
+
+export { assetConfigSchema, getMaxAssetUploadBytes };
 export type { AssetConfig };

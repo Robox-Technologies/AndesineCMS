@@ -124,7 +124,7 @@ const contentContract = baseContract.prefix("/content").router({
     .route({
       summary: "Download a published asset",
       description:
-        "Returns binary image data from a publication snapshot. No API key is required. The asset must belong to the entry in that available snapshot. Use the asset URLs returned with published content.",
+        "Returns binary image or file data from a publication snapshot. Images are served inline; PDF, PPTX and DOCX files as attachments under their uploaded name. No API key is required. The asset must belong to the entry in that available snapshot. Use the asset URLs returned with published content.",
       tags: ["content"],
       method: "GET",
       path: "/assets/{workspaceID}/{snapshotID}/{entryID}/{assetID}/{variant}",
@@ -153,7 +153,8 @@ const contentContract = baseContract.prefix("/content").router({
         headers: z.object({
           "Cache-Control": z.literal("private, no-store"),
           "X-Content-Type-Options": z.literal("nosniff"),
-          "Content-Disposition": z.literal("inline")
+          // Lowercase: oRPC keeps a file body's `content-disposition` only under this exact name.
+          "content-disposition": z.string()
         }),
         body: z.file()
       })

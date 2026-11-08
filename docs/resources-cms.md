@@ -72,12 +72,12 @@ File.
 
 ### Resource schema (on `Resources`, inherited by every group)
 
-| Field       | Kind                            | Key in the API | Notes                                                                    |
-| ----------- | ------------------------------- | -------------- | ------------------------------------------------------------------------ |
-| Kind        | select `article` / `file`       | `kind`         | Defaults to `article`                                                    |
-| Description | text                            | `description`  | Required, ≤ 160 characters                                               |
-| File        | url (optional)                  | `file`         | For `file` items. A link to the hosted file until core file assets exist |
-| Body        | fragment, all blocks (optional) | `body`         | The article content                                                      |
+| Field       | Kind                            | Key in the API | Notes                                                                       |
+| ----------- | ------------------------------- | -------------- | --------------------------------------------------------------------------- |
+| Kind        | select `article` / `file`       | `kind`         | Defaults to `article`                                                       |
+| Description | text                            | `description`  | Required, ≤ 160 characters                                                  |
+| File        | file (optional)                 | `file`         | For `file` items: an uploaded PDF, PPTX or DOCX (the value is its asset ID) |
+| Body        | fragment, all blocks (optional) | `body`         | The article content                                                         |
 
 The entry's name is the title.
 
@@ -177,6 +177,8 @@ them when they'd be last.
 | Output panel              | `/output`, or a code block with language `output` | ` ```output `                                                    |
 | Callout                   | `/tip`, `/watch out`, `/try it`, or `/callout`    | `> [!TIP] Title` + `> body` (also `[!WARNING]`, `[!TRY]`)        |
 | Image                     | Upload an image and set alt text                  | `![alt](stable URL)`                                             |
+| Link to a file            | Link menu → paperclip: upload a PDF, PPTX or DOCX | `[name](stable file URL)`                                        |
+| Download item             | Kind `file`, then upload in the File property     | `file: { url, byteSize, type, name }`                            |
 
 Tables with merged cells, or cells holding more than one paragraph, can't be written as Markdown. Such an article is
 left out of reads and reported as an issue.
@@ -351,11 +353,12 @@ ANDESINE_API_URL=http://localhost:43211 ANDESINE_ADMIN_KEY=adn_sk_... \
     --site ../website                 # website repo (branch feature/python-docs); omit to skip articles
     --site-url https://robox.com.au   # base for relative image paths (default)
     --webhook-url https://<resources-api>/v1/hooks/andesine   # optional: register the webhook
+    --payload-url https://<old CMS>   # optional: import the old Teacher/Student Resources as drafts
     --no-publish                      # import without publishing
     --dry-run                         # print what would change
 ```
 
-The admin key needs `collections`, `entries`, `publishing`, `webhooks` and the read permissions.
+The admin key needs `collections`, `entries`, `publishing`, `webhooks`, `roles` and the read permissions.
 
 What it does, in order:
 
@@ -379,7 +382,17 @@ What it does, in order:
 5. **Webhook.** With `--webhook-url`, it creates the webhook unless one with that URL already exists. It prints the
    `whsec_` secret **once**. Store it as `ANDESINE_WEBHOOK_SECRET`.
 
-Not yet included: importing the old Payload "Teacher Resources" and "Student Resources" items, and creating roles.
+It also:
+
+- **Roles.** Sets the `Editor` role to edit and save without publishing, and creates `Publisher`, which can also
+  publish (the key needs `roles`). Add people with `pnpm user:create … --role Editor` or `--role Publisher`.
+- **Titles with `/`.** Entry names can't contain `/`, so "Ro/Box" is written with a division slash (`∕`), which
+  looks the same. The slug is `ro-box` either way.
+- **Old Payload items** (`--payload-url <old CMS origin>`). Imports published "Teacher Resources" items into Lesson
+  Plans and "Student Resources" into Instructions, as **drafts** for review. Articles are converted from Lexical
+  to Ro/Box Markdown (`scripts/payload.ts`); anything unsupported is kept as text and reported. Downloads are
+  re-uploaded as file assets, once per entry. An item whose title matches a repo article is skipped. Without
+  `--site`, existing entries are never changed.
 
 ---
 
@@ -409,7 +422,7 @@ pnpm --filter @robox/resources-api deploy
 
 ### Website side (later, out of scope here)
 
-At build time, the website:
+The full handoff is in [robox-website-handoff.md](./robox-website-handoff.md). In short, at build time the website:
 
 - fetches `/v1/groups` and `/v1/content`, keeping the "empty on failure" pattern;
 - merges the Library Reference in after the CMS groups;
@@ -435,9 +448,8 @@ it in `src/resources.ts` through its camelCase key.
 
 ## Known limitations
 
-- **No file uploads yet.** Andesine assets are images only, so `File` is a URL to a file hosted elsewhere. Core
-  PDF/PPTX/DOCX assets are planned (plan §4). The Resources API already accepts `asset:<id>` values and objects with
-  a `url`, so the response shape won't change.
+- **File types.** Uploads are PDF, PPTX or DOCX, up to `ASSET_MAX_FILE_UPLOAD_BYTES` (25 MB). The worker checks
+  the bytes match the extension. Older `File` values holding a URL still work.
 - **The editor's styles are a port** of the website's (see How content looks in the editor), so style changes on
   the website need copying across.
 - **Callout titles are plain text.** Formatting in a title line is not kept.

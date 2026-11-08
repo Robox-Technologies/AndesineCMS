@@ -4,6 +4,7 @@ import {
   hashEntityTag,
   matchesEntityTag
 } from "#backend/lib/transport";
+import { getAssetContentDisposition } from "@andesine/server/assets";
 import { Asset } from "#backend/services/assets";
 import { Publishing } from "#backend/services/publishing";
 import { api } from "./implement";
@@ -23,14 +24,18 @@ const contentRouter = handlers.router({
   getSchema: authorizedHandlers.getSchema.handler(({ context, input }) =>
     Publishing.Entries.getSchema({ ...input, workspaceID: context.auth.workspaceID })
   ),
-  getAsset: handlers.getAsset.handler(async ({ input }) => ({
-    headers: {
-      "Cache-Control": "private, no-store" as const,
-      "X-Content-Type-Options": "nosniff" as const,
-      "Content-Disposition": "inline" as const
-    },
-    body: await Asset.getPublished(input)
-  })),
+  getAsset: handlers.getAsset.handler(async ({ input }) => {
+    const file = await Asset.getPublished(input);
+
+    return {
+      headers: {
+        "Cache-Control": "private, no-store" as const,
+        "X-Content-Type-Options": "nosniff" as const,
+        "content-disposition": getAssetContentDisposition(file.type, file.name)
+      },
+      body: file
+    };
+  }),
   get: authorizedHandlers.get.handler(async ({ context, input }) => {
     const content = await Publishing.Entries.getContent({
       workspaceID: context.auth.workspaceID,

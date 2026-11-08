@@ -36,6 +36,25 @@ services:
     volumes:
       - redis-data:/data
 
+  # Asset storage (S3-compatible), private. Signed URLs send browsers here, so put an HTTPS proxy
+  # in front of 127.0.0.1:3900 and set ASSET_S3_ENDPOINT to its public address. Then run
+  # `pnpm storage:init -- --compose-file compose.yaml` once.
+  garage:
+    image: dxflrs/garage:v2.3.0
+    environment:
+      GARAGE_RPC_SECRET: ${GARAGE_RPC_SECRET:?Set GARAGE_RPC_SECRET in .env (openssl rand -hex 32)}
+    healthcheck:
+      test: ["CMD", "/garage", "status"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    ports:
+      - "127.0.0.1:${GARAGE_PORT:-3900}:3900"
+    volumes:
+      - ./config/garage.toml:/etc/garage.toml:ro
+      - garage-meta:/var/lib/garage/meta
+      - garage-data:/var/lib/garage/data
+
   migrate:
     build:
       context: .
@@ -56,6 +75,8 @@ services:
         condition: service_completed_successfully
       redis:
         condition: service_healthy
+      garage:
+        condition: service_healthy
     environment:
       DATABASE_URL: postgresql://andesine:andesine@postgres:5432/andesine
       REDIS_URL: redis://redis:6379
@@ -72,6 +93,8 @@ services:
       migrate:
         condition: service_completed_successfully
       redis:
+        condition: service_healthy
+      garage:
         condition: service_healthy
     environment:
       DATABASE_URL: postgresql://andesine:andesine@postgres:5432/andesine
@@ -98,3 +121,5 @@ services:
 volumes:
   postgres-data:
   redis-data:
+  garage-meta:
+  garage-data:

@@ -1,4 +1,4 @@
-# Local services for development: `pnpm services` starts them, `pnpm dev` runs the apps on the host.
+# Local services for development (Postgres, Redis, Garage): `pnpm services` starts them, `pnpm dev` runs the apps on the host.
 # The ports differ from the usual ones, so e.g. Postgres.app or a Homebrew Redis can keep running;
 # `DEV_*_PORT` in `.env` changes them. `compose.yaml` is for self-hosting the whole app.
 name: andesine-dev
@@ -46,6 +46,26 @@ services:
     volumes:
       - redis-data:/data
 
+  # Asset storage (S3-compatible). Private bucket; files reach browsers only through short-lived
+  # signed URLs or the backend. Set up with `pnpm storage:init`.
+  garage:
+    image: dxflrs/garage:v2.3.0
+    environment:
+      GARAGE_RPC_SECRET: ${GARAGE_RPC_SECRET:?Set GARAGE_RPC_SECRET in .env (openssl rand -hex 32)}
+    healthcheck:
+      test: ["CMD", "/garage", "status"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+    ports:
+      - "127.0.0.1:${DEV_GARAGE_PORT:-43216}:3900"
+    volumes:
+      - ./config/garage.toml:/etc/garage.toml:ro
+      - garage-meta:/var/lib/garage/meta
+      - garage-data:/var/lib/garage/data
+
 volumes:
   postgres-data:
   redis-data:
+  garage-meta:
+  garage-data:

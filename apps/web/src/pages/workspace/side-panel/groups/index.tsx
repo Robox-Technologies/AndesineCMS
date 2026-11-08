@@ -20,6 +20,8 @@ const RESOURCES_PATH = "/resources";
 const GROUPS_PATH = "/resource-groups";
 const RESERVED = new Set(["python-reference"]);
 const ACCENTS = ["red", "yellow", "green", "blue"];
+// Must match the Resources API's MAX_DESCRIPTION_LENGTH.
+const MAX_DESCRIPTION_LENGTH = 160;
 const EMPTY_FORM = { title: "", tag: "", blurb: "", accent: "blue" };
 
 interface GroupRow {
@@ -70,7 +72,35 @@ const loadGroups = async (): Promise<GroupRow[]> => {
     }
   }
 
-  return collections.map((collection) => {
+  // What the website would reject about each item: its description and, for files, the file.
+  const itemProblems = await Promise.all(
+    collections.map(async (collection) => {
+      const entries = await listAll((cursor) => {
+        return client.entries.list({ collectionID: collection.id, limit: 100, cursor });
+      });
+      const details = await Promise.all(entries.map(({ id }) => client.entries.get({ id })));
+
+      return details.flatMap((entry) => {
+        const properties = entry.properties as Properties;
+        const description = readValue(properties, "description");
+        const problems: string[] = [];
+
+        if (!description) problems.push(`"${entry.name}": no description`);
+        if (description.length > MAX_DESCRIPTION_LENGTH) {
+          problems.push(
+            `"${entry.name}": description is ${description.length} characters (max ${MAX_DESCRIPTION_LENGTH})`
+          );
+        }
+        if (readValue(properties, "kind") === "file" && !readValue(properties, "file")) {
+          problems.push(`"${entry.name}": no file`);
+        }
+
+        return problems;
+      });
+    })
+  );
+
+  return collections.map((collection, collectionIndex) => {
     const slug = collection.slugPath.split("/").pop() ?? "";
     const properties = settings.get(slug);
     const problems: string[] = [];
@@ -85,6 +115,7 @@ const loadGroups = async (): Promise<GroupRow[]> => {
       if (!readValue(properties, "blurb")) problems.push("No blurb");
       if (!ACCENTS.includes(readValue(properties, "accent"))) problems.push("No accent");
     }
+    problems.push(...itemProblems[collectionIndex]);
 
     return { id: collection.id, slug, name: collection.name, problems };
   });

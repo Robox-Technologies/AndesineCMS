@@ -64,6 +64,7 @@ const assets = pgTable(
 );
 
 // One row per physical processed file. Small display files also serve as thumbnails.
+// File assets (PDF, PPTX, DOCX) have one `source` row holding the uploaded bytes.
 const assetFiles = pgTable(
   "asset_files",
   {
@@ -83,7 +84,11 @@ const assetFiles = pgTable(
     unique("asset_files_object_key_unique").on(table.objectKey),
     check("asset_files_object_key_not_empty", sql`length(trim(${table.objectKey})) > 0`),
     check("asset_files_byte_size_positive", sql`${table.byteSize} > 0`),
-    check("asset_files_dimensions_positive", sql`${table.width} > 0 and ${table.height} > 0`)
+    // Documents have no dimensions; they are stored with a width and height of 0.
+    check(
+      "asset_files_dimensions_positive",
+      sql`(${table.width} > 0 and ${table.height} > 0) or (${table.format}::text in ('pdf', 'pptx', 'docx') and ${table.width} = 0 and ${table.height} = 0)`
+    )
   ]
 );
 

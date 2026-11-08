@@ -1,4 +1,5 @@
 import type { PropertyType } from "@andesine/document";
+import { publicID } from "@andesine/contracts/primitives";
 import {
   getEmptyPropertyValue,
   type SchemaProperty,
@@ -126,6 +127,12 @@ const migratePropertyValue = (
   if (property.type === "select") return migrateSelectValue(property, value, options);
   if (property.type === "multi-select") {
     return migrateMultiSelectValue(property, value, options);
+  }
+  // Only an asset ID survives; a URL or text can't become an uploaded file.
+  if (property.type === "file") {
+    return publicID("ast").safeParse(value).success
+      ? { contentLost: false, value: value as string }
+      : getFallbackValue(property, true, options);
   }
 
   if (typeof value === "string") return { contentLost: false, value };

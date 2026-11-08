@@ -522,7 +522,7 @@ export interface paths {
     };
     /**
      * Download a published asset
-     * @description Returns binary image data from a publication snapshot. No API key is required. The asset must belong to the entry in that available snapshot. Use the asset URLs returned with published content.
+     * @description Returns binary image or file data from a publication snapshot. Images are served inline; PDF, PPTX and DOCX files as attachments under their uploaded name. No API key is required. The asset must belong to the entry in that available snapshot. Use the asset URLs returned with published content.
      */
     get: operations["content.getAsset"];
     put?: never;
@@ -868,7 +868,7 @@ export interface paths {
     put?: never;
     /**
      * Create a role
-     * @description Creates a workspace role. Names are unique without regard to case and must contain 1 to 50 characters after trimming. Requires the Pro plan and permission to delegate the selected permissions.
+     * @description Creates a workspace role. Names are unique without regard to case and must contain 1 to 50 characters after trimming. Requires permission to delegate the selected permissions.
      *
      *     Required API key permissions: roles. Write permissions also grant read access for the same resource.
      */
@@ -889,7 +889,7 @@ export interface paths {
     get?: never;
     /**
      * Update a role
-     * @description Changes a role name or permissions. Names are unique without regard to case. Requires the Pro plan and permission to delegate the selected permissions. Built-in roles have additional restrictions.
+     * @description Changes a role name or permissions. Names are unique without regard to case. Requires permission to delegate the selected permissions. Built-in roles have additional restrictions.
      *
      *     Required API key permissions: roles. Write permissions also grant read access for the same resource.
      */
@@ -897,7 +897,7 @@ export interface paths {
     post?: never;
     /**
      * Delete a role
-     * @description Deletes a custom role and updates its assignments. Built-in roles cannot be deleted. Requires the Pro plan.
+     * @description Deletes a custom role and updates its assignments. Built-in roles cannot be deleted.
      *
      *     Required API key permissions: roles. Write permissions also grant read access for the same resource.
      */
@@ -2689,6 +2689,8 @@ export interface components {
       };
       limits: {
         maxUploadBytes: number;
+        /** @description Limit for PDF, PPTX and DOCX uploads */
+        maxFileUploadBytes: number;
         assetStorageBytes: number;
         defaultPageSize: number;
         maxPageSize: number;
@@ -3170,7 +3172,7 @@ export interface components {
       kind: "property";
       label: string;
       /** @enum {string} */
-      type: "text" | "number" | "checkbox" | "date" | "url" | "select" | "multi-select";
+      type: "text" | "number" | "checkbox" | "date" | "url" | "select" | "multi-select" | "file";
       initialValue: components["schemas"]["SchemaPropertyValue"];
       options: string[];
       optional?: boolean;
@@ -3252,11 +3254,12 @@ export interface components {
        * @description Property type
        * @enum {string}
        */
-      type: "text" | "number" | "checkbox" | "date" | "url" | "select" | "multi-select";
+      type: "text" | "number" | "checkbox" | "date" | "url" | "select" | "multi-select" | "file";
       value: components["schemas"]["EntryPropertyValue"];
     };
     /** @enum {string} */
-    EntryPropertyKind: "text" | "number" | "checkbox" | "date" | "url" | "select" | "multi-select";
+    EntryPropertyKind:
+      "text" | "number" | "checkbox" | "date" | "url" | "select" | "multi-select" | "file";
     EntryPropertyValue: string | number | boolean | string[] | null;
     Pagination: {
       nextCursor: string | null;
@@ -3283,7 +3286,7 @@ export interface components {
       expiresAt: string;
     };
     /** @enum {string} */
-    AssetFileFormat: "jpeg" | "png" | "webp";
+    AssetFileFormat: "jpeg" | "png" | "webp" | "pdf" | "pptx" | "docx";
     /** @enum {string} */
     AssetVariant: "thumbnail" | "display" | "source";
     AssetDuplicate: {
@@ -3401,9 +3404,13 @@ export interface components {
       assetID: string;
       variant: components["schemas"]["AssetVariant"];
       format: components["schemas"]["AssetFileFormat"];
+      /** @description 0 for PDF, PPTX and DOCX files */
       width: number;
+      /** @description 0 for PDF, PPTX and DOCX files */
       height: number;
       byteSize: number;
+      /** @description Name of the uploaded file */
+      filename: string;
       /** Format: uri */
       url: string;
     };
@@ -11504,7 +11511,7 @@ export interface operations {
         headers: {
           "Cache-Control": "private, no-store";
           "X-Content-Type-Options": "nosniff";
-          "Content-Disposition": "inline";
+          "content-disposition": string;
           [name: string]: unknown;
         };
         content: {

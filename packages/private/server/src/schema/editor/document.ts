@@ -31,9 +31,16 @@ const getSchemaFieldID = (node: ContentNode): string => {
 };
 const createPropertyDefinition = (node: ContentNode): SchemaProperty => {
   const parsedType = node.attrs?.type;
-  const type = ["text", "number", "checkbox", "date", "url", "select", "multi-select"].includes(
-    String(parsedType)
-  )
+  const type = [
+    "text",
+    "number",
+    "checkbox",
+    "date",
+    "url",
+    "select",
+    "multi-select",
+    "file"
+  ].includes(String(parsedType))
     ? (parsedType as SchemaProperty["type"])
     : "text";
   const options = normalizeStringArray(node.attrs?.options);

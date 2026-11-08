@@ -6,13 +6,12 @@ Spec: [Resources CMS: Agent Handoff](https://claude.ai/artifact/G5bEKcU3rxjd816v
 spec maps onto built-in features: collections, inherited schemas, the `published` channel, webhooks and the
 content-delivery API. New work falls into four parts:
 
-1. **Callouts in the editor:** a Ro/Box editor extension that adds a `Callout` element.
-2. **File uploads:** non-image file assets in core. Assets are image-only today.
-3. **Resources API:** a small read adapter that turns Andesine content into the spec's group and content shapes
+1. **File uploads:** non-image file assets in core. Assets are image-only today.
+2. **Resources API:** a small read adapter that turns Andesine content into the spec's group and content shapes
    and Ro/Box Markdown.
-4. **Seed:** a re-runnable import script.
+3. **Seed:** a re-runnable import script.
 
-## Status (2026-11-07)
+## Status (2026-11-08)
 
 | #   | Work                                                                      | State                                                                                            |
 | --- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
@@ -22,10 +21,10 @@ content-delivery API. New work falls into four parts:
 | 4   | Ro/Box Markdown converter                                                 | **Done** with tests (`packages/robox/markdown`)                                                  |
 | 5   | Resources API adapter                                                     | **Done** with tests (`apps/resources-api`); bundles for Workers                                  |
 | 6   | Seed: repo articles + round-trip check                                    | **Written** (`apps/resources-api/scripts/seed.ts`); needs an API key and the website repo to run |
-| 7   | Core file assets                                                          | Not started; the `File` property is a URL until then (see §2.3)                                  |
-| 8   | Adapter: files, redirects, webhook                                        | Redirects and webhook **done**; file items work with URL values                                  |
-| 9   | Seed: old Payload items                                                   | Not started (needs file assets and the old CMS's API shape)                                      |
-| 10  | Roles, `maxLength`                                                        | Not started                                                                                      |
+| 7   | Core file assets                                                          | **Done**: PDF/PPTX/DOCX assets, `file` property, file links (migration 0055); Garage as S3       |
+| 8   | Adapter: files, redirects, webhook                                        | **Done**; file items carry size, type and name from the asset                                    |
+| 9   | Seed: old Payload items                                                   | **Written** (`--payload-url`, `scripts/payload.ts`); tested against a fake CMS, not the real one |
+| 10  | Roles, `maxLength`                                                        | Roles **done** in the seed; `maxLength` skipped (reads validate content, see §4.4)               |
 
 **Spike findings that changed the plan:**
 
@@ -210,6 +209,8 @@ So file uploads need a core change either way.
 
 - `maxLength` on text properties, enforced on save, for Description ≤ 160. If skipped, the adapter and extension panel
   validate it instead.
+- **Decision (2026-11-08): skipped.** Published reads re-validate content against its schema, so a too-long value
+  would break reads instead of saves. `/v1/issues` and the Groups panel report long descriptions.
 
 After the contract changes, run `pnpm typecheck --filter=@andesine/backend`, `pnpm openapi:export` and
 `pnpm api:generate`.

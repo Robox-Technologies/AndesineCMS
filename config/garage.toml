@@ -1,0 +1,17 @@
+# Garage: the S3-compatible asset store, one node (compose.dev.yaml and compose.yaml).
+# Hardening: the bucket is private (no [s3_web] section, so no anonymous website access), the admin
+# API is off (no [admin] section), and the cluster RPC secret comes from GARAGE_RPC_SECRET in .env.
+# Only the S3 port is published, and only on 127.0.0.1. `pnpm storage:init` sets up the bucket and
+# the app's key.
+metadata_dir = "/var/lib/garage/meta"
+data_dir = "/var/lib/garage/data"
+db_engine = "sqlite"
+replication_factor = 1
+
+rpc_bind_addr = "[::]:3901"
+rpc_public_addr = "127.0.0.1:3901"
+
+[s3_api]
+s3_region = "garage"
+api_bind_addr = "[::]:3900"
+root_domain = ".s3.garage.localhost"

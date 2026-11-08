@@ -9,6 +9,7 @@
     "dev": "dotenv -- turbo dev --filter=@andesine/backend --filter=@andesine/web --filter=@andesine/worker",
     "services": "docker compose -f compose.dev.yaml up -d --wait",
     "services:stop": "docker compose -f compose.dev.yaml stop",
+    "storage:init": "pnpm --filter @andesine/backend storage:init",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint .",

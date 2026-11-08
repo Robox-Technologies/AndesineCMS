@@ -42,7 +42,9 @@ const getAssetStagingPrefix = (workspaceID: string, assetID: string): string =>
 const getAssetUploadKey = (workspaceID: string, assetID: string): string =>
   `${getAssetStagingPrefix(workspaceID, assetID)}upload`;
 // Reserve raw RGBA output sizes plus encoder overhead, then enforce this bound during processing.
-const getAssetReservationBytes = (byteSize: number): number => {
+const getAssetReservationBytes = (byteSize: number, isFile = false): number => {
+  // A document is stored once, as uploaded: the staged upload plus its single stored copy.
+  if (isFile) return byteSize * 2;
   // The display, source, and thumbnail files, each at most its pixels' raw size, and a margin.
   return byteSize + (2 * ASSET_DISPLAY_SIZE ** 2 + ASSET_THUMBNAIL_SIZE ** 2) * 4 + 2 * 1024 ** 2;
 };

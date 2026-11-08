@@ -6,7 +6,11 @@ import {
   workspaces
 } from "@andesine/server/database";
 import { getDeliveryFiles } from "@andesine/server/assets";
-import { type assetDeliveryVariants } from "@andesine/contracts/assets";
+import {
+  getAssetMimeType,
+  isFileAssetFormat,
+  type assetDeliveryVariants
+} from "@andesine/contracts/assets";
 import { requireAssetStorage } from "#backend/lib/assets/client";
 import { resolvePublishingSnapshot } from "#backend/lib/publishing";
 import { withPublicWorkspace } from "#backend/lib/policy";
@@ -29,7 +33,7 @@ const getPublishedAsset = withPublicWorkspace<GetPublishedAssetInput, File>(
       snapshotID: input.snapshotID
     });
     const files = await database
-      .select({ file: assetFiles })
+      .select({ file: assetFiles, filename: assets.filename })
       .from(assetFiles)
       .innerJoin(assets, and(eq(assets.id, assetFiles.assetID), eq(assets.status, "ready")))
       .innerJoin(
@@ -57,15 +61,18 @@ const getPublishedAsset = withPublicWorkspace<GetPublishedAssetInput, File>(
     const file = getDeliveryFiles(files.map(({ file }) => file)).find(({ variant }) => {
       return variant === input.variant;
     });
+    const filename = files[0]?.filename;
 
     if (!file) throw new ORPCError("NOT_FOUND");
 
     const storage = requireAssetStorage();
     const bytes = await storage.read(file.objectKey, file.byteSize);
 
-    return new File([new Uint8Array(bytes)], `${input.assetID}.${file.format}`, {
-      type: `image/${file.format}`
-    });
+    // Documents keep their uploaded name, which the download is saved under.
+    const name =
+      isFileAssetFormat(file.format) && filename ? filename : `${input.assetID}.${file.format}`;
+
+    return new File([new Uint8Array(bytes)], name, { type: getAssetMimeType(file.format) });
   }
 );
 

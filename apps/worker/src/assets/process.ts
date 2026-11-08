@@ -12,6 +12,8 @@ import { and, eq, gt, isNull } from "drizzle-orm";
 import { createHash } from "node:crypto";
 import { config } from "../config";
 import { db } from "../database";
+import { getAssetMimeType, getFileAssetFormat } from "@andesine/contracts/assets";
+import { processFile } from "./process-file";
 import { InvalidImageError, processImage } from "./process-image";
 
 const loadProcessingAsset = async (database: AssetDatabase, data: AssetProcessJobData) => {
@@ -52,9 +54,13 @@ const processAsset = async (data: AssetProcessJobData, storage: AssetStorage): P
     if (body.length !== row.upload.byteSize || checksum !== row.upload.expectedChecksum) {
       throw new InvalidImageError("Image bytes do not match the upload");
     }
-    files = await processImage(body, config, row.upload.reservedBytes - row.upload.byteSize, {
-      withSource: true
-    });
+    const fileFormat = getFileAssetFormat(row.asset.filename);
+
+    files = fileFormat
+      ? processFile(body, fileFormat)
+      : await processImage(body, config, row.upload.reservedBytes - row.upload.byteSize, {
+          withSource: true
+        });
   } catch (error) {
     if (!(error instanceof InvalidImageError)) throw error;
     failureReason = error.message;
@@ -86,7 +92,7 @@ const processAsset = async (data: AssetProcessJobData, storage: AssetStorage): P
 
     for (const file of files) {
       const objectKey = `${getAssetPrefix(data.workspaceID, data.assetID)}${file.variant}.${file.format}`;
-      await storage.put(objectKey, file.body, `image/${file.format}`);
+      await storage.put(objectKey, file.body, getAssetMimeType(file.format));
       await database.insert(assetFiles).values({
         assetID: data.assetID,
         variant: file.variant,

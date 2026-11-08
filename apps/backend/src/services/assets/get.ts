@@ -6,8 +6,8 @@ import {
   entryAssets,
   entryVersionAssets
 } from "@andesine/server/database";
-import { getDeliveryFiles } from "@andesine/server/assets";
-import { type assetDeliveryVariants } from "@andesine/contracts/assets";
+import { getAssetContentDisposition, getDeliveryFiles } from "@andesine/server/assets";
+import { getAssetMimeType, type assetDeliveryVariants } from "@andesine/contracts/assets";
 import { requireAssetStorage } from "#backend/lib/assets/client";
 import { withAuthorization } from "#backend/lib/policy";
 import { toAssetID, toUUID } from "@andesine/contracts/primitives";
@@ -119,9 +119,12 @@ const getAsset = withAuthorization<AssetInput, undefined, AssetDetails>(
             new GetObjectCommand({
               Bucket: storage.bucket,
               Key: file.objectKey,
-              ResponseContentType: `image/${file.format}`,
+              ResponseContentType: getAssetMimeType(file.format),
               ResponseCacheControl: "private, no-store",
-              ResponseContentDisposition: "inline"
+              ResponseContentDisposition: getAssetContentDisposition(
+                getAssetMimeType(file.format),
+                asset.filename
+              )
             }),
             { expiresIn: 60 }
           )

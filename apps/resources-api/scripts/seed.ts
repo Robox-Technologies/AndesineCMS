@@ -2,15 +2,20 @@
  * Re-runnable seed for the Resources CMS.
  *
  *   pnpm --filter @robox/resources-api seed -- --site ../website [--site-url https://robox.com.au]
- *     [--webhook-url https://resources.example.com/v1/hooks/andesine] [--no-publish] [--dry-run]
+ *     [--payload-url https://old-cms.example] [--webhook-url https://resources.example.com/v1/hooks/andesine]
+ *     [--no-publish] [--dry-run]
  *
- * Env: ANDESINE_API_URL, ANDESINE_ADMIN_KEY (collections, entries, publishing, webhooks, read:*).
+ * Env: ANDESINE_API_URL, ANDESINE_ADMIN_KEY (collections, entries, publishing, webhooks, roles,
+ * read:*).
  *
  * 1. Ensures `Resources` and `Resource Groups`, publishing on both, and their schemas.
- * 2. Ensures the three groups (collection + settings entry), in order.
- * 3. Imports `src/features/docs/articles/<group>/<slug>.md` from the website repo, in frontmatter
+ * 2. Ensures the Editor (no publishing) and Publisher roles.
+ * 3. Ensures the three groups (collection + settings entry), in order.
+ * 4. Imports `src/features/docs/articles/<group>/<slug>.md` from the website repo, in frontmatter
  *    order, and checks each body round-trips unchanged through the Ro/Box Markdown exporter.
- * 4. Optionally creates the rebuild webhook.
+ * 5. With --payload-url, imports the old CMS's Teacher and Student Resources as drafts: articles
+ *    from Lexical, downloads re-uploaded as file assets.
+ * 6. Optionally creates the rebuild webhook.
  * Existing content is matched by name and updated only when it differs.
  */
 import { readdir, readFile } from "node:fs/promises";
@@ -31,9 +36,11 @@ import {
   RESOURCE_FIELDS,
   RESOURCES,
   SEED_GROUPS,
+  SEED_ROLES,
   type FieldSpec,
   type SchemaField
 } from "./seed-config";
+import { loadPayloadItems, type ImportItem } from "./payload";
 import { entryMDX, parseFrontmatter } from "./seed-content";
 
 type Client = ReturnType<typeof createClient>;
@@ -43,6 +50,7 @@ const { values: args } = parseArgs({
     "site": { type: "string" },
     "site-url": { type: "string", default: "https://robox.com.au" },
     "webhook-url": { type: "string" },
+    "payload-url": { type: "string" },
     "no-publish": { type: "boolean", default: false },
     "dry-run": { type: "boolean", default: false }
   },
@@ -209,6 +217,91 @@ const publish = async (client: Client, entryIDs: string[]) => {
   summary.published += entryIDs.length;
 };
 
+/**
+ * Entry names can't contain `/`, so "Ro/Box" is written with a division slash (U+2215), which
+ * looks the same. The slug drops it either way: "Ro/Box" and "Ro∕Box" both give `ro-box`.
+ */
+const toEntryName = (title: string, label?: string): string => {
+  if (!title.includes("/")) return title;
+  if (label) warn(`${label}: "/" in the title is written as "∕" (entry names can't contain "/")`);
+
+  return title.replaceAll("/", "\u2215");
+};
+/** §7: Editor edits and saves without publishing; Publisher can also publish. */
+const ensureRoles = async (client: Client) => {
+  if (args["dry-run"]) return;
+
+  let roles;
+
+  try {
+    roles = await client.roles.list({});
+  } catch (error) {
+    if (error instanceof AndesineAPIError && error.status === 403)
+      return warn("The key can't manage roles (needs `roles`); skipped Editor and Publisher");
+    throw error;
+  }
+
+  for (const spec of SEED_ROLES) {
+    const role = roles.find(({ name }) => name.toLowerCase() === spec.name.toLowerCase());
+    const permissions = [...spec.permissions];
+
+    if (!role) {
+      await client.roles.create({ name: spec.name, permissions });
+      log(`+ role ${spec.name}`);
+    } else if (
+      role.permissions.length !== permissions.length ||
+      !permissions.every((permission) => role.permissions.includes(permission))
+    ) {
+      await client.roles.update({ id: role.id, permissions });
+      log(`~ role ${spec.name}: ${permissions.join(", ")}`);
+    }
+  }
+};
+const BASE62 = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+/** A new asset ID: a random UUID in Andesine's base62 form, `ast_…`. */
+const newAssetID = (): string => {
+  const hex = crypto.randomUUID().replaceAll("-", "");
+  const zeros = /^(?:00)*/.exec(hex)![0].length / 2;
+  let value = BigInt(`0x${hex}`);
+  let digits = "";
+
+  while (value > 0n) {
+    digits = BASE62[Number(value % 62n)] + digits;
+    value /= 62n;
+  }
+
+  return `ast_${"0".repeat(zeros)}${digits}`;
+};
+/** Downloads a file and uploads it to the entry as a file asset; returns the asset ID. */
+const uploadFileAsset = async (client: Client, entryID: string, url: string): Promise<string> => {
+  const response = await fetch(url);
+
+  if (!response.ok) throw new Error(`Download failed (${response.status}): ${url}`);
+
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  const filename = decodeURIComponent(new URL(url).pathname.split("/").pop() || "download");
+
+  if (!/\.(pdf|pptx|docx)$/i.test(filename))
+    throw new Error(`"${filename}" is not a PDF, PPTX or DOCX`);
+
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  const checksum = Buffer.from(digest).toString("hex");
+  const assetID = newAssetID();
+
+  await client.assets.register({ assetID, entryID, filename, byteSize: bytes.length, checksum });
+  await client.assets.upload({ assetID, file: new File([bytes], filename) });
+
+  for (let attempt = 0; attempt < 60; attempt++) {
+    const asset = await client.assets.get({ assetID, entryID });
+
+    if (asset.status === "ready") return assetID;
+    if (asset.status === "failed")
+      throw new Error(`"${filename}" was rejected: ${asset.failureReason ?? "unknown reason"}`);
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+  }
+  throw new Error(`"${filename}" is still processing`);
+};
+
 /** Compare by structure-preserving normalisation; formatting-only changes (table padding) pass. */
 const checkRoundTrip = async (client: Client, entryID: string, label: string, source: string) => {
   if (args["dry-run"]) return;
@@ -268,7 +361,7 @@ const importArticles = async (
 
     for (const article of articles) {
       const label = `${group.slug}/${article.slug}`;
-      const title = String(article.data.title ?? article.slug);
+      const title = toEntryName(String(article.data.title ?? article.slug), label);
       const description = String(article.data.description ?? "");
 
       if (toContentSlug(title) !== article.slug)
@@ -301,7 +394,111 @@ const importArticles = async (
 
     await ensureOrder(client, collection.id, ids);
     await publish(client, ids);
+    articles.forEach(({ data, slug }) =>
+      repoTitles.add(`${group.slug}/${toEntryName(String(data.title ?? slug))}`)
+    );
   }
+};
+/** `<group>/<entry name>` of every repo article, so the Payload import never overwrites one. */
+const repoTitles = new Set<string>();
+
+/**
+ * Old Payload items, imported as drafts for review. Files are downloaded and re-uploaded once:
+ * an entry whose File is already set keeps it.
+ */
+const importPayload = async (
+  client: Client,
+  groups: Map<string, { id: string }>,
+  cmsURL: string
+) => {
+  const items = await loadPayloadItems(cmsURL);
+  const existingByGroup = new Map<string, Map<string, { id: string }>>();
+
+  log(`Old CMS: ${items.length} published Teacher and Student Resources items`);
+  if (!args.site) warn("No --site: Payload items only create entries; existing ones are skipped");
+
+  for (const item of items) {
+    const label = `payload/${item.group}/${item.sourceID}`;
+    const collection = groups.get(item.group)!;
+    const name = toEntryName(item.title, label);
+
+    if (!existingByGroup.has(item.group)) {
+      existingByGroup.set(
+        item.group,
+        args["dry-run"] && collection.id.startsWith("dry_")
+          ? new Map()
+          : new Map((await listEntries(client, collection.id)).map((entry) => [entry.name, entry]))
+      );
+    }
+
+    const existing = existingByGroup.get(item.group)!;
+
+    item.warnings.forEach((message) => warn(`${label} "${name}": ${message}`));
+    if (repoTitles.has(`${item.group}/${name}`) || (!args.site && existing.has(name))) {
+      warn(`${label}: "${name}" already exists in ${item.group}; skipped (rename one of them)`);
+      continue;
+    }
+    if (!item.description) warn(`${label} "${name}": no description`);
+    if (item.description.length > 160)
+      warn(`${label} "${name}": description is ${item.description.length} characters`);
+
+    try {
+      const id = await importPayloadItem(client, collection.id, existing, name, item);
+
+      if (id) existing.set(name, { id });
+    } catch (error) {
+      summary.failures.push(`${label}: ${error instanceof Error ? error.message : String(error)}`);
+      console.error(`✗ ${label}`, error);
+    }
+  }
+};
+const importPayloadItem = async (
+  client: Client,
+  collectionID: string,
+  existing: Map<string, { id: string }>,
+  name: string,
+  item: ImportItem
+): Promise<string | null> => {
+  const properties = { Kind: item.kind, Description: item.description };
+
+  if (item.kind === "article") {
+    const body = await fromRoboxMarkdown(item.markdown ?? "", {
+      imageAssetID: (image) => image.url
+    });
+
+    return upsertEntry(
+      client,
+      collectionID,
+      existing,
+      name,
+      await entryMDX(name, properties, body)
+    );
+  }
+
+  // A file entry is written first, so the upload can be attached to it, then given its File.
+  const found = existing.get(name);
+  const current = found ? await client.entries.get({ id: found.id }) : null;
+  const currentFile = String(
+    (current?.properties as Record<string, { value: unknown }> | undefined)?.file?.value ?? ""
+  );
+  const id =
+    found?.id ??
+    (await upsertEntry(client, collectionID, existing, name, await entryMDX(name, properties)));
+
+  if (!id || args["dry-run"]) return id;
+
+  const assetID =
+    currentFile || (item.fileURL ? await uploadFileAsset(client, id, item.fileURL) : "");
+
+  if (!assetID) warn(`payload "${name}": no file to upload`);
+
+  return upsertEntry(
+    client,
+    collectionID,
+    new Map([[name, { id }]]),
+    name,
+    await entryMDX(name, { ...properties, ...(assetID ? { File: assetID } : {}) })
+  );
 };
 const ensureWebhook = async (client: Client, url: string, roots: string[]) => {
   if (args["dry-run"]) return;
@@ -338,6 +535,7 @@ const main = async () => {
   await enablePublishing(client, settingsRoot.id);
   await ensureSchema(client, resources.id, RESOURCE_FIELDS);
   await ensureSchema(client, settingsRoot.id, GROUP_FIELDS);
+  await ensureRoles(client);
 
   const groups = new Map<string, { id: string }>();
   const settingsEntries =
@@ -386,6 +584,7 @@ const main = async () => {
   } else {
     warn("No --site given; skipped article import");
   }
+  if (args["payload-url"]) await importPayload(client, groups, args["payload-url"]);
   if (args["webhook-url"])
     await ensureWebhook(client, args["webhook-url"], [resources.id, settingsRoot.id]);
 

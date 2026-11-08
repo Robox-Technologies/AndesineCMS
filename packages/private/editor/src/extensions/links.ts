@@ -4,6 +4,7 @@ import { type Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { type EditorState, Plugin, PluginKey, TextSelection } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import type { EditorLinks } from "#editor/client-types";
+import { getEntryFiles, getLinkedAssetID, openEntryFile } from "#editor/lib/entry-files";
 import {
   BOUNDARY_CURSOR_ACTIVE_CLASS,
   createBoundaryCursor,
@@ -264,11 +265,11 @@ const Links = Extension.create<LinksOptions>({
 
               if (editor.isEditable && !isModified) return true;
 
-              openLink(
-                anchor.getAttribute("href") || "",
-                options.links(),
-                !editor.isEditable && isModified
-              );
+              const href = anchor.getAttribute("href") || "";
+              const assetID = getLinkedAssetID(href);
+
+              if (assetID) void openEntryFile(getEntryFiles(editor), assetID);
+              else openLink(href, options.links(), !editor.isEditable && isModified);
 
               return true;
             }

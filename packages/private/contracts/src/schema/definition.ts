@@ -54,7 +54,7 @@ const schemaPropertyType: z.ZodType<SchemaProperty> = z
     id: z.string().min(1),
     kind: z.literal("property"),
     label: z.string().max(MAX_SCHEMA_FIELD_LABEL_LENGTH),
-    type: z.enum(["text", "number", "checkbox", "date", "url", "select", "multi-select"]),
+    type: z.enum(["text", "number", "checkbox", "date", "url", "select", "multi-select", "file"]),
     initialValue: schemaPropertyValueType,
     options: z.array(z.string()),
     optional: z.boolean().optional()
@@ -86,6 +86,14 @@ const schemaPropertyType: z.ZodType<SchemaProperty> = z
       context.addIssue({
         code: "custom",
         message: `${property.type} initial values must be strings`,
+        path: ["initialValue"]
+      });
+    }
+
+    if (property.type === "file" && value) {
+      context.addIssue({
+        code: "custom",
+        message: "Upload files in entries, not initial values",
         path: ["initialValue"]
       });
     }

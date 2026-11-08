@@ -65,8 +65,72 @@ const createEntryImages = (options: EntryImagesOptions): EditorImages => {
     throw new Error("Image processing took too long. Try again later.");
   };
 
+  const sha256 = async (file: File): Promise<string> => {
+    const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
+
+    return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join(
+      ""
+    );
+  };
+  const getFile = async (assetID: string, signal: AbortSignal) => {
+    const details = await get(assetID, signal);
+    const source = details.files.find(({ variant }) => variant === "source");
+
+    if (details.status !== "ready" || !source) {
+      if (details.status === "failed") throw new Error(details.failureReason || "Upload failed");
+      return null;
+    }
+
+    return {
+      assetID,
+      filename: details.filename,
+      byteSize: source.byteSize,
+      format: source.format,
+      url: source.url
+    };
+  };
+
   return {
     enabled,
+    async uploadFile(file, signal) {
+      assertEnabled();
+      if (!/\.(pdf|pptx|docx)$/i.test(file.name))
+        throw new Error("Choose a PDF, PPTX or DOCX file");
+      if (!file.size) throw new Error("The file is empty");
+
+      const checksum = await sha256(file);
+      const assetID = fromUUID(generateUUID(), "ast");
+
+      assertEnabled();
+      // The file name's extension registers a file asset; the server checks the bytes match it.
+      await client.assets.register(
+        { assetID, entryID: options.entryID, filename: file.name, byteSize: file.size, checksum },
+        { context, signal }
+      );
+      await client.assets.upload({ assetID, file }, { context, signal });
+
+      const deadline = Date.now() + 180_000;
+
+      while (Date.now() < deadline) {
+        signal.throwIfAborted();
+        const details = await getFile(assetID, signal);
+
+        if (details) {
+          const { url: _url, ...asset } = details;
+
+          return asset;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+      }
+      throw new Error("File processing took too long. Try again later.");
+    },
+    async getFile(assetID, signal) {
+      const details = await getFile(assetID, signal);
+
+      if (!details) throw new Error("File is still processing");
+
+      return details;
+    },
     async load(assetID, signal, onCached) {
       signal.throwIfAborted();
 

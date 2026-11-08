@@ -30,6 +30,13 @@ interface EditorImageAsset {
   width: number;
   height: number;
 }
+/** A PDF, PPTX or DOCX uploaded for a `file` property. */
+interface EditorFileAsset {
+  assetID: string;
+  filename: string;
+  byteSize: number;
+  format: string;
+}
 interface EditorImageDuplicate extends EditorImageAsset {
   filename: string;
   entryName: string;
@@ -261,6 +268,10 @@ interface EditorImages {
     onDuplicate?: EditorImageDuplicateHandler
   ): Promise<EditorImageAsset | null>;
   attach(assetIDs: string[], signal: AbortSignal): Promise<void>;
+  /** Uploads a PDF, PPTX or DOCX for a `file` property. Without it, file properties are read-only. */
+  uploadFile?(file: File, signal: AbortSignal): Promise<EditorFileAsset>;
+  /** An uploaded file's details, with a short-lived download URL. */
+  getFile?(assetID: string, signal: AbortSignal): Promise<EditorFileAsset & { url: string }>;
 }
 /** A property of the entry's schema, for adding it to the entry. */
 interface EditorSchemaProperty {
@@ -329,6 +340,7 @@ export type {
   EditorImageDuplicate,
   EditorImageDuplicateHandler,
   EditorImageAsset,
+  EditorFileAsset,
   EditorImages,
   EditorLinks,
   EditorCleanup,

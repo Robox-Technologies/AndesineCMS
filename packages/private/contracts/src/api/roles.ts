@@ -21,7 +21,7 @@ const rolesContract = baseContract.prefix("/roles").router({
     .route({
       summary: "Create a role",
       description:
-        "Creates a workspace role. Names are unique without regard to case and must contain 1 to 50 characters after trimming. Requires the Pro plan and permission to delegate the selected permissions.",
+        "Creates a workspace role. Names are unique without regard to case and must contain 1 to 50 characters after trimming. Requires permission to delegate the selected permissions.",
       tags: ["roles"],
       method: "POST",
       path: "/"
@@ -40,7 +40,7 @@ const rolesContract = baseContract.prefix("/roles").router({
     .route({
       summary: "Update a role",
       description:
-        "Changes a role name or permissions. Names are unique without regard to case. Requires the Pro plan and permission to delegate the selected permissions. Built-in roles have additional restrictions.",
+        "Changes a role name or permissions. Names are unique without regard to case. Requires permission to delegate the selected permissions. Built-in roles have additional restrictions.",
       tags: ["roles"],
       method: "PUT",
       path: "/{id}"
@@ -59,7 +59,7 @@ const rolesContract = baseContract.prefix("/roles").router({
     .route({
       summary: "Delete a role",
       description:
-        "Deletes a custom role and updates its assignments. Built-in roles cannot be deleted. Requires the Pro plan.",
+        "Deletes a custom role and updates its assignments. Built-in roles cannot be deleted.",
       tags: ["roles"],
       method: "DELETE",
       path: "/{id}"

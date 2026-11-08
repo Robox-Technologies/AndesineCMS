@@ -42,6 +42,7 @@ export type {
   EditorImages,
   EditorLinks,
   EditorImageAsset,
+  EditorFileAsset,
   EditorDiff,
   EditorDiffChange,
   EditorInstance,

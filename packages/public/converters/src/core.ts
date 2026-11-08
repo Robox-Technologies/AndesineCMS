@@ -334,7 +334,16 @@ const createConverter = <T>(
   ...createExportConverter(adapter, defaults),
   ...createImportConverter(adapter, defaults)
 });
-const PROPERTY_TYPES = ["text", "number", "checkbox", "date", "url", "select", "multi-select"];
+const PROPERTY_TYPES = [
+  "text",
+  "number",
+  "checkbox",
+  "date",
+  "url",
+  "select",
+  "multi-select",
+  "file"
+];
 const getPropertyType = (value: unknown): string => {
   const stringArray = Array.isArray(value) && value.every((item) => typeof item === "string");
 

@@ -1,19 +1,22 @@
 import { ASSET_DISPLAY_SIZE, ASSET_THUMBNAIL_SIZE } from "@andesine/server/assets";
 import { type AssetConfig } from "@andesine/server/assets/config";
+import { type AssetFileFormat } from "@andesine/contracts/assets";
 import sharp from "sharp";
 
 interface ProcessedImageFile {
   variant: "thumbnail" | "display" | "source";
-  format: "jpeg" | "png" | "webp";
+  format: AssetFileFormat;
   body: Buffer;
   width: number;
   height: number;
 }
 
+type ImageFormat = "jpeg" | "png" | "webp";
+
 interface VariantSpec {
   variant: ProcessedImageFile["variant"];
   size: number;
-  format: ProcessedImageFile["format"];
+  format: ImageFormat;
 }
 interface ProcessImageOptions {
   displaySize?: number;
@@ -35,7 +38,7 @@ const PNG_CHUNK_HEADER_BYTES = 8;
 const PNG_CHUNK_OVERHEAD_BYTES = 12;
 const PNG_ANIMATION_CONTROL_CHUNK = "acTL";
 
-const getImageFormat = (body: Buffer): ProcessedImageFile["format"] => {
+const getImageFormat = (body: Buffer): ImageFormat => {
   if (body.subarray(0, JPEG_SIGNATURE.length).equals(JPEG_SIGNATURE)) return "jpeg";
 
   const isWebP =

@@ -1,5 +1,6 @@
 import {
   assetFiles,
+  assets,
   entryVersionAssets,
   type DatabaseTransaction as Database
 } from "@andesine/server/database";
@@ -28,10 +29,12 @@ const loadPublishedAssets = async (
           format: assetFiles.format,
           width: assetFiles.width,
           height: assetFiles.height,
-          byteSize: assetFiles.byteSize
+          byteSize: assetFiles.byteSize,
+          filename: assets.filename
         })
         .from(entryVersionAssets)
         .innerJoin(assetFiles, eq(assetFiles.assetID, entryVersionAssets.assetID))
+        .innerJoin(assets, eq(assets.id, entryVersionAssets.assetID))
         .where(
           and(
             eq(entryVersionAssets.workspaceID, workspaceID),

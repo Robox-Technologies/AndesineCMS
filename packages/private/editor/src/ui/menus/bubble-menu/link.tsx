@@ -12,6 +12,7 @@ import {
 import { type ChainedCommands, type Editor } from "@tiptap/core";
 import { validateURL } from "@andesine/document/tiptap";
 import type { EditorLinks } from "#editor/client-types";
+import { ASSET_LINK_PREFIX, getEntryFiles } from "#editor/lib/entry-files";
 
 interface LinkMenuProps {
   editor: Editor;
@@ -64,6 +65,45 @@ const LinkMenu: Component<LinkMenuProps> = (props) => {
     props.setMode("format");
   };
 
+  // "Link to uploaded file": upload a PDF, PPTX or DOCX to the entry and link to it.
+  const files = () => getEntryFiles(props.editor);
+  const canUploadFile = () => Boolean(files()?.uploadFile && files()?.enabled());
+  const [uploading, setUploading] = createSignal(false);
+  const [uploadError, setUploadError] = createSignal("");
+  let fileInput: HTMLInputElement | undefined;
+  const uploadFile = async (file: File) => {
+    const uploads = files();
+
+    if (!uploads?.uploadFile) return;
+    setUploading(true);
+    setUploadError("");
+    try {
+      const asset = await uploads.uploadFile(file, new AbortController().signal);
+      const href = `${ASSET_LINK_PREFIX}${asset.assetID}`;
+      const { empty } = props.editor.state.selection;
+
+      // With nothing selected, the file's name becomes the link text.
+      if (empty && !props.cursorLink) {
+        props.editor
+          .chain()
+          .focus()
+          .insertContent({
+            type: "text",
+            text: asset.filename,
+            marks: [{ type: "link", attrs: { href } }]
+          })
+          .run();
+        props.setMode("format");
+      } else {
+        saveLink(href);
+      }
+    } catch (error) {
+      setUploadError(error instanceof Error ? error.message : "Upload failed");
+    } finally {
+      setUploading(false);
+    }
+  };
+
   onMount(() => {
     setTimeout(() => inputRef()?.focus(), 50);
   });
@@ -107,9 +147,10 @@ const LinkMenu: Component<LinkMenuProps> = (props) => {
         toHref={validateURL}
         placeholder="Search entries or enter a URL..."
         error={
-          invalid()
+          uploadError() ||
+          (invalid()
             ? "Choose an entry, or enter a URL. Links can use HTTP, HTTPS, or mailto."
-            : undefined
+            : undefined)
         }
         anchor={cardRef}
         defaultOpen={Boolean(getLinkedEntryID(initialHref))}
@@ -121,6 +162,35 @@ const LinkMenu: Component<LinkMenuProps> = (props) => {
         }}
         onInvalid={() => saveLink()}
       />
+      <Show when={canUploadFile()}>
+        <input
+          ref={fileInput}
+          type="file"
+          accept=".pdf,.pptx,.docx"
+          class="hidden"
+          onChange={(event) => {
+            const file = event.currentTarget.files?.[0];
+
+            event.currentTarget.value = "";
+            if (file) void uploadFile(file);
+          }}
+        />
+        <Tooltip content="Link to uploaded file" enabled={props.opened} placement="bottom">
+          <IconButton
+            icon="i-lucide:paperclip"
+            variant="ghost"
+            text="base"
+            size="xs"
+            loading={uploading()}
+            onPointerDown={(event) => event.preventDefault()}
+            onClick={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              fileInput?.click();
+            }}
+          />
+        </Tooltip>
+      </Show>
       <Tooltip
         content={
           <div class="flex flex-col items-center justify-center gap-0.5">

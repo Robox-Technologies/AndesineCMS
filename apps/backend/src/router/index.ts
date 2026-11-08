@@ -2,6 +2,7 @@ import { commonErrors } from "@andesine/contracts/api/errors";
 import { validateORPCError } from "@orpc/contract";
 import { withErrorHints } from "#backend/lib/transport/error";
 import { generateOpenAPI } from "@andesine/contracts/openapi";
+import { getMaxAssetUploadBytes } from "@andesine/server/assets/config";
 import { config } from "#backend/lib/config";
 import { consumeRateLimit, RATE_LIMITS } from "#backend/lib/security";
 import { Auth } from "#backend/services/auth";
@@ -158,7 +159,7 @@ const routerPlugin: FastifyPluginAsync = async (app) => {
   app.addContentTypeParser(
     "multipart/form-data",
     // Allow multipart headers and fields in addition to the file's separate schema limit.
-    { parseAs: "buffer", bodyLimit: config.ASSET_MAX_UPLOAD_BYTES + 64 * 1024 },
+    { parseAs: "buffer", bodyLimit: getMaxAssetUploadBytes(config) + 64 * 1024 },
     async (request: FastifyRequest, body: Buffer) => {
       const response = new Response(new Uint8Array(body), {
         headers: { "Content-Type": request.headers["content-type"]! }

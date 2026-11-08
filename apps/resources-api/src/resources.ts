@@ -8,6 +8,8 @@ const ACCENTS: readonly Accent[] = ["red", "yellow", "green", "blue"];
 const MAX_DESCRIPTION_LENGTH = 160;
 /** Links written as `asset:<assetID>` point at a file uploaded to the entry. */
 const ASSET_LINK = /^asset:(ast_[A-Za-z\d]+)$/;
+/** A `file` property holds the asset ID; `asset:<assetID>` is accepted too. */
+const FILE_VALUE = /^(?:asset:)?(ast_[A-Za-z\d]+)$/;
 // Schema field keys: Andesine camel-cases the labels (Description → description).
 const FIELDS = {
   kind: "kind",
@@ -158,22 +160,40 @@ const buildItem = async (
     if (options.status === "published")
       return stableAssetURL(options.publicURL, entry.id, assetID, variant);
 
-    return (await options.source.assetURL(entry, assetID, variant)) ?? "";
+    return (await options.source.asset(entry, assetID, variant))?.url ?? "";
+  };
+  // An uploaded file: its size, type and name from the asset, its URL stable when published.
+  const uploadedFile = async (assetID: string): Promise<ContentFile | null> => {
+    const asset = await options.source.asset(entry, assetID, "source");
+
+    if (!asset) return null;
+
+    return {
+      url: await assetURL(assetID, "source"),
+      byteSize: asset.byteSize,
+      type: asset.format,
+      name: asset.filename || `${entry.slug}.${asset.format}`
+    };
   };
 
   if (kind === "file") {
     const value = entry.properties[FIELDS.file]?.value;
-    const file =
-      typeof value === "string" && value
-        ? ASSET_LINK.test(value)
-          ? { ...fileFromURL(await assetURL(ASSET_LINK.exec(value)![1]!, "source")), name: value }
-          : fileFromURL(value)
+    const assetID = typeof value === "string" ? FILE_VALUE.exec(value)?.[1] : undefined;
+    // Older items hold a URL to a file hosted elsewhere.
+    const file = assetID
+      ? await uploadedFile(assetID)
+      : typeof value === "string" && value
+        ? fileFromURL(value)
         : value && typeof value === "object" && "url" in value
           ? (value as ContentFile)
           : null;
 
     if (!file) {
-      issues.push({ severity: "error", target, message: "File item has no file." });
+      issues.push({
+        severity: "error",
+        target,
+        message: assetID ? "File item's upload is not available." : "File item has no file."
+      });
       return null;
     }
 

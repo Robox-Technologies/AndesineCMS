@@ -2153,6 +2153,13 @@
                 "maximum": 9007199254740991,
                 "exclusiveMinimum": 0
               },
+              "maxFileUploadBytes": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "exclusiveMinimum": 0,
+                "description": "Limit for PDF, PPTX and DOCX uploads"
+              },
               "assetStorageBytes": {
                 "type": "integer",
                 "minimum": -9007199254740991,
@@ -2180,6 +2187,7 @@
             },
             "required": [
               "maxUploadBytes",
+              "maxFileUploadBytes",
               "assetStorageBytes",
               "defaultPageSize",
               "maxPageSize",
@@ -3230,7 +3238,7 @@
           "kind": { "const": "property" },
           "label": { "type": "string", "maxLength": 50 },
           "type": {
-            "enum": ["text", "number", "checkbox", "date", "url", "select", "multi-select"],
+            "enum": ["text", "number", "checkbox", "date", "url", "select", "multi-select", "file"],
             "type": "string"
           },
           "initialValue": { "$ref": "#/components/schemas/SchemaPropertyValue" },
@@ -3388,7 +3396,7 @@
         "properties": {
           "name": { "type": "string", "description": "Source property name" },
           "type": {
-            "enum": ["text", "number", "checkbox", "date", "url", "select", "multi-select"],
+            "enum": ["text", "number", "checkbox", "date", "url", "select", "multi-select", "file"],
             "type": "string",
             "description": "Property type"
           },
@@ -3397,7 +3405,7 @@
         "required": ["name", "type", "value"]
       },
       "EntryPropertyKind": {
-        "enum": ["text", "number", "checkbox", "date", "url", "select", "multi-select"],
+        "enum": ["text", "number", "checkbox", "date", "url", "select", "multi-select", "file"],
         "type": "string"
       },
       "EntryPropertyValue": {
@@ -3450,7 +3458,10 @@
         },
         "required": ["variant", "format", "byteSize", "width", "height", "url", "expiresAt"]
       },
-      "AssetFileFormat": { "enum": ["jpeg", "png", "webp"], "type": "string" },
+      "AssetFileFormat": {
+        "enum": ["jpeg", "png", "webp", "pdf", "pptx", "docx"],
+        "type": "string"
+      },
       "AssetVariant": { "enum": ["thumbnail", "display", "source"], "type": "string" },
       "AssetDuplicate": {
         "type": "object",
@@ -3671,12 +3682,22 @@
           "assetID": { "type": "string", "pattern": "^ast_[A-Za-z\\d]{1,22}$" },
           "variant": { "$ref": "#/components/schemas/AssetVariant" },
           "format": { "$ref": "#/components/schemas/AssetFileFormat" },
-          "width": { "type": "number" },
-          "height": { "type": "number" },
+          "width": { "type": "number", "description": "0 for PDF, PPTX and DOCX files" },
+          "height": { "type": "number", "description": "0 for PDF, PPTX and DOCX files" },
           "byteSize": { "type": "number" },
+          "filename": { "type": "string", "description": "Name of the uploaded file" },
           "url": { "type": "string", "format": "uri" }
         },
-        "required": ["assetID", "variant", "format", "width", "height", "byteSize", "url"]
+        "required": [
+          "assetID",
+          "variant",
+          "format",
+          "width",
+          "height",
+          "byteSize",
+          "filename",
+          "url"
+        ]
       },
       "PublishedEntry": {
         "type": "object",
@@ -14176,7 +14197,7 @@
       "get": {
         "operationId": "content.getAsset",
         "summary": "Download a published asset",
-        "description": "Returns binary image data from a publication snapshot. No API key is required. The asset must belong to the entry in that available snapshot. Use the asset URLs returned with published content.",
+        "description": "Returns binary image or file data from a publication snapshot. Images are served inline; PDF, PPTX and DOCX files as attachments under their uploaded name. No API key is required. The asset must belong to the entry in that available snapshot. Use the asset URLs returned with published content.",
         "tags": ["content"],
         "parameters": [
           {
@@ -14221,7 +14242,7 @@
             "headers": {
               "Cache-Control": { "schema": { "const": "private, no-store" }, "required": true },
               "X-Content-Type-Options": { "schema": { "const": "nosniff" }, "required": true },
-              "Content-Disposition": { "schema": { "const": "inline" }, "required": true }
+              "content-disposition": { "schema": { "type": "string" }, "required": true }
             },
             "content": { "*/*": { "schema": { "type": "string", "contentMediaType": "*/*" } } }
           },
@@ -20576,7 +20597,7 @@
       "post": {
         "operationId": "roles.create",
         "summary": "Create a role",
-        "description": "Creates a workspace role. Names are unique without regard to case and must contain 1 to 50 characters after trimming. Requires the Pro plan and permission to delegate the selected permissions.\n\nRequired API key permissions: roles. Write permissions also grant read access for the same resource.",
+        "description": "Creates a workspace role. Names are unique without regard to case and must contain 1 to 50 characters after trimming. Requires permission to delegate the selected permissions.\n\nRequired API key permissions: roles. Write permissions also grant read access for the same resource.",
         "tags": ["roles"],
         "requestBody": {
           "required": true,
@@ -20911,7 +20932,7 @@
       "put": {
         "operationId": "roles.update",
         "summary": "Update a role",
-        "description": "Changes a role name or permissions. Names are unique without regard to case. Requires the Pro plan and permission to delegate the selected permissions. Built-in roles have additional restrictions.\n\nRequired API key permissions: roles. Write permissions also grant read access for the same resource.",
+        "description": "Changes a role name or permissions. Names are unique without regard to case. Requires permission to delegate the selected permissions. Built-in roles have additional restrictions.\n\nRequired API key permissions: roles. Write permissions also grant read access for the same resource.",
         "tags": ["roles"],
         "parameters": [
           {
@@ -21256,7 +21277,7 @@
       "delete": {
         "operationId": "roles.delete",
         "summary": "Delete a role",
-        "description": "Deletes a custom role and updates its assignments. Built-in roles cannot be deleted. Requires the Pro plan.\n\nRequired API key permissions: roles. Write permissions also grant read access for the same resource.",
+        "description": "Deletes a custom role and updates its assignments. Built-in roles cannot be deleted.\n\nRequired API key permissions: roles. Write permissions also grant read access for the same resource.",
         "tags": ["roles"],
         "parameters": [
           {

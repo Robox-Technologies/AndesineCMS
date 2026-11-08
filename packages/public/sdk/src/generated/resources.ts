@@ -370,7 +370,7 @@ interface APIResources<Workspace extends WorkspaceTypeMap = WorkspaceTypeMap> {
     /**
      * Download a published asset
      *
-     * Returns binary image data from a publication snapshot. No API key is required. The asset must belong to the entry in that available snapshot. Use the asset URLs returned with published content.
+     * Returns binary image or file data from a publication snapshot. Images are served inline; PDF, PPTX and DOCX files as attachments under their uploaded name. No API key is required. The asset must belong to the entry in that available snapshot. Use the asset URLs returned with published content.
      *
      * @example
      * await client.content.getAsset({
@@ -540,7 +540,7 @@ interface APIResources<Workspace extends WorkspaceTypeMap = WorkspaceTypeMap> {
     /**
      * Create a role
      *
-     * Creates a workspace role. Names are unique without regard to case and must contain 1 to 50 characters after trimming. Requires the Pro plan and permission to delegate the selected permissions.
+     * Creates a workspace role. Names are unique without regard to case and must contain 1 to 50 characters after trimming. Requires permission to delegate the selected permissions.
      *
      * Required API key permissions: roles. Write permissions also grant read access for the same resource.
      *
@@ -556,7 +556,7 @@ interface APIResources<Workspace extends WorkspaceTypeMap = WorkspaceTypeMap> {
     /**
      * Update a role
      *
-     * Changes a role name or permissions. Names are unique without regard to case. Requires the Pro plan and permission to delegate the selected permissions. Built-in roles have additional restrictions.
+     * Changes a role name or permissions. Names are unique without regard to case. Requires permission to delegate the selected permissions. Built-in roles have additional restrictions.
      *
      * Required API key permissions: roles. Write permissions also grant read access for the same resource.
      *
@@ -570,7 +570,7 @@ interface APIResources<Workspace extends WorkspaceTypeMap = WorkspaceTypeMap> {
     /**
      * Delete a role
      *
-     * Deletes a custom role and updates its assignments. Built-in roles cannot be deleted. Requires the Pro plan.
+     * Deletes a custom role and updates its assignments. Built-in roles cannot be deleted.
      *
      * Required API key permissions: roles. Write permissions also grant read access for the same resource.
      *

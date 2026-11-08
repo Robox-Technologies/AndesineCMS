@@ -15,6 +15,9 @@ import {
 } from "@andesine/document";
 import { isFieldPromptParagraph } from "../content/document";
 import { normalizePropertyDate } from "../content/properties";
+import { publicID } from "@andesine/contracts/primitives";
+
+const assetIDType = publicID("ast");
 
 const hasSameOptions = (value: unknown, expected: string[]): boolean => {
   return (
@@ -44,6 +47,7 @@ const isValidPropertyValue = (property: SchemaProperty, value: unknown): boolean
   if (value === "") return true;
   if (property.type === "select") return property.options.includes(value);
   if (property.type === "date") return normalizePropertyDate(value) !== undefined;
+  if (property.type === "file") return assetIDType.safeParse(value).success;
 
   return true;
 };

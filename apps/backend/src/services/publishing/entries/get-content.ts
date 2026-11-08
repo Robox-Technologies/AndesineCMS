@@ -31,6 +31,7 @@ interface PublishedEntryContent {
     width: number;
     height: number;
     byteSize: number;
+    filename: string;
     url: string;
   }>;
   content: ContentNode;

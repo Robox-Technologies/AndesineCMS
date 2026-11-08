@@ -12,6 +12,8 @@ interface RawAsset {
   variant: string;
   format: string;
   byteSize: number;
+  /** The uploaded file's name; missing from older content API versions. */
+  filename?: string;
   url: string;
 }
 interface RawEntry {
@@ -24,7 +26,7 @@ interface RawEntry {
   updatedAt: string;
   properties: Record<string, RawProperty>;
   fragments: Record<string, { name: string; content: ContentNode }>;
-  /** Published assets; empty for drafts (resolve with `assetURL`). */
+  /** Published assets; empty for drafts (resolve with `asset`). */
   assets: RawAsset[];
 }
 interface RawGroupCollection {
@@ -51,8 +53,8 @@ interface SourceConfig {
 }
 interface ResourceSource {
   load(): Promise<RawResources>;
-  /** A URL an image or file asset can be fetched from, for this source's content. */
-  assetURL(entry: RawEntry, assetID: string, variant: string): Promise<string | null>;
+  /** An image or file asset of this source's content, with a URL it can be fetched from. */
+  asset(entry: RawEntry, assetID: string, variant: string): Promise<RawAsset | null>;
 }
 
 type Client = ReturnType<typeof createClient>;
@@ -144,10 +146,9 @@ const createPublishedSource = (config: SourceConfig, apiKey: string): ResourceSo
         version: tree.snapshotID
       };
     },
-    async assetURL(entry, assetID, variant) {
+    async asset(entry, assetID, variant) {
       return (
-        entry.assets.find((asset) => asset.assetID === assetID && asset.variant === variant)?.url ??
-        null
+        entry.assets.find((asset) => asset.assetID === assetID && asset.variant === variant) ?? null
       );
     }
   };
@@ -243,13 +244,22 @@ const createDraftSource = (
 
       return { groups, settings, stray, version: `draft-${Date.now()}` };
     },
-    async assetURL(entry, assetID, variant) {
+    async asset(entry, assetID, variant) {
       try {
         const asset = await client.assets.get({ assetID, entryID: entry.id });
         const file =
           asset.files.find((candidate) => candidate.variant === variant) ?? asset.files[0];
 
-        return file?.url ?? null;
+        return file
+          ? {
+              assetID,
+              variant: file.variant,
+              format: file.format,
+              byteSize: file.byteSize,
+              filename: asset.filename,
+              url: file.url
+            }
+          : null;
       } catch (error) {
         if (isNotFound(error)) return null;
         throw error;

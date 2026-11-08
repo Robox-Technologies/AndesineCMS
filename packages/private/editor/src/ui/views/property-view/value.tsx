@@ -13,11 +13,15 @@ import { createMediaQuery } from "@solid-primitives/media";
 import { createEffect, createSignal, Match, Switch, type JSX } from "solid-js";
 import type { UpdateAttributesOptions } from "#editor/lib";
 import type { PropertyAttrs } from "./menu";
+import type { EditorImages } from "#editor/client-types";
+import { FileInput } from "./file-input";
 import { PlainTextInput } from "./plain-text-input";
 
 interface PropertyValueProps {
   attrs: PropertyAttrs;
   disabled?: boolean;
+  /** Uploads for `file` properties. */
+  files?: EditorImages;
   initialValue?: boolean;
   selected: boolean;
   selectProperty(): void;
@@ -135,6 +139,16 @@ const PropertyValue = (props: PropertyValueProps): JSX.Element => {
           value={inputValue()}
           setValue={setInputValue}
           onConfirm={commitInputValue}
+        />
+      </Match>
+      <Match when={props.attrs.type === "file"}>
+        <FileInput
+          value={stringValue()}
+          files={props.files}
+          disabled={props.disabled}
+          initialValue={props.initialValue}
+          selectProperty={props.selectProperty}
+          setValue={(value) => props.updateAttributes({ value })}
         />
       </Match>
       <Match when={props.attrs.type === "select"}>

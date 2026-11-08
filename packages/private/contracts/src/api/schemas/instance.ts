@@ -10,6 +10,11 @@ const instanceInfoType = z.object({
     .describe("Configured availability; does not imply permission or current service health"),
   limits: z.object({
     maxUploadBytes: z.number().int().positive(),
+    maxFileUploadBytes: z
+      .number()
+      .int()
+      .positive()
+      .describe("Limit for PDF, PPTX and DOCX uploads"),
     assetStorageBytes: z.number().int().positive(),
     defaultPageSize: z.number().int().positive(),
     maxPageSize: z.number().int().positive(),

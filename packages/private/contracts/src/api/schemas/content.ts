@@ -32,9 +32,10 @@ const publishedAssetType = z.object({
   assetID: publicID("ast"),
   variant: assetVariantType,
   format: assetFileFormatType,
-  width: z.number(),
-  height: z.number(),
+  width: z.number().describe("0 for PDF, PPTX and DOCX files"),
+  height: z.number().describe("0 for PDF, PPTX and DOCX files"),
   byteSize: z.number(),
+  filename: z.string().describe("Name of the uploaded file"),
   url: z.url()
 });
 const publishedContentType = z.object({

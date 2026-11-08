@@ -10,6 +10,8 @@ import { PropertyValue } from "./value";
 import { isOptionalField } from "#editor/lib/optional-fields";
 import { InheritedSchemaFieldBadge } from "#editor/ui/inherited-schema-field-badge";
 import clsx from "clsx";
+import type { EditorImages } from "#editor/client-types";
+import { getEntryFiles } from "#editor/lib/entry-files";
 
 interface PropertyViewProps extends NodeViewComponentProps<PropertyAttrs> {
   schemaMode: boolean;
@@ -45,6 +47,8 @@ const PropertyView: Component<PropertyViewProps> = (props) => {
     props.select();
   };
   const editable = () => props.editable() && !attrs().inherited;
+  // File properties upload through the same API as images.
+  const files = (): EditorImages | undefined => getEntryFiles(props.editor);
   const schemaEnforced = () => !props.schemaMode && Boolean(attrs().schemaFieldID);
   const configurable = () => {
     return !schemaEnforced() || isOptionalField(props.editor, attrs().schemaFieldID);
@@ -103,6 +107,7 @@ const PropertyView: Component<PropertyViewProps> = (props) => {
         <PropertyValue
           attrs={attrs()}
           disabled={!editable()}
+          files={files()}
           initialValue={props.schemaMode}
           selected={props.selected()}
           selectProperty={props.select}

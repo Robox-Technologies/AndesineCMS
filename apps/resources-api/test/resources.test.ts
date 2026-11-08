@@ -39,7 +39,14 @@ const article = async (
 });
 const source: ResourceSource = {
   load: async () => raw,
-  assetURL: async () => "https://draft.example/x"
+  asset: async (entry, assetID, variant) =>
+    entry.assets.find((asset) => asset.assetID === assetID && asset.variant === variant) ?? {
+      assetID,
+      variant,
+      format: "png",
+      byteSize: 1,
+      url: "https://draft.example/x"
+    }
 };
 const lesson = {
   title: "Lesson Plans",
@@ -268,4 +275,74 @@ void test("slug renames become redirects; chains collapse and reused slugs drop"
     state.redirects.map(({ from }) => from),
     ["/resources/g/b"]
   );
+});
+
+void test("an uploaded file resolves to a stable URL with its size, type and name", async () => {
+  const fileEntry: RawEntry = {
+    id: "ent_pdf",
+    name: "Worksheet",
+    slug: "worksheet",
+    published: true,
+    updatedAt: "2026-11-04T00:00:00.000Z",
+    properties: {
+      kind: property("Kind", "file", "select"),
+      description: property("Description", "A printable worksheet."),
+      file: property("File", "ast_pdf1", "file")
+    },
+    fragments: {},
+    assets: [
+      {
+        assetID: "ast_pdf1",
+        variant: "source",
+        format: "pdf",
+        byteSize: 52_000,
+        filename: "Loops worksheet.pdf",
+        url: "https://cms.example/content/assets/ws/snp/ent_pdf/ast_pdf1/source"
+      }
+    ]
+  };
+  const missing: RawEntry = {
+    ...fileEntry,
+    id: "ent_gone",
+    slug: "gone",
+    properties: { ...fileEntry.properties, file: property("File", "ast_gone", "file") },
+    assets: []
+  };
+
+  raw = {
+    version: "snp_files",
+    groups: [
+      { id: "coll_1", name: "Lesson Plans", slug: "lesson-plans", entries: [fileEntry, missing] }
+    ],
+    settings: [settings("lesson-plans", lesson)],
+    stray: []
+  };
+
+  const built = await buildResources(raw, {
+    status: "published",
+    publicURL: "https://api.example",
+    source: {
+      load: async () => raw,
+      asset: async (entry, assetID, variant) =>
+        entry.assets.find((asset) => asset.assetID === assetID && asset.variant === variant) ?? null
+    }
+  });
+
+  assert.deepEqual(
+    built.content.map(({ slug }) => slug),
+    ["worksheet"]
+  );
+  assert.deepEqual(built.content[0]!.file, {
+    url: "https://api.example/v1/assets/ent_pdf/ast_pdf1/source",
+    byteSize: 52_000,
+    type: "pdf",
+    name: "Loops worksheet.pdf"
+  });
+  assert.deepEqual(built.issues, [
+    {
+      severity: "error",
+      target: "content/lesson-plans/gone",
+      message: "File item's upload is not available."
+    }
+  ]);
 });

@@ -22,6 +22,7 @@ const getInstance = withAuthorization<
   },
   limits: {
     maxUploadBytes: config.ASSET_MAX_UPLOAD_BYTES,
+    maxFileUploadBytes: config.ASSET_MAX_FILE_UPLOAD_BYTES,
     assetStorageBytes: getAssetStorageLimit(),
     defaultPageSize: DEFAULT_PAGE_SIZE,
     maxPageSize: MAX_PAGE_SIZE,

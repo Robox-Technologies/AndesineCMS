@@ -38,10 +38,34 @@ const parseAssetID = (value: unknown): string | null => {
     return null;
   }
 };
+const ASSET_LINK_PREFIX = "asset:";
+const getLinkAssetID = (node: ContentNode): string | null => {
+  const href = node.marks?.find(({ type }) => type === "link")?.attrs?.href;
+
+  return typeof href === "string" && href.startsWith(ASSET_LINK_PREFIX)
+    ? parseAssetID(href.slice(ASSET_LINK_PREFIX.length))
+    : null;
+};
+// Images, `file` properties and `asset:` links reference assets.
+const getNodeAssetID = (node: ContentNode): string | null => {
+  if (node.type === "image") return parseAssetID(node.attrs?.assetID);
+  if (node.type === "property" && node.attrs?.type === "file")
+    return parseAssetID(node.attrs.value);
+  if (node.type === "text") return getLinkAssetID(node);
+
+  return null;
+};
+const isAssetLink = (mark: NonNullable<ContentNode["marks"]>[number]): boolean => {
+  return (
+    mark.type === "link" &&
+    typeof mark.attrs?.href === "string" &&
+    mark.attrs.href.startsWith(ASSET_LINK_PREFIX)
+  );
+};
 const getContentAssetIDs = (document: ContentNode): string[] => {
   const ids = new Set<string>();
   const visit = (node: ContentNode) => {
-    const assetID = node.type === "image" ? parseAssetID(node.attrs?.assetID) : null;
+    const assetID = getNodeAssetID(node);
 
     if (assetID) ids.add(assetID);
     node.content?.forEach(visit);
@@ -199,6 +223,25 @@ const syncEntryAssets = async ({
     ) {
       changed = true;
       return { ...node, attrs: { ...node.attrs, assetID: null } };
+    }
+    if (
+      node.type === "property" &&
+      node.attrs?.type === "file" &&
+      node.attrs.value &&
+      !allowedIDs.has(parseAssetID(node.attrs.value) || "")
+    ) {
+      changed = true;
+      return { ...node, attrs: { ...node.attrs, value: "" } };
+    }
+    const linkAssetID = node.type === "text" ? getLinkAssetID(node) : null;
+    if (
+      node.type === "text" &&
+      node.marks?.some(isAssetLink) &&
+      !allowedIDs.has(linkAssetID || "")
+    ) {
+      // A link to a file the entry can't use is dropped; its text stays.
+      changed = true;
+      return { ...node, marks: node.marks.filter((mark) => !isAssetLink(mark)) };
     }
     return node.content ? { ...node, content: node.content.map(normalize) } : node;
   };

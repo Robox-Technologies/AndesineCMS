@@ -24,8 +24,8 @@ analytics, search and AI, email, social sign-in, OAuth/MCP and the extension sys
 | `packages/public/*`       | Typed API client (`@andesine/sdk`) and document converters (private packages)   |
 | `packages/robox/markdown` | Ro/Box Markdown converter used by the Resources API and the seed                |
 
-Services: PostgreSQL, one Redis (caches, sessions, collaboration and job queues) and, for images, an S3-compatible
-bucket.
+Services: PostgreSQL, one Redis (caches, sessions, collaboration and job queues) and Garage, an S3-compatible
+store for images and files (PDF, PPTX, DOCX).
 
 ## Local development
 
@@ -34,13 +34,20 @@ Requires Node.js 24, pnpm (see `packageManager` in `package.json`) and Docker.
 ```sh
 cp .env.example .env              # then fill in SECRET and ENCRYPTION_KEYS, and use the local URLs it lists
 pnpm install
-pnpm services                     # Postgres on 43214, Redis on 43215 (compose.dev.yaml)
+pnpm services                     # Postgres on 43214, Redis on 43215, Garage on 127.0.0.1:43216
+pnpm storage:init                 # once: the private asset bucket and the app's key (see below)
 pnpm db:migrate
 pnpm user:create you@example.com "Your Name" --workspace "Ro/Box" --role Admin
 pnpm dev                          # web on PUBLIC_APP_HOST, API on PUBLIC_API_HOST
 ```
 
 There is no sign-up and no email: accounts are created with `pnpm user:create`, which asks for a password.
+
+**Asset storage.** Garage keeps the `assets` bucket private: there is no anonymous or website access, its admin API
+is off, and only its S3 port is published, on 127.0.0.1. The app's key (`ASSET_S3_ACCESS_KEY_ID`) can read and write
+that bucket and nothing else. Browsers get files only through 60-second signed URLs, or through the backend for
+published content. `pnpm storage:init` sets this up from `.env` and checks it each run. Generate
+`GARAGE_RPC_SECRET`, the key ID and the secret key as `.env.example` describes.
 
 To fill a workspace with the website's existing articles and set up the webhook, see **Seed** in
 [docs/resources-cms.md](docs/resources-cms.md).
@@ -60,7 +67,9 @@ changing a database schema, run `pnpm db:generate`.
 
 ## Self-hosting
 
-`compose.yaml` runs Postgres, Redis, migrations, the backend, the worker and the web app. Configure it through
+`compose.yaml` runs Postgres, Redis, Garage, migrations, the backend, the worker and the web app. Garage's S3 port
+must be reachable by browsers through an HTTPS proxy; set `ASSET_S3_ENDPOINT` to that address and run
+`pnpm storage:init -- --compose-file compose.yaml`. Configure it through
 `.env` (see [.env.example](.env.example)). Backend and worker must share `ENCRYPTION_KEYS`, `REDIS_URL`, the
 storage settings and `VERSION_RETENTION_DAYS`. The Resources API deploys separately with Wrangler; its settings are
 in [docs/resources-cms.md](docs/resources-cms.md).

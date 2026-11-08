@@ -5,6 +5,7 @@ import clsx from "clsx";
 import {
   type Accessor,
   type Component,
+  createEffect,
   createSignal,
   Match,
   onCleanup,
@@ -13,7 +14,8 @@ import {
   Switch
 } from "solid-js";
 import { Dynamic, Portal } from "solid-js/web";
-import type { EditorLinks } from "#editor/client-types";
+import type { EditorImages, EditorLinks } from "#editor/client-types";
+import { getEntryFiles, getLinkedAssetID, openEntryFile } from "#editor/lib/entry-files";
 import { openLink } from "#editor/extensions/links";
 import { EDITOR_MENU_Z_INDEX } from "#editor/ui/constants";
 import { LinkMenu } from "#editor/ui/menus/bubble-menu/link";
@@ -26,6 +28,7 @@ interface LinkBubbleMenuProps {
 interface LinkDetailsProps {
   href: string;
   links?: EditorLinks;
+  files?: EditorImages;
   onEdit(): void;
 }
 
@@ -39,8 +42,11 @@ const LinkDetails: Component<LinkDetailsProps> = (props) => {
     return id ? props.links?.entries().find((item) => item.id === id) : undefined;
   };
   const isUnavailable = () => Boolean(entryID() && props.links && !entry());
+  const assetID = () => getLinkedAssetID(props.href);
+  const [filename, setFilename] = createSignal<string | null>(null);
   const label = () => {
     if (isUnavailable()) return "Deleted or unreadable entry";
+    if (assetID()) return filename() ?? "Uploaded file";
 
     return entry()?.title ?? props.href;
   };
@@ -53,6 +59,18 @@ const LinkDetails: Component<LinkDetailsProps> = (props) => {
 
     return anchor ? `${props.links.getEntryURL(id)}#${anchor}` : props.links.getEntryURL(id);
   };
+  createEffect(() => {
+    const id = assetID();
+    const controller = new AbortController();
+
+    setFilename(null);
+    if (!id || !props.files?.getFile) return;
+    onCleanup(() => controller.abort());
+    props.files
+      .getFile(id, controller.signal)
+      .then((file) => setFilename(file.filename))
+      .catch(() => undefined);
+  });
   const copy = () => {
     navigator.clipboard
       .writeText(url())
@@ -84,6 +102,13 @@ const LinkDetails: Component<LinkDetailsProps> = (props) => {
         onClick={(event: MouseEvent) => {
           const isModified = event.metaKey || event.ctrlKey || event.shiftKey;
 
+          const fileID = assetID();
+
+          if (fileID) {
+            event.preventDefault();
+            void openEntryFile(props.files, fileID);
+            return;
+          }
           if (!entryID() || isModified || isUnavailable()) return;
 
           event.preventDefault();
@@ -95,7 +120,7 @@ const LinkDetails: Component<LinkDetailsProps> = (props) => {
             class={clsx(
               "h-5 w-5 text-gray-400",
               !isUnavailable() && "group-hover/link:text-gray-500",
-              entryID() ? "i-lucide:file-text" : "i-lucide:globe"
+              assetID() ? "i-lucide:paperclip" : entryID() ? "i-lucide:file-text" : "i-lucide:globe"
             )}
           />
         </div>
@@ -107,7 +132,8 @@ const LinkDetails: Component<LinkDetailsProps> = (props) => {
           variant="ghost"
           text="base"
           size="xs"
-          disabled={isUnavailable()}
+          // An `asset:` link means nothing outside the editor.
+          disabled={isUnavailable() || Boolean(assetID())}
           onPointerDown={(event) => event.preventDefault()}
           onClick={copy}
         />
@@ -279,7 +305,12 @@ const LinkBubbleMenu: Component<LinkBubbleMenuProps> = (props) => {
             />
           </Match>
           <Match when={href()}>
-            <LinkDetails href={href()} links={props.links} onEdit={edit} />
+            <LinkDetails
+              href={href()}
+              links={props.links}
+              files={getEntryFiles(props.editor)}
+              onEdit={edit}
+            />
           </Match>
         </Switch>
       </Portal>

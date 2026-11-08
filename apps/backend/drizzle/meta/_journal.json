@@ -386,6 +386,13 @@
       "when": 1794098016408,
       "tag": "0054_lean-remove-extensions",
       "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1794099995635,
+      "tag": "0055_file-assets",
+      "breakpoints": true
     }
   ]
 }

@@ -5,7 +5,7 @@ type SchemaField =
       id: string;
       kind: "property";
       label: string;
-      type: "text" | "number" | "checkbox" | "date" | "url" | "select" | "multi-select";
+      type: "text" | "number" | "checkbox" | "date" | "url" | "select" | "multi-select" | "file";
       initialValue: string | boolean | string[];
       options: string[];
       optional?: boolean;
@@ -48,8 +48,8 @@ const RESOURCE_FIELDS: FieldSpec[] = [
     options: ["article", "file"]
   },
   { kind: "property", label: "Description", type: "text", initialValue: "", options: [] },
-  // A URL until core file assets land; then this becomes a `file` property.
-  { kind: "property", label: "File", type: "url", initialValue: "", options: [], optional: true },
+  // An uploaded PDF, PPTX or DOCX; its value is the asset ID.
+  { kind: "property", label: "File", type: "file", initialValue: "", options: [], optional: true },
   {
     kind: "fragment",
     label: "Body",
@@ -94,5 +94,11 @@ const SEED_GROUPS = [
   }
 ];
 
-export { ALL_BLOCKS, GROUP_FIELDS, GROUPS, RESOURCE_FIELDS, RESOURCES, SEED_GROUPS };
+/** §7: editors edit and save; publishers also publish. Members are added with `pnpm user:create`. */
+const SEED_ROLES = [
+  { name: "Editor", permissions: ["content"] },
+  { name: "Publisher", permissions: ["content", "publishing"] }
+] as const;
+
+export { ALL_BLOCKS, GROUP_FIELDS, GROUPS, RESOURCE_FIELDS, RESOURCES, SEED_GROUPS, SEED_ROLES };
 export type { BlockType, FieldSpec, SchemaField };

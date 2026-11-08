@@ -43,4 +43,21 @@ const getDeliveryFiles = <T extends AssetFile>(
   });
 };
 
-export { getDeliveryFiles };
+const encodeRFC5987 = (value: string): string => {
+  return encodeURIComponent(value).replace(/['()*]/g, (character) => {
+    return `%${character.charCodeAt(0).toString(16).toUpperCase()}`;
+  });
+};
+/**
+ * Images display inline. Documents download under their uploaded name, with a plain-ASCII
+ * fallback and the exact name in RFC 5987 form.
+ */
+const getAssetContentDisposition = (mimeType: string, filename: string): string => {
+  if (mimeType.startsWith("image/")) return "inline";
+
+  const fallback = filename.replace(/[^\x20-\x7e]|["\\]/g, "_").trim() || "download";
+
+  return `attachment; filename="${fallback}"; filename*=UTF-8''${encodeRFC5987(filename)}`;
+};
+
+export { getAssetContentDisposition, getDeliveryFiles };
