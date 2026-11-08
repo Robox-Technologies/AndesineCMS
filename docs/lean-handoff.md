@@ -5,14 +5,14 @@ Plan: `docs/lean-plan.md`. Branch `feature/resources-cms` is at **phase 6 done**
 
 ## Done (one commit each)
 
-| Phase | Commit     | Notes                                                                                     |
-| ----- | ---------- | ----------------------------------------------------------------------------------------- |
-| 1     | `aacb6998` | Leaf apps/packages, also `mcpb`; CLI `pages` command; `PREVIEW_TOKEN` → `DRAFT_TOKEN`      |
+| Phase | Commit     | Notes                                                                                             |
+| ----- | ---------- | ------------------------------------------------------------------------------------------------- |
+| 1     | `aacb6998` | Leaf apps/packages, also `mcpb`; CLI `pages` command; `PREVIEW_TOKEN` → `DRAFT_TOKEN`             |
 | 2     | `bde43270` | Billing + PostHog. Migration 0050. `VERSION_RETENTION_DAYS` (30) / `ASSET_STORAGE_BYTES` (50 GiB) |
-| 3     | `94b7e837` | Password-only, no email. Migration 0051. `user:create --workspace --role`                 |
-| 4     | `bc2856c7` | Search + AI, Typesense. Migration 0052. `assets.findDuplicate` replaces asset search       |
-| 5     | `9f6cefbc` | MCP + OAuth provider. Migration 0053                                                      |
-| 6     | (see log)  | Extension system, publishable keys; native Groups panel. Migration 0054                  |
+| 3     | `94b7e837` | Password-only, no email. Migration 0051. `user:create --workspace --role`                         |
+| 4     | `bc2856c7` | Search + AI, Typesense. Migration 0052. `assets.findDuplicate` replaces asset search              |
+| 5     | `9f6cefbc` | MCP + OAuth provider. Migration 0053                                                              |
+| 6     | `227a276e` | Extension system, publishable keys; native Groups panel. Migration 0054                           |
 
 Checks after each phase: typecheck, lint (0 errors), build (backend/worker/web), wrangler dry run,
 markdown and resources-api tests, a fresh-DB migrate plus `user:create`, a seed dry run and a real seed, and an
