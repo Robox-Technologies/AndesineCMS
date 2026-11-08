@@ -125,7 +125,7 @@ const webhookFailureCategoryLabels: Record<WebhookFailureCategory, string> = {
   timeout: "Timed out",
   network: "Network error",
   destination_policy: "Blocked destination",
-  internal: "Andesine error"
+  internal: "Ro/Box CMS error"
 };
 
 // Summarizes an HTTP status or failure category, e.g. "HTTP 503" or "Timed out".

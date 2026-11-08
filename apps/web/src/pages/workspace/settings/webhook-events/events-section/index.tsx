@@ -101,7 +101,7 @@ const EventsSection: Component<EventsSectionProps> = (props) => {
       <ActionConfirmationDialog
         opened={replayTargets().length > 0}
         title={`${replayLabel()} ${replayTargets().length === 1 ? "event" : formatEventCount(replayTargets().length)}?`}
-        description={`Andesine sends the original events again to ${getWebhookHost(
+        description={`Ro/Box CMS sends the original events again to ${getWebhookHost(
           props.source.endpoint?.url || ""
         )}, with the same event IDs and payloads. Receivers should ignore events they already processed.`}
         affected={replayTargets().map((event) => ({

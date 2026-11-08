@@ -16,7 +16,8 @@ type AnimatedGradientCardProps = JSX.HTMLAttributes<HTMLDivElement>;
 
 const AnimatedGradientCard: ParentComponent<AnimatedGradientCardProps> = (props) => {
   const [canvasRef, setCanvasRef] = createRef<HTMLCanvasElement | null>(null);
-  const colors = ["#ff3617", "#F88F52"];
+  // Ro/Box coral, blue and yellow
+  const colors = ["#ff6166", "#2588c7", "#ffcd44"];
   const randomInRange = (min: number, max: number): number => {
     return Math.random() * (max - min) + min;
   };
@@ -45,7 +46,7 @@ const AnimatedGradientCard: ParentComponent<AnimatedGradientCardProps> = (props)
       const y = randomInRange(0, canvas.clientHeight - radius);
       const dx = randomInRange(canvas.clientWidth / -400, canvas.clientWidth / 400);
       const dy = randomInRange(canvas.clientHeight / -400, canvas.clientHeight / 400);
-      const color = Math.random() > 0.5 ? colors[0] : colors[1];
+      const color = colors[Math.floor(Math.random() * colors.length)];
       const opacity = 0;
 
       circles.push({ x, y, dx, dy, radius, color, opacity });

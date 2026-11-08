@@ -30,7 +30,7 @@ const SettingsLayout: Component<RouteSectionProps> = (props) => {
   const documentTitle = () => {
     const mainPage = (routeData()?.breadcrumbs.length ?? 0) <= 2;
 
-    return mainPage ? `${title()} settings | Andesine` : `${title()} | Andesine`;
+    return mainPage ? `${title()} settings | Ro/Box CMS` : `${title()} | Ro/Box CMS`;
   };
   const activeRoute = () => {
     return location.pathname

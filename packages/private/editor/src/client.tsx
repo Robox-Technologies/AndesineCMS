@@ -458,7 +458,7 @@ const ClientEditor: Component<EditorProps> = (props) => {
 
       event.preventDefault();
 
-      if (pos === null) props.notify?.("info", "Andesine saves your content automatically");
+      if (pos === null) props.notify?.("info", "Ro/Box CMS saves your content automatically");
       else void formatCodeBlock(currentEditor, pos, props.notify);
     };
 

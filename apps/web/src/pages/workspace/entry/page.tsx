@@ -27,7 +27,7 @@ const EntryPage: Component = () => {
     const entry = params.slug ? content.entriesCollection().findOne({ id: params.slug }) : null;
     const deletedEntry = params.slug ? publishing.getDeletedEntry(params.slug) : null;
 
-    return `${entry?.name || deletedEntry?.name || currentWorkspace()?.name || "Workspace"} | Andesine`;
+    return `${entry?.name || deletedEntry?.name || currentWorkspace()?.name || "Workspace"} | Ro/Box CMS`;
   };
 
   createEffect(() => {

@@ -49,7 +49,7 @@ const SignInPage: Component = () => {
 
   return (
     <div class="flex flex-col gap-4">
-      <Title>Sign in | Andesine</Title>
+      <Title>Sign in | Ro/Box CMS</Title>
       <div>
         <span class="text-2xl font-semibold">Welcome back!</span>
         <div class="text-gray-400 leading-5 text-sm">Sign in with the account you were given</div>

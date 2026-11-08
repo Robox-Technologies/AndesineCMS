@@ -14,7 +14,7 @@ const Title: Component<TitleProps> = (props) => {
     try {
       return props.children;
     } catch {
-      return "Andesine";
+      return "Ro/Box CMS";
     }
   };
 

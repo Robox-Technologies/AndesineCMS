@@ -633,10 +633,10 @@ header:only-of-type.is-empty:first-child::before,
 
 // Typography overrides
 .prose {
-  --un-prose-lists: #6b7280;
-  --un-prose-hr: #6b7280;
-  --un-prose-invert-lists: #9ca3af;
-  --un-prose-invert-hr: #9ca3af;
+  --un-prose-lists: #6d8389;
+  --un-prose-hr: #6d8389;
+  --un-prose-invert-lists: #97a6aa;
+  --un-prose-invert-hr: #97a6aa;
   :where(div > .ProseMirror, blockquote, li) {
     &
       > :where(div, ul, ol, p, blockquote, hr):not(.ProseMirror-gapcursor)

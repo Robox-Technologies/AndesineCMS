@@ -1,7 +1,7 @@
 import { createAsync, query, useNavigate } from "@solidjs/router";
 import { Title } from "@solidjs/meta";
 import { type Component, Show } from "solid-js";
-import { IconButton, DotsBackground } from "@andesine/components";
+import { IconButton, DotsBackground, Logo } from "@andesine/components";
 import { authClient, client } from "#web/lib/api";
 import { getPostAuthRedirectPath } from "#web/lib/navigation";
 import { createMutation } from "@tanstack/solid-query";
@@ -33,7 +33,7 @@ const NewWorkspacePage: Component = () => {
 
   return (
     <div class="flex h-full w-full">
-      <Title>No workspace | Andesine</Title>
+      <Title>No workspace | Ro/Box CMS</Title>
       <DotsBackground class="absolute mask-edge-fading-16" />
       <div class="flex-1 relative flex justify-center items-center min-w-0">
         <div class="p-4 lg:p-24 relative min-w-0">
@@ -76,10 +76,7 @@ const NewWorkspacePage: Component = () => {
           </div>
         </div>
       </div>
-      <div class="flex items-center font-bold text-3xl top-4 left-4 absolute">
-        <div class="h-8 w-8 i-andesine:logo bg-gradient-to-tr" />
-        ndesine
-      </div>
+      <Logo class="top-4 left-4 absolute" />
     </div>
   );
 };

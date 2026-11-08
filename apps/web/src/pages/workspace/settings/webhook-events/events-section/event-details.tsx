@@ -68,7 +68,7 @@ const attemptOutcomeIcons: Record<AttemptOutcome, string> = {
 const lateOutcomeLabels: Record<LateOutcome, string> = {
   succeeded: "delivered",
   receiver_failure: "failed",
-  platform_failure: "failed in Andesine"
+  platform_failure: "failed in Ro/Box CMS"
 };
 // Matches the outlined tag style of TagList; only the icon is color-coded.
 const badgeClass =

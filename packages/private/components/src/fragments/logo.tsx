@@ -5,15 +5,15 @@ interface LogoProps {
   class?: string;
 }
 
+/** The Ro/Box wordmark, served by the web app from `public/robox-logo.svg`. */
 const Logo: Component<LogoProps> = (props) => (
-  <div
-    role="img"
-    aria-label="Andesine"
-    class={clsx(":base: flex items-center font-bold text-3xl", props.class)}
-  >
-    <div class="h-8 w-8 i-andesine:logo bg-gradient-to-tr" />
-    ndesine
-  </div>
+  <img
+    src="/robox-logo.svg"
+    alt="Ro/Box"
+    width="444"
+    height="89"
+    class={clsx(":base: h-8 w-auto", props.class)}
+  />
 );
 
 export { Logo };

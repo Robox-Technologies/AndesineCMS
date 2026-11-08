@@ -251,7 +251,7 @@ const CollectionPage: Component = () => {
 
   return (
     <>
-      <Title>{title() ? `${title()} | Andesine` : "Andesine"}</Title>
+      <Title>{title() ? `${title()} | Ro/Box CMS` : "Ro/Box CMS"}</Title>
       <Show when={accessStatus() !== "loading"} fallback={<Spinner class="m-auto text-gray-200" />}>
         <div class="flex w-full flex-1 overflow-hidden px-1">
           <div class="relative flex h-full w-full overflow-hidden">

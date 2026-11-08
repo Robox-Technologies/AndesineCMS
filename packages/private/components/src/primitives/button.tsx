@@ -51,10 +51,15 @@ const buttonElements = {
 };
 
 const baseClasses =
-  ":base: transition-[background-position,opacity] relative ease-out duration-200 font-medium !ring-0 !focus:ring-0 disabled:opacity-70";
-const outlinedClasses = ":base: outline outline-1 -outline-offset-1 shadow-md disabled:shadow-none";
+  ":base: transition-[background-color,background-position,opacity,transform,box-shadow] relative ease-out duration-100 font-medium !ring-0 !focus:ring-0 disabled:opacity-70";
+const outlinedClasses = ":base: outline outline-1 -outline-offset-1 disabled:shadow-none";
+// The Ro/Box website's chunky buttons: a hard offset shadow they ride down into when pressed
+const chunkyClasses = ":base: shadow-[3px_3px_0_#26363b]";
+const chunkyPressClasses =
+  ":base: active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_#26363b]";
+const softPressClasses =
+  ":base: active:translate-x-px active:translate-y-px active:shadow-none";
 const flatClasses = ":base: bg-transparent !focus:outline-none !focus-visible:outline-none";
-const gradientClasses = ":base: bg-gradient-to-tr from-secondary via-primary to-secondary";
 const sizeClasses: Record<ButtonSize, string> = {
   xs: ":base: px-1 py-0.5 text-xs rounded-lg",
   small: ":base: px-1.5 py-1 text-sm rounded-lg",
@@ -66,30 +71,29 @@ const iconButtonSizes = {
   medium: { button: ":base-2: p-1", icon: ":base: w-6 h-6", label: ":base: pl-1" }
 };
 const variantClasses: Record<ButtonVariant, string> = {
-  primary: clsx(
+  primary: clsx(chunkyClasses, ":base: bg-primary text-white"),
+  secondary: clsx(
     outlinedClasses,
-    gradientClasses,
-    ":base: bg-[length:125%_auto] text-white outline-tertiary shadow-tertiary/25"
+    ":base: bg-white outline-gray-200 shadow-[2px_2px_0_rgb(38_54_59_/_0.12)]"
   ),
-  secondary: clsx(outlinedClasses, ":base: bg-white outline-gray-200 shadow-gray-900/8"),
   ghost: flatClasses,
-  link: clsx(flatClasses, gradientClasses, ":base: text-transparent bg-clip-text"),
-  danger: clsx(outlinedClasses, ":base: bg-red-500 outline-red-600 text-white")
+  link: clsx(flatClasses, ":base: text-robox-blue"),
+  danger: clsx(chunkyClasses, ":base: bg-red-500 text-white")
 };
 // Keyboard focus shows the hover style; links underline their content instead.
 const hoverClasses: Record<ButtonVariant, string> = {
-  primary:
-    ":base: @hover:bg-right focus-visible:bg-right @hover:outline-tertiary focus-visible:outline-tertiary",
-  secondary:
-    ":base: @hover:bg-gray-50 focus-visible:bg-gray-50 @hover:outline-gray-200 focus-visible:outline-gray-200",
+  primary: clsx(chunkyPressClasses, ":base: @hover:bg-tertiary focus-visible:bg-tertiary"),
+  secondary: clsx(
+    softPressClasses,
+    ":base: @hover:bg-gray-50 focus-visible:bg-gray-50 @hover:outline-gray-300 focus-visible:outline-gray-300"
+  ),
   ghost: ":base: @hover:bg-gray-100 focus-visible:bg-gray-200",
   link: "",
-  danger:
-    ":base: @hover:bg-red-600 focus-visible:bg-red-600 @hover:outline-red-700 focus-visible:outline-red-700"
+  danger: clsx(chunkyPressClasses, ":base: @hover:bg-red-600 focus-visible:bg-red-600")
 };
 const underlineClasses = clsx(
   ":base: after:absolute after:opacity-0 after:transition after:delay-50 after:duration-200 after:ease-out after:origin-left after:scale-x-0 after:w-full after:h-1px after:bottom-px after:left-0 after-rounded-lg after:content-[''] @hover:after:scale-100 focus-visible:after:scale-100 @hover:after:opacity-100 focus-visible:after:opacity-100",
-  ":base: after:bg-gradient-to-tr after:from-secondary after:via-primary after:to-secondary"
+  ":base: after:bg-robox-blue"
 );
 const textClasses: Record<ButtonText, string> = {
   base: ":base: text-gray-700",
@@ -169,7 +173,7 @@ const Button: Component<ButtonProps> = (providedProps) => {
       </div>
       <Show when={props.loading}>
         <div class="flex justify-center items-center absolute w-full h-full p-1.5 top-0 left-0">
-          <Spinner class={clsx("h-full", props.variant === "link" && gradientClasses)} />
+          <Spinner class="h-full" />
         </div>
       </Show>
     </Dynamic>
@@ -196,7 +200,6 @@ const IconButton: Component<IconButtonProps> = (providedProps) => {
         {...props.iconProps}
         class={clsx(
           iconButtonSizes[props.size].icon,
-          props.variant === "link" && gradientClasses,
           props.icon,
           props.iconProps?.class
         )}

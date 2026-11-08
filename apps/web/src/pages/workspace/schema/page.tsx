@@ -16,7 +16,7 @@ const SchemaPage: Component = () => {
     return collectionID ? content.collections.get({ collectionID }) : null;
   };
   const title = () => {
-    return `${collection()?.name ? `${collection()?.name} (Schema)` : currentWorkspace()?.name || "Workspace"} | Andesine`;
+    return `${collection()?.name ? `${collection()?.name} (Schema)` : currentWorkspace()?.name || "Workspace"} | Ro/Box CMS`;
   };
 
   return (
