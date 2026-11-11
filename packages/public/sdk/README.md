@@ -1,7 +1,6 @@
 # @andesine/sdk
 
-TypeScript client for the Andesine HTTP API, used by the Ro/Box CMS workspace
-(`apps/resources-api`, its seed script, and shared slug helpers). It is a private
+TypeScript client for the Andesine HTTP API. It is a private
 workspace package, not published to npm. ESM only; it runs in Node.js 22+ and in
 Workers. API keys are secret: keep them in server code.
 

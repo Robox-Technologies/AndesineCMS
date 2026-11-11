@@ -19,10 +19,9 @@ analytics, search and AI, email, social sign-in, OAuth/MCP and the extension sys
 | `apps/backend`            | API (Fastify + oRPC), auth, collaboration server (Hocuspocus), DB migrations    |
 | `apps/worker`             | Background jobs: webhook delivery, image processing, schema migrations, cleanup |
 | `apps/web`                | Editor web app (SolidJS), including the Resource groups panel                   |
-| `apps/resources-api`      | Cloudflare Worker the website calls; webhook receiver; seed script              |
 | `packages/private/*`      | Shared contracts, server code, document model, editor, UI components, styles    |
 | `packages/public/*`       | Typed API client (`@andesine/sdk`) and document converters (private packages)   |
-| `packages/robox/markdown` | Ro/Box Markdown converter used by the Resources API and the seed                |
+| `packages/robox/markdown` | Ro/Box Markdown converter (no longer used by the website)                        |
 
 Services: PostgreSQL, one Redis (caches, sessions, collaboration and job queues) and Garage, an S3-compatible
 store for images and files (PDF, PPTX, DOCX).
@@ -59,7 +58,6 @@ pnpm typecheck
 pnpm lint
 pnpm build
 pnpm --filter @robox/resources-markdown test
-pnpm --filter @robox/resources-api test
 ```
 
 After changing an API contract, run `pnpm api:generate` to export `openapi.json` and regenerate the SDK. After
