@@ -5,8 +5,10 @@ import {
   Dropdown,
   IconButton,
   Input,
+  LinkCombobox,
   Select,
-  TagList
+  TagList,
+  type LinkInputEntry
 } from "@andesine/components";
 import clsx from "clsx";
 import { createMediaQuery } from "@solid-primitives/media";
@@ -23,6 +25,8 @@ interface PropertyValueProps {
   /** Uploads for `file` properties. */
   files?: EditorImages;
   initialValue?: boolean;
+  /** Entries to pick from instead of typing, e.g. a short link's resource; values are `entry:` links. */
+  entries?: LinkInputEntry[];
   selected: boolean;
   selectProperty(): void;
   updateAttributes(attributes: Partial<PropertyAttrs>, options?: UpdateAttributesOptions): void;
@@ -77,6 +81,20 @@ const PropertyValue = (props: PropertyValueProps): JSX.Element => {
 
   return (
     <Switch>
+      <Match when={props.attrs.type === "text" && props.entries}>
+        {(entries) => (
+          <LinkCombobox
+            value={stringValue()}
+            entries={entries()}
+            toHref={() => null}
+            disabled={props.disabled}
+            placeholder="Search resources"
+            emptyLabel="No resource matches. Pick one from the list."
+            inputClass={!props.selected ? RESTING_INPUT_OVERRIDES : undefined}
+            setValue={(value) => props.updateAttributes({ value })}
+          />
+        )}
+      </Match>
       <Match when={props.attrs.type === "text"}>
         <PlainTextInput
           class={!props.selected ? RESTING_INPUT_OVERRIDES : undefined}

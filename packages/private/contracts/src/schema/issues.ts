@@ -21,7 +21,9 @@ const CONTENT_SCHEMA_ISSUE_CODES = [
   "invalid_property_value",
   "invalid_field_options",
   "invalid_allowed_blocks",
-  "invalid_fragment_content"
+  "invalid_fragment_content",
+  // Ro/Box field rules, checked when publishing; see `getFieldProblems`.
+  "not_publishable"
 ] as const;
 export { CONTENT_SCHEMA_ISSUE_CODES };
 export type { ContentSchemaIssue, ContentSchemaIssueCode, ContentSchemaValidation };

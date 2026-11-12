@@ -18,7 +18,8 @@ import {
   type PublishingPublication,
   publishingPublicationsQuery,
   publishingStatusQuery,
-  type VersionReason
+  type VersionReason,
+  getPublishProblemsMessage
 } from "#web/lib/data";
 import { useEntryPublishingRevert } from "./publishing/use-entry-publishing-revert";
 import { formatDateTime, formatRelativeTime } from "#web/lib/primitives";
@@ -195,7 +196,7 @@ const PublishingMenu: Component<PublishingMenuProps> = (props) => {
         type: "error",
         text:
           input.action === "publish"
-            ? "Failed to publish current document"
+            ? (getPublishProblemsMessage(error) ?? "Failed to publish current document")
             : "Failed to unpublish content"
       });
     }

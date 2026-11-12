@@ -11,7 +11,8 @@ import {
   publishingChannelContentQuery,
   publishingExplorerOverlayQuery,
   publishingPublicationsQuery,
-  publishingStatusQuery
+  publishingStatusQuery,
+  getPublishProblemsMessage
 } from "#web/lib/data";
 import { createPublishingPanelEntryOccurrences } from "../../publishing/entries";
 import { createPublishingRevertTarget } from "../../publishing/revert";
@@ -330,7 +331,12 @@ const PublishingActionsProvider: ParentComponent = (props) => {
     },
     onError: (error, input) => {
       console.error(error);
-      notify({ type: "error", text: ACTION_ERROR_LABELS[input.action] });
+      notify({
+        type: "error",
+        text:
+          getPublishProblemsMessage(error, (entryID) => content.entries.get({ entryID })?.name) ??
+          ACTION_ERROR_LABELS[input.action]
+      });
     }
   }));
   const getConfirmationTitle = (input: PublishingMutationInput) => {

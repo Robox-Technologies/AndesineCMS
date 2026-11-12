@@ -89,6 +89,7 @@ import {
 import { getOwner } from "solid-js/web";
 import { withBuiltInElementViews } from "./lib/built-in-elements";
 import { ElementExit } from "./extensions/element-exit";
+import { FieldRules } from "./extensions/field-rules";
 
 const ClientEditor: Component<EditorProps> = (props) => {
   const [scrollableContainerRef, setScrollableContainerRef] = createRef<HTMLElement | null>(null);
@@ -142,7 +143,10 @@ const ClientEditor: Component<EditorProps> = (props) => {
     const diffExtensions = props.diff ? [VersionDiff.configure({ ...props.diff, owner })] : [];
     const schemaExtensions = [
       SchemaConstraints.configure({ mode: editorMode, fields: () => props.schemaFields ?? [] }),
-      ...(editorMode === "schema" ? [SchemaFieldOptional] : [])
+      ...(editorMode === "schema" ? [SchemaFieldOptional] : []),
+      ...(editorMode === "entry"
+        ? [FieldRules.configure({ mode: editorMode, notify: props.notify })]
+        : [])
     ];
     const titleExtensions =
       editorMode === "entry"

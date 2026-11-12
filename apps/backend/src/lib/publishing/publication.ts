@@ -7,7 +7,7 @@ import {
   entryVersions,
   type DatabaseTransaction
 } from "@andesine/server/database";
-import { assertRecordedContent } from "@andesine/server/schema";
+import { assertPublishableContent, assertRecordedContent } from "@andesine/server/schema";
 import { storeVersionProperties } from "@andesine/server/versioning";
 import { retainVersionAssets } from "@andesine/server/assets";
 import { hashContentDocument } from "@andesine/server/content";
@@ -253,6 +253,13 @@ const publishEntries = async (
         },
         409
       );
+      await assertPublishableContent(tx, input.workspaceID, {
+        document: assignedVersion.document,
+        entryID: entry.id,
+        versionID: assignedVersion.id,
+        schemaRevisionID: assignedVersion.schemaRevisionID,
+        channel: input.channel
+      });
 
       await storeVersionProperties({
         database: tx,
@@ -298,6 +305,12 @@ const publishEntries = async (
       { document, entryID: entry.id, schemaRevisionID },
       409
     );
+    await assertPublishableContent(tx, input.workspaceID, {
+      document,
+      entryID: entry.id,
+      schemaRevisionID,
+      channel: input.channel
+    });
 
     if (!content?.document || !content.hash) {
       await initializePublishingContent({

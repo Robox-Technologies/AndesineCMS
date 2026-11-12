@@ -1,5 +1,6 @@
 import { DropdownArea } from "@andesine/components";
 import { type Component, Show } from "solid-js";
+import type { Editor } from "@tiptap/core";
 import {
   createNodeViewRenderer,
   type NodeViewComponentProps,
@@ -12,6 +13,18 @@ import { InheritedSchemaFieldBadge } from "#editor/ui/inherited-schema-field-bad
 import clsx from "clsx";
 import type { EditorImages } from "#editor/client-types";
 import { getEntryFiles } from "#editor/lib/entry-files";
+import { getSchemaFields } from "#editor/lib/optional-fields";
+import { getFieldKey, isShortLinkSchema } from "@andesine/document";
+import type { LinkInputEntry } from "@andesine/components";
+import type { EditorLinks } from "#editor/client-types";
+
+const RESOURCES_PATH = "Resources";
+
+const getEditorLinks = (editor: Editor): EditorLinks | undefined => {
+  const links = editor.extensionManager.extensions.find(({ name }) => name === "links");
+
+  return (links?.options as { links?(): EditorLinks | undefined } | undefined)?.links?.();
+};
 
 interface PropertyViewProps extends NodeViewComponentProps<PropertyAttrs> {
   schemaMode: boolean;
@@ -50,6 +63,21 @@ const PropertyView: Component<PropertyViewProps> = (props) => {
   // File properties upload through the same API as images.
   const files = (): EditorImages | undefined => getEntryFiles(props.editor);
   const schemaEnforced = () => !props.schemaMode && Boolean(attrs().schemaFieldID);
+  // A short link's Resource is picked from the Resources collections' entries.
+  const resourceEntries = (): LinkInputEntry[] | undefined => {
+    const fields = getSchemaFields(props.editor);
+    const isResource =
+      !props.schemaMode &&
+      type() === "text" &&
+      getFieldKey({ kind: "property", label: attrs().label }) === "resource" &&
+      isShortLinkSchema(fields);
+
+    if (!isResource) return undefined;
+
+    return (getEditorLinks(props.editor)?.entries() ?? []).filter(({ path }) => {
+      return path === RESOURCES_PATH || path.startsWith(`${RESOURCES_PATH} / `);
+    });
+  };
   const configurable = () => {
     return !schemaEnforced() || isOptionalField(props.editor, attrs().schemaFieldID);
   };
@@ -108,6 +136,7 @@ const PropertyView: Component<PropertyViewProps> = (props) => {
           attrs={attrs()}
           disabled={!editable()}
           files={files()}
+          entries={resourceEntries()}
           initialValue={props.schemaMode}
           selected={props.selected()}
           selectProperty={props.select}

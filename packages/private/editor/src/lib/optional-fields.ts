@@ -3,6 +3,7 @@ import type { Node as ProseMirrorNode, Schema } from "@tiptap/pm/model";
 import { TextSelection, type Transaction } from "@tiptap/pm/state";
 import type { EditorSchemaField } from "#editor/client-types";
 import type { SchemaConstraintsOptions } from "#editor/extensions/schema-constraints";
+import { getFieldRuleOutcome, getFieldRules } from "@andesine/document";
 
 const getSchemaConstraints = (editor: Editor): SchemaConstraintsOptions | undefined => {
   return editor.extensionManager.extensions.find(({ name }) => name === "schemaConstraints")
@@ -14,16 +15,31 @@ const getSchemaFields = (editor: Editor): EditorSchemaField[] => {
 const isOptionalField = (editor: Editor, fieldID: string | null | undefined): boolean => {
   return getSchemaFields(editor).some(({ id, optional }) => optional && id === fieldID);
 };
+/** The values of the entry's properties, by schema field ID. */
+const getPropertyValues = (document: ProseMirrorNode): Map<string, unknown> => {
+  const values = new Map<string, unknown>();
+
+  document.forEach((node) => {
+    if (node.type.name === "property") values.set(node.attrs.schemaFieldID, node.attrs.value);
+  });
+
+  return values;
+};
+/** The optional fields that the entry's Kind or Destination requires, or rules out. */
+const getRuleOutcome = (fields: EditorSchemaField[], document: ProseMirrorNode) => {
+  return getFieldRuleOutcome(getFieldRules(fields), getPropertyValues(document));
+};
 /** An entry's schema field that the entry can't remove. */
 const isRequiredEntryField = (editor: Editor, node: ProseMirrorNode): boolean => {
   const isSchemaField =
     ["property", "fragment"].includes(node.type.name) &&
     typeof node.attrs.schemaFieldID === "string";
 
-  return (
-    isSchemaField &&
-    getSchemaConstraints(editor)?.mode === "entry" &&
-    !isOptionalField(editor, node.attrs.schemaFieldID)
+  if (!isSchemaField || getSchemaConstraints(editor)?.mode !== "entry") return false;
+  if (!isOptionalField(editor, node.attrs.schemaFieldID)) return true;
+
+  return getRuleOutcome(getSchemaFields(editor), editor.state.doc).required.has(
+    node.attrs.schemaFieldID
   );
 };
 /** The required entry fields that the selection fully covers. */
@@ -46,10 +62,14 @@ const getUnusedOptionalFields = (
   document: ProseMirrorNode
 ): EditorSchemaField[] => {
   const usedFieldIDs = new Set<unknown>();
+  // Fields the entry's Kind or Destination rules out can't be added.
+  const { excluded } = getRuleOutcome(fields, document);
 
   document.forEach((node) => usedFieldIDs.add(node.attrs.schemaFieldID));
 
-  return fields.filter(({ id, optional }) => optional && !usedFieldIDs.has(id));
+  return fields.filter(({ id, optional }) => {
+    return optional && !usedFieldIDs.has(id) && !excluded.has(id);
+  });
 };
 const createFieldNode = (schema: Schema, field: EditorSchemaField): ProseMirrorNode => {
   if (field.kind === "fragment") {

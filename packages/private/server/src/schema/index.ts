@@ -12,3 +12,4 @@ export * from "./migration/property";
 export * from "./migration/state";
 export * from "./recorded";
 export * from "./validation";
+export * from "./publishable";

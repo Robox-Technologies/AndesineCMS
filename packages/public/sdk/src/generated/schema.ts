@@ -2610,7 +2610,8 @@ export interface components {
         | "invalid_property_value"
         | "invalid_field_options"
         | "invalid_allowed_blocks"
-        | "invalid_fragment_content";
+        | "invalid_fragment_content"
+        | "not_publishable";
       message: string;
       path: (string | number)[];
       fieldID?: string;

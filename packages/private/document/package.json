@@ -14,7 +14,8 @@
     }
   },
   "scripts": {
-    "typecheck": "tsc --noEmit && tsc --noEmit -p src/tiptap/tsconfig.json"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p src/tiptap/tsconfig.json && tsc --noEmit -p test/tsconfig.json",
+    "test": "node --import tsx --test test/*.test.ts"
   },
   "dependencies": {
     "@tiptap/core": "catalog:",
@@ -44,6 +45,8 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@types/node": "^26.1.2",
+    "tsx": "^4.23.5",
     "typescript": "6.0.3"
   }
 }

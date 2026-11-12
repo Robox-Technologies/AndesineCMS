@@ -9,7 +9,8 @@ import {
   type PublishingPublication,
   publishingPublicationsQuery,
   publishingStatusQuery,
-  type VersionSummary
+  type VersionSummary,
+  getPublishProblemsMessage
 } from "#web/lib/data";
 
 interface UseVersionPublishingInput {
@@ -141,7 +142,8 @@ const useVersionPublishing = (input: UseVersionPublishingInput) => {
         type: "error",
         text:
           mutationInput.action === "assign"
-            ? `Failed to assign version to ${publishing.getChannelName(mutationInput.channel)}`
+            ? (getPublishProblemsMessage(error) ??
+              `Failed to assign version to ${publishing.getChannelName(mutationInput.channel)}`)
             : `Failed to unpublish version from ${publishing.getChannelName(mutationInput.channel)}`
       });
     }

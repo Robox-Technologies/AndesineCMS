@@ -996,3 +996,22 @@ header:only-of-type.is-empty:first-child::before,
 .prose-editor .image-placeholder-card > * {
   @apply rounded-inherit;
 }
+
+// Ro/Box field rules: hints under a field, e.g. what to fix before publishing.
+.robox-field-hint {
+  @apply not-prose flex flex-wrap items-center gap-x-2 gap-y-1 py-1 text-xs leading-tight text-gray-400 md:pl-52;
+  user-select: none;
+
+  & > span + span::before {
+    content: "· ";
+  }
+  & > code {
+    @apply font-mono text-gray-500 bg-gray-950/2.5 rounded-md px-1 py-0.5 break-all;
+  }
+  & > button {
+    @apply rounded-md bg-gray-950/5 px-1.5 py-0.5 font-medium text-gray-600 cursor-pointer @hover:bg-gray-950/10;
+  }
+}
+.robox-field-problem {
+  @apply text-red-500;
+}
