@@ -20,6 +20,7 @@
     "db:generate": "turbo run db:generate --filter=@andesine/backend",
     "db:migrate": "turbo run db:migrate --filter=@andesine/backend",
     "db:studio": "turbo run db:studio --filter=@andesine/backend",
+    "seed": "pnpm --filter @robox/seed seed",
     "user:create": "dotenv -- pnpm --filter @andesine/backend user:create",
     "build:worker": "dotenv -- pnpm --filter @andesine/web build:worker",
     "dev:worker": "dotenv -- pnpm --filter @andesine/web dev:worker",

@@ -4,14 +4,20 @@ import type { ContentNode } from "./types";
 /**
  * Ro/Box field rules: a select property (the control) decides which of some other fields an entry
  * has. A field its value selects is required, and filled in before publishing; one it doesn't
- * select can't be added. The rules apply to any schema with the fields they name (by key), e.g.
- * Resources' Kind / Body / File and Short Links' Destination / File / Resource / URL.
+ * select can't be added; `optional` fields may be added for their value, but aren't required. The
+ * rules apply to any schema with the fields they name (by key), e.g.
+ * Resources' Kind / Body / File / Author / Organisation / Thumbnail and Short Links' Destination / File / Resource / URL.
  */
 interface FieldRuleDefinition {
   /** Key of the select property. */
   control: string;
   /** For each control value, the keys of the fields it selects. */
   cases: Record<string, string[]>;
+  /**
+   * For some control values, keys of fields the entry may have but doesn't need. The other values
+   * rule them out. A schema without one of them still follows the rule.
+   */
+  optional?: Record<string, string[]>;
 }
 /** A field of the entry's schema, as the editor and the server both have it. */
 interface RuleSchemaField {
@@ -24,9 +30,11 @@ interface RuleSchemaField {
 interface FieldRule {
   controlID: string;
   controlLabel: string;
-  /** Field IDs by control value. */
+  /** Required field IDs by control value. */
   cases: Map<string, string[]>;
-  /** Every field ID any case selects. */
+  /** Allowed but not required field IDs by control value. */
+  optional: Map<string, string[]>;
+  /** Every field ID any case selects, required or not. */
   governedIDs: Set<string>;
 }
 /** A schema field present in the entry. */
@@ -59,7 +67,11 @@ interface FieldProblem {
 
 const FIELD_RULE_DEFINITIONS: FieldRuleDefinition[] = [
   // Resources
-  { control: "kind", cases: { article: ["body"], file: ["file"] } },
+  {
+    control: "kind",
+    cases: { article: ["body"], file: ["file"] },
+    optional: { article: ["author", "organisation", "thumbnail"] }
+  },
   // Short Links
   {
     control: "destination",
@@ -106,12 +118,21 @@ const getFieldRules = (fields: RuleSchemaField[]): FieldRule[] => {
       );
     }
 
+    const optional = new Map<string, string[]>();
+
+    for (const [value, keys] of Object.entries(definition.optional ?? {})) {
+      const ids = keys.flatMap((key) => findField(key)?.id ?? []);
+
+      if (ids.length) optional.set(value, ids);
+    }
+
     return [
       {
         controlID: control.id,
         controlLabel: control.label,
         cases,
-        governedIDs: new Set([...cases.values()].flat())
+        optional,
+        governedIDs: new Set([...cases.values(), ...optional.values()].flat())
       }
     ];
   });
@@ -125,10 +146,12 @@ const getFieldRuleOutcome = (
     excluded: new Set(),
     reasons: new Map()
   };
+  const allowedIDs = new Set<string>();
 
   for (const rule of rules) {
     const value = values.get(rule.controlID);
     const selected = typeof value === "string" ? rule.cases.get(value) : undefined;
+    const allowed = typeof value === "string" ? rule.optional.get(value) : undefined;
     const reason = `${rule.controlLabel} is ${typeof value === "string" && value ? value : "not set"}`;
 
     for (const fieldID of rule.governedIDs) {
@@ -136,14 +159,16 @@ const getFieldRuleOutcome = (
 
       if (selected?.includes(fieldID)) {
         outcome.required.add(fieldID);
+      } else if (allowed?.includes(fieldID)) {
+        allowedIDs.add(fieldID);
       } else if (selected) {
         outcome.excluded.add(fieldID);
       }
     }
   }
 
-  // A field one rule selects isn't excluded by another.
-  for (const fieldID of outcome.required) outcome.excluded.delete(fieldID);
+  // A field one rule selects or allows isn't excluded by another.
+  for (const fieldID of [...outcome.required, ...allowedIDs]) outcome.excluded.delete(fieldID);
 
   return outcome;
 };

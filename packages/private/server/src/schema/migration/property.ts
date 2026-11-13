@@ -129,7 +129,7 @@ const migratePropertyValue = (
     return migrateMultiSelectValue(property, value, options);
   }
   // Only an asset ID survives; a URL or text can't become an uploaded file.
-  if (property.type === "file") {
+  if (property.type === "file" || property.type === "image") {
     return publicID("ast").safeParse(value).success
       ? { contentLost: false, value: value as string }
       : getFallbackValue(property, true, options);

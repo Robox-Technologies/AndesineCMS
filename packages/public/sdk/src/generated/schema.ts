@@ -3173,7 +3173,16 @@ export interface components {
       kind: "property";
       label: string;
       /** @enum {string} */
-      type: "text" | "number" | "checkbox" | "date" | "url" | "select" | "multi-select" | "file";
+      type:
+        | "text"
+        | "number"
+        | "checkbox"
+        | "date"
+        | "url"
+        | "select"
+        | "multi-select"
+        | "file"
+        | "image";
       initialValue: components["schemas"]["SchemaPropertyValue"];
       options: string[];
       optional?: boolean;
@@ -3255,12 +3264,29 @@ export interface components {
        * @description Property type
        * @enum {string}
        */
-      type: "text" | "number" | "checkbox" | "date" | "url" | "select" | "multi-select" | "file";
+      type:
+        | "text"
+        | "number"
+        | "checkbox"
+        | "date"
+        | "url"
+        | "select"
+        | "multi-select"
+        | "file"
+        | "image";
       value: components["schemas"]["EntryPropertyValue"];
     };
     /** @enum {string} */
     EntryPropertyKind:
-      "text" | "number" | "checkbox" | "date" | "url" | "select" | "multi-select" | "file";
+      | "text"
+      | "number"
+      | "checkbox"
+      | "date"
+      | "url"
+      | "select"
+      | "multi-select"
+      | "file"
+      | "image";
     EntryPropertyValue: string | number | boolean | string[] | null;
     Pagination: {
       nextCursor: string | null;

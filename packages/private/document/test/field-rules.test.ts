@@ -159,3 +159,54 @@ void test("slugify makes website slugs", () => {
   assert.equal(slugify("  Café -- Guide "), "cafe-guide");
   assert.equal(slugify("!!!"), "");
 });
+
+const ARTICLE_FIELDS: RuleSchemaField[] = [
+  ...RESOURCE_FIELDS,
+  { id: "author", kind: "property", label: "Author", type: "text", options: [] },
+  { id: "organisation", kind: "property", label: "Organisation", type: "text", options: [] },
+  { id: "thumbnail", kind: "property", label: "Thumbnail", type: "image", options: [] }
+];
+
+void test("articles may have an Author, Organisation and Thumbnail; files can't", () => {
+  const rules = getFieldRules(ARTICLE_FIELDS);
+  const article = getFieldRuleOutcome(rules, new Map([["kind", "article"]]));
+  const file = getFieldRuleOutcome(rules, new Map([["kind", "file"]]));
+
+  assert.deepEqual([...article.required], ["body"]);
+  assert.deepEqual([...article.excluded], ["file"]);
+  assert.deepEqual([...file.required], ["file"]);
+  assert.deepEqual([...file.excluded].sort(), ["author", "body", "organisation", "thumbnail"]);
+
+  // Optional: an article without them, or with them empty, can be published.
+  assert.deepEqual(problems(ARTICLE_FIELDS, doc(property("kind", "article"), body("Hi"))), []);
+  assert.deepEqual(
+    problems(
+      ARTICLE_FIELDS,
+      doc(
+        property("kind", "article"),
+        property("author", ""),
+        property("thumbnail", ""),
+        body("Hi")
+      )
+    ),
+    []
+  );
+  assert.deepEqual(
+    problems(
+      ARTICLE_FIELDS,
+      doc(property("kind", "file"), property("file", "ast_1"), property("author", "Sam"))
+    ),
+    ["author:excluded"]
+  );
+});
+
+void test("a Resources schema without the optional article fields still follows Kind", () => {
+  const rules = getFieldRules([
+    ...RESOURCE_FIELDS,
+    { id: "author", kind: "property", label: "Author", type: "text", options: [] }
+  ]);
+  const file = getFieldRuleOutcome(rules, new Map([["kind", "file"]]));
+
+  assert.equal(rules.length, 1);
+  assert.deepEqual([...file.excluded].sort(), ["author", "body"]);
+});

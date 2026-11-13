@@ -39,7 +39,8 @@ const createPropertyDefinition = (node: ContentNode): SchemaProperty => {
     "url",
     "select",
     "multi-select",
-    "file"
+    "file",
+    "image"
   ].includes(String(parsedType))
     ? (parsedType as SchemaProperty["type"])
     : "text";

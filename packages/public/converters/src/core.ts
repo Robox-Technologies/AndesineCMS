@@ -342,7 +342,8 @@ const PROPERTY_TYPES = [
   "url",
   "select",
   "multi-select",
-  "file"
+  "file",
+  "image"
 ];
 const getPropertyType = (value: unknown): string => {
   const stringArray = Array.isArray(value) && value.every((item) => typeof item === "string");

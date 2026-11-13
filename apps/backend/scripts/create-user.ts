@@ -1,11 +1,11 @@
 // Creates an account, or sets a new password for an existing one. Sign-up is disabled, so
 // this is the only way to add people:
 //
-//   pnpm user:create <email> [name] [--workspace <name or ws_ID>] [--role <role name>]
+//   pnpm user:create <email> [name] [--role <role name>]
 //
-// --workspace adds the account to that workspace, creating the workspace (with the account as
-// its admin) when no workspace has that name. --role picks the member's role by name (default:
-// Editor for an existing workspace); an existing member's role is changed to it.
+// There is one workspace, Ro/Box, and every account is a member of it. The first account creates
+// it, as its Admin; set up its collections next with `pnpm seed`. --role picks the member's role
+// by name (default: Editor); an existing member's role is changed to it.
 // The password is asked for interactively, or read from the first line of stdin when piped.
 import { createInterface } from "node:readline";
 import { parseArgs } from "node:util";
@@ -69,16 +69,17 @@ const readPassword = async (): Promise<string> => {
   return password;
 };
 
-const USAGE =
-  "Usage: pnpm user:create <email> [name] [--workspace <name or ws_ID>] [--role <role name>]";
+/** The one workspace everyone works in. */
+const WORKSPACE_NAME = "Ro/Box";
+const USAGE = "Usage: pnpm user:create <email> [name] [--role <role name>]";
 const { values: options, positionals } = parseArgs({
-  options: { workspace: { type: "string" }, role: { type: "string" } },
+  options: { role: { type: "string" } },
   allowPositionals: true
 });
 const [rawEmail, ...nameParts] = positionals;
 const email = z.email().safeParse(rawEmail?.trim().toLowerCase());
 
-if (!email.success || (options.role && !options.workspace)) {
+if (!email.success) {
   console.error(USAGE);
   process.exit(1);
 }
@@ -208,11 +209,7 @@ try {
     userID = user.id;
   }
 
-  if (options.workspace) {
-    await addToWorkspace(userID, options.workspace.trim(), options.role?.trim());
-  } else if (!existing) {
-    console.log("The account has no workspace yet; add one with --workspace <name>.");
-  }
+  await addToWorkspace(userID, WORKSPACE_NAME, options.role?.trim());
 
   process.exit(0);
 } catch (error) {

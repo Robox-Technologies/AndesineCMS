@@ -17,12 +17,13 @@ import type { UpdateAttributesOptions } from "#editor/lib";
 import type { PropertyAttrs } from "./menu";
 import type { EditorImages } from "#editor/client-types";
 import { FileInput } from "./file-input";
+import { ImageInput } from "./image-input";
 import { PlainTextInput } from "./plain-text-input";
 
 interface PropertyValueProps {
   attrs: PropertyAttrs;
   disabled?: boolean;
-  /** Uploads for `file` properties. */
+  /** Uploads for `file` and `image` properties. */
   files?: EditorImages;
   initialValue?: boolean;
   /** Entries to pick from instead of typing, e.g. a short link's resource; values are `entry:` links. */
@@ -163,6 +164,16 @@ const PropertyValue = (props: PropertyValueProps): JSX.Element => {
         <FileInput
           value={stringValue()}
           files={props.files}
+          disabled={props.disabled}
+          initialValue={props.initialValue}
+          selectProperty={props.selectProperty}
+          setValue={(value) => props.updateAttributes({ value })}
+        />
+      </Match>
+      <Match when={props.attrs.type === "image"}>
+        <ImageInput
+          value={stringValue()}
+          images={props.files}
           disabled={props.disabled}
           initialValue={props.initialValue}
           selectProperty={props.selectProperty}

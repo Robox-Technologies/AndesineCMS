@@ -47,7 +47,8 @@ const isValidPropertyValue = (property: SchemaProperty, value: unknown): boolean
   if (value === "") return true;
   if (property.type === "select") return property.options.includes(value);
   if (property.type === "date") return normalizePropertyDate(value) !== undefined;
-  if (property.type === "file") return assetIDType.safeParse(value).success;
+  if (property.type === "file" || property.type === "image")
+    return assetIDType.safeParse(value).success;
 
   return true;
 };

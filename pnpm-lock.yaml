@@ -1019,6 +1019,22 @@ importers:
         specifier: 6.0.3
         version: 6.0.3
 
+  packages/robox/seed:
+    dependencies:
+      '@andesine/sdk':
+        specifier: workspace:*
+        version: link:../../public/sdk
+    devDependencies:
+      '@types/node':
+        specifier: ^26.1.2
+        version: 26.1.2
+      tsx:
+        specifier: ^4.23.5
+        version: 4.23.5
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
+
 packages:
 
   '@antfu/install-pkg@1.1.0':

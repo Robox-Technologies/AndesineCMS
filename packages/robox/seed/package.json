@@ -1,0 +1,19 @@
+{
+  "name": "@robox/seed",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Creates the Ro/Box Resources, Resource Groups, Short Links and Community collections in a workspace",
+  "scripts": {
+    "seed": "node --env-file-if-exists=../../../.env --import tsx scripts/seed.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@andesine/sdk": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.2",
+    "tsx": "^4.23.5",
+    "typescript": "6.0.3"
+  }
+}

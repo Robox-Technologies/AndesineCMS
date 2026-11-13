@@ -16,7 +16,8 @@ const entryPropertyKindType = z.enum([
   "url",
   "select",
   "multi-select",
-  "file"
+  "file",
+  "image"
 ]);
 const entryPropertyValueType = z.union([
   z.string(),

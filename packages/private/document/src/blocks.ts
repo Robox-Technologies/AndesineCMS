@@ -16,7 +16,7 @@ interface ContentBlocks {
   properties: Record<string, ContentProperty>;
 }
 type PropertyType =
-  "text" | "number" | "checkbox" | "date" | "url" | "select" | "multi-select" | "file";
+  "text" | "number" | "checkbox" | "date" | "url" | "select" | "multi-select" | "file" | "image";
 type PropertyValue = string | number | boolean | string[] | null;
 
 const PROPERTY_TYPES: PropertyType[] = [
@@ -27,7 +27,8 @@ const PROPERTY_TYPES: PropertyType[] = [
   "url",
   "select",
   "multi-select",
-  "file"
+  "file",
+  "image"
 ];
 const getContentFieldFallback = (kind: "fragment" | "property"): string => {
   return kind === "fragment" ? "Content" : "Property";

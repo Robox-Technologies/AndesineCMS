@@ -38,6 +38,10 @@ const parseAssetID = (value: unknown): string | null => {
     return null;
   }
 };
+// `file` and `image` properties hold an asset ID.
+const isAssetProperty = (node: ContentNode): boolean => {
+  return node.attrs?.type === "file" || node.attrs?.type === "image";
+};
 const ASSET_LINK_PREFIX = "asset:";
 const getLinkAssetID = (node: ContentNode): string | null => {
   const href = node.marks?.find(({ type }) => type === "link")?.attrs?.href;
@@ -46,11 +50,10 @@ const getLinkAssetID = (node: ContentNode): string | null => {
     ? parseAssetID(href.slice(ASSET_LINK_PREFIX.length))
     : null;
 };
-// Images, `file` properties and `asset:` links reference assets.
+// Images, `file` and `image` properties and `asset:` links reference assets.
 const getNodeAssetID = (node: ContentNode): string | null => {
   if (node.type === "image") return parseAssetID(node.attrs?.assetID);
-  if (node.type === "property" && node.attrs?.type === "file")
-    return parseAssetID(node.attrs.value);
+  if (node.type === "property" && isAssetProperty(node)) return parseAssetID(node.attrs?.value);
   if (node.type === "text") return getLinkAssetID(node);
 
   return null;
@@ -226,9 +229,9 @@ const syncEntryAssets = async ({
     }
     if (
       node.type === "property" &&
-      node.attrs?.type === "file" &&
-      node.attrs.value &&
-      !allowedIDs.has(parseAssetID(node.attrs.value) || "")
+      isAssetProperty(node) &&
+      node.attrs?.value &&
+      !allowedIDs.has(parseAssetID(node.attrs?.value) || "")
     ) {
       changed = true;
       return { ...node, attrs: { ...node.attrs, value: "" } };

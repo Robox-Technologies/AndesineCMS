@@ -22,6 +22,7 @@ analytics, search and AI, email, social sign-in, OAuth/MCP and the extension sys
 | `packages/private/*`      | Shared contracts, server code, document model, editor, UI components, styles    |
 | `packages/public/*`       | Typed API client (`@andesine/sdk`) and document converters (private packages)   |
 | `packages/robox/markdown` | Ro/Box Markdown converter (no longer used by the website)                        |
+| `packages/robox/seed`     | Sets up a workspace's Ro/Box collections and schemas (`pnpm seed`)              |
 
 Services: PostgreSQL, one Redis (caches, sessions, collaboration and job queues) and Garage, an S3-compatible
 store for images and files (PDF, PPTX, DOCX).
@@ -36,11 +37,13 @@ pnpm install
 pnpm services                     # Postgres on 43214, Redis on 43215, Garage on 127.0.0.1:43216
 pnpm storage:init                 # once: the private asset bucket and the app's key (see below)
 pnpm db:migrate
-pnpm user:create you@example.com "Your Name" --workspace "Ro/Box" --role Admin
+pnpm user:create you@example.com "Your Name" --role Admin   # creates the Ro/Box workspace
+pnpm seed                         # its collections; needs ANDESINE_ADMIN_KEY in .env (see Seed)
 pnpm dev                          # web on PUBLIC_APP_HOST, API on PUBLIC_API_HOST
 ```
 
-There is no sign-up and no email: accounts are created with `pnpm user:create`, which asks for a password.
+There is no sign-up and no email: accounts are created with `pnpm user:create`, which asks for a password. There is
+one workspace, Ro/Box, and every account joins it.
 
 **Asset storage.** Garage keeps the `assets` bucket private: there is no anonymous or website access, its admin API
 is off, and only its S3 port is published, on 127.0.0.1. The app's key (`ASSET_S3_ACCESS_KEY_ID`) can read and write
@@ -48,8 +51,14 @@ that bucket and nothing else. Browsers get files only through 60-second signed U
 published content. `pnpm storage:init` sets this up from `.env` and checks it each run. Generate
 `GARAGE_RPC_SECRET`, the key ID and the secret key as `.env.example` describes.
 
-To fill a workspace with the website's existing articles and set up the webhook, see **Seed** in
-[docs/resources-cms.md](docs/resources-cms.md).
+**Seed.** `pnpm seed` sets up the Ro/Box workspace's collections: Resources (with the Lesson Plans, Instructions and
+Python Guides groups), Resource Groups, Short Links and Community, each with publishing on and its schema, plus the
+Editor and Publisher roles. It creates no articles. It calls the running API (`pnpm dev`) with `ANDESINE_ADMIN_KEY`
+from `.env`: an API key created in the workspace's settings with collections, entries, publishing and roles access.
+Add `-- --dry-run` to see what it would change.
+
+It is safe to run again: existing collections are kept, and schemas and group settings are only changed when they
+differ from `packages/robox/seed/scripts/config.ts`.
 
 ## Checks
 

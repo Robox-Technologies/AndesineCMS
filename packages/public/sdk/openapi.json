@@ -3239,7 +3239,17 @@
           "kind": { "const": "property" },
           "label": { "type": "string", "maxLength": 50 },
           "type": {
-            "enum": ["text", "number", "checkbox", "date", "url", "select", "multi-select", "file"],
+            "enum": [
+              "text",
+              "number",
+              "checkbox",
+              "date",
+              "url",
+              "select",
+              "multi-select",
+              "file",
+              "image"
+            ],
             "type": "string"
           },
           "initialValue": { "$ref": "#/components/schemas/SchemaPropertyValue" },
@@ -3397,7 +3407,17 @@
         "properties": {
           "name": { "type": "string", "description": "Source property name" },
           "type": {
-            "enum": ["text", "number", "checkbox", "date", "url", "select", "multi-select", "file"],
+            "enum": [
+              "text",
+              "number",
+              "checkbox",
+              "date",
+              "url",
+              "select",
+              "multi-select",
+              "file",
+              "image"
+            ],
             "type": "string",
             "description": "Property type"
           },
@@ -3406,7 +3426,17 @@
         "required": ["name", "type", "value"]
       },
       "EntryPropertyKind": {
-        "enum": ["text", "number", "checkbox", "date", "url", "select", "multi-select", "file"],
+        "enum": [
+          "text",
+          "number",
+          "checkbox",
+          "date",
+          "url",
+          "select",
+          "multi-select",
+          "file",
+          "image"
+        ],
         "type": "string"
       },
       "EntryPropertyValue": {

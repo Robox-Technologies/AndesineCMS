@@ -38,7 +38,8 @@ const propertyTypeDetails = {
   "url": { icon: "i-lucide:link", label: "URL", value: "" },
   "select": { icon: "i-lucide:circle-chevron-down", label: "Select", value: "" },
   "multi-select": { icon: "i-lucide:list-collapse", label: "Multi-select", value: [] },
-  "file": { icon: "i-lucide:paperclip", label: "File", value: "" }
+  "file": { icon: "i-lucide:paperclip", label: "File", value: "" },
+  "image": { icon: "i-lucide:image", label: "Image", value: "" }
 } satisfies Record<
   PropertyAttrs["type"],
   { icon: string; label: string; value: PropertyAttrs["value"] }
@@ -184,7 +185,8 @@ const PropertyMenu = (props: PropertyMenuProps): JSX.Element => {
             typeItem("url"),
             typeItem("select"),
             typeItem("multi-select"),
-            typeItem("file")
+            typeItem("file"),
+            typeItem("image")
           ]
         }
       ],
