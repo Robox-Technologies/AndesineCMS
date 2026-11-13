@@ -55,7 +55,7 @@ published content. `pnpm storage:init` sets this up from `.env` and checks it ea
 Python Guides groups), Resource Groups, Short Links and Community, each with publishing on and its schema, plus the
 Editor and Publisher roles. It creates no articles. It calls the running API (`pnpm dev`) with `ANDESINE_ADMIN_KEY`
 from `.env`: an API key created in the workspace's settings with collections, entries, publishing and roles access.
-Add `-- --dry-run` to see what it would change.
+Add `--dry-run` to see what it would change.
 
 It is safe to run again: existing collections are kept, and schemas and group settings are only changed when they
 differ from `packages/robox/seed/scripts/config.ts`.

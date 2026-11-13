@@ -2,7 +2,7 @@
  * Sets up the Ro/Box workspace's collections. Re-runnable: what exists is matched by slug path or
  * name and only changed when it differs. No content is created apart from the group settings.
  *
- *   pnpm seed [-- --dry-run]
+ *   pnpm seed [--dry-run]
  *
  * Reads the repo's `.env`: ANDESINE_ADMIN_KEY (an API key of the Ro/Box workspace with collections,
  * entries, publishing and roles access), and PUBLIC_API_HOST / PUBLIC_SECURE to reach the running
@@ -29,6 +29,8 @@ import {
 type Client = ReturnType<typeof createClient>;
 
 const { values: args } = parseArgs({
+  // `pnpm seed -- --dry-run` passes the `--` through.
+  args: process.argv.slice(2).filter((arg) => arg !== "--"),
   options: {
     "dry-run": { type: "boolean", default: false }
   }
@@ -127,6 +129,26 @@ const entryMDX = (title: string, properties: Record<string, string>): string => 
 
   return `${[`# ${title}`, ...lines].join("\n\n")}\n`;
 };
+/** Name → value of each `<Property>`; the API adds attributes such as `type`, so compare these. */
+const readProperties = (mdx: string): Map<string, string> => {
+  const properties = new Map<string, string>();
+
+  for (const [tag] of mdx.matchAll(/<Property\b[^>]*\/>/g)) {
+    const name = /\bname=("(?:[^"\\]|\\.)*")/.exec(tag)?.[1];
+    const value = /\bvalue=("(?:[^"\\]|\\.)*")/.exec(tag)?.[1];
+
+    if (name)
+      properties.set(JSON.parse(name) as string, value ? (JSON.parse(value) as string) : "");
+  }
+
+  return properties;
+};
+const sameProperties = (current: string, wanted: string): boolean => {
+  const have = readProperties(current);
+  const want = readProperties(wanted);
+
+  return want.size === have.size && [...want].every(([name, value]) => have.get(name) === value);
+};
 /** Creates or updates an entry by name; returns its ID. */
 const upsertEntry = async (
   client: Client,
@@ -152,7 +174,7 @@ const upsertEntry = async (
 
   const current = await client.entries.get({ id: found.id, contentFormat: "mdx" });
 
-  if (current.mdx?.trim() === mdx.trim()) {
+  if (current.mdx && sameProperties(current.mdx, mdx)) {
     summary.unchanged += 1;
     return found.id;
   }

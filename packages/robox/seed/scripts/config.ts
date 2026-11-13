@@ -56,7 +56,7 @@ const text = (label: string, optional = false): FieldSpec => ({
   options: [],
   ...(optional ? { optional } : {})
 });
-const optional = (type: "url" | "file" | "image", label: string): FieldSpec => ({
+const optional = (type: "url" | "file", label: string): FieldSpec => ({
   kind: "property",
   label,
   type,
@@ -73,27 +73,31 @@ const body = (optional = false): FieldSpec => ({
 });
 
 /**
- * Each group is a sub-collection. Kind picks Body (article) or File (a PDF, PPTX or DOCX).
- * Articles may also have an Author, Organisation and Thumbnail; files can't.
+ * Resources and Community entries: Kind picks Body (article) or File (a PDF, PPTX or DOCX). Either
+ * kind has an Author, Organisation and Thumbnail, which may be empty.
  */
+const ITEM_FIELDS: FieldSpec[] = [
+  {
+    kind: "property",
+    label: "Kind",
+    type: "select",
+    initialValue: "article",
+    options: ["article", "file"]
+  },
+  text("Description"),
+  // On every entry, so editors see them, but they can be left empty.
+  text("Author"),
+  text("Organisation"),
+  { kind: "property", label: "Thumbnail", type: "image", initialValue: "", options: [] },
+  // Kind adds whichever of these the entry needs.
+  optional("file", "File"),
+  body(true)
+];
+/** Each group is a sub-collection, with its items as entries. */
 const RESOURCES: RootCollection = {
   name: "Resources",
   slugPath: "/resources",
-  fields: [
-    {
-      kind: "property",
-      label: "Kind",
-      type: "select",
-      initialValue: "article",
-      options: ["article", "file"]
-    },
-    text("Description"),
-    text("Author", true),
-    text("Organisation", true),
-    optional("image", "Thumbnail"),
-    optional("file", "File"),
-    body(true)
-  ]
+  fields: ITEM_FIELDS
 };
 /** One entry per group, named by the group's slug: how the website shows the group. */
 const RESOURCE_GROUPS: RootCollection = {
@@ -136,17 +140,11 @@ const SHORT_LINKS: RootCollection = {
     text("Note", true)
   ]
 };
-/** Posts for the website's Community page, separate from Resources. */
+/** The website's Community page, separate from Resources: items as entries, no groups. */
 const COMMUNITY: RootCollection = {
   name: "Community",
   slugPath: "/community",
-  fields: [
-    text("Description"),
-    text("Author", true),
-    text("Organisation", true),
-    optional("image", "Thumbnail"),
-    body()
-  ]
+  fields: ITEM_FIELDS
 };
 const ROOT_COLLECTIONS = [RESOURCES, RESOURCE_GROUPS, SHORT_LINKS, COMMUNITY];
 
