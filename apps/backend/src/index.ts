@@ -52,7 +52,8 @@ const httpsEnabled = httpsKeyPath && httpsCertPath;
 const app = Fastify({
   bodyLimit: 1_048_576,
   // Rate limits use the client IP, which proxies otherwise hide behind their own
-  trustProxy: config.TRUST_PROXY_HOPS,
+  // Trust the nearest TRUST_PROXY_HOPS hops (what a numeric trustProxy did before fastify 5.12)
+  trustProxy: (_address: string, hop: number) => hop < config.TRUST_PROXY_HOPS,
   keepAliveTimeout: 10_000,
   maxRequestsPerSocket: 100,
   requestTimeout: 30_000,

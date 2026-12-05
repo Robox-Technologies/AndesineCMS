@@ -158,7 +158,7 @@ const getViewTargetAtPoint = (
 const getViewDropPosition = (
   editor: Editor,
   { left, top }: { left: number; top: number }
-): { pos: number; inside: number } | null => {
+): { pos: number; inside: number; affinity: 0 | 1 | -1 } | null => {
   const hit = getContentAtPoint(editor, left, top);
   const view = hit?.closest("[data-element-view]");
   const content = hit?.closest("[data-element-content]");
@@ -188,7 +188,7 @@ const getViewDropPosition = (
   const contentEnd = isBelowContent ? target.pos + size - 1 : target.pos + 1;
   const end = nested ? contentEnd : target.pos + size;
 
-  return { pos: isUpper ? target.pos : end, inside: -1 };
+  return { pos: isUpper ? target.pos : end, inside: -1, affinity: 0 };
 };
 
 /**

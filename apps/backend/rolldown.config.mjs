@@ -14,8 +14,10 @@ const externals = new Set([
 export default defineConfig({
   cwd: __dirname,
   input: {
-    index: "./src/index.ts",
-    migrate: "./src/migrate.ts"
+    "index": "./src/index.ts",
+    "migrate": "./src/migrate.ts",
+    // Run on the server, where tsx and the sources aren't: node dist/create-user.js
+    "create-user": "./scripts/create-user.ts"
   },
   platform: "node",
   tsconfig: "./tsconfig.json",
