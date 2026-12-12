@@ -151,7 +151,7 @@ const createDragHandlePlugin = (options: DragHandlePluginOptions) => {
       view.posAtCoords = (coords) => {
         const slot = view.dragging ? getDropSlot(editor, coords) : undefined;
 
-        if (slot !== undefined) return slot && { pos: slot.pos, inside: -1 };
+        if (slot !== undefined) return slot && { pos: slot.pos, inside: -1, affinity: 0 as const };
 
         return (view.dragging && getViewDropPosition(editor, coords)) || posAtCoords(coords);
       };

@@ -1,6 +1,6 @@
 DROP TABLE "asset_analyses" CASCADE;--> statement-breakpoint
 DROP TYPE "public"."asset_analysis_status";--> statement-breakpoint
-UPDATE "api_keys" SET "permissions" = array_remove("permissions", 'ai-answers'::"public"."key_permission");--> statement-breakpoint
+UPDATE "api_keys" SET "permissions" = array_remove("permissions"::text[], 'ai-answers')::"public"."key_permission"[] WHERE 'ai-answers' = ANY("permissions"::text[]);--> statement-breakpoint
 ALTER TYPE "public"."key_permission" RENAME TO "key_permission_old";--> statement-breakpoint
 CREATE TYPE "public"."key_permission" AS ENUM('entries', 'read:entries', 'versions', 'read:versions', 'publishing', 'read:publishing', 'collections', 'read:collections', 'memberships', 'read:memberships', 'roles', 'read:roles', 'webhooks', 'read:webhooks');--> statement-breakpoint
 ALTER TABLE "api_keys" ALTER COLUMN "permissions" DROP DEFAULT;--> statement-breakpoint

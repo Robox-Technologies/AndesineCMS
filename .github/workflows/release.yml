@@ -1,0 +1,75 @@
+name: Release
+
+# Builds the backend, worker and editor in CI and uploads one `release` artifact (andesine.tgz).
+# The Ro/Box server never builds: the artifact is shipped over Tailscale and unpacked by
+# `robox-activate andesine <sha>`, which runs the migrations and restarts the three services.
+#
+# The editor inlines its public hosts at build time. They are the server's Tailscale name, so
+# the editor and API are reachable only from the tailnet:
+#   editor  https://robox-prod.tailf3527a.ts.net         (tailscale serve -> 127.0.0.1:3010)
+#   API     https://robox-prod.tailf3527a.ts.net:8443    (tailscale serve -> 127.0.0.1:3011)
+# Runtime secrets live only on the server in /etc/robox/andesine*.env.
+
+on:
+  push:
+    branches: [main, "deploy/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PUBLIC_API_HOST: robox-prod.tailf3527a.ts.net:8443
+      PUBLIC_APP_HOST: robox-prod.tailf3527a.ts.net
+      PUBLIC_SECURE: "true"
+      PUBLIC_COOKIE_DOMAIN: ""
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Audit production dependencies
+        run: pnpm audit --prod --audit-level=high
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Build
+        run: pnpm exec turbo build --filter=@andesine/backend --filter=@andesine/worker --filter=@andesine/web
+
+      - name: Package
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/andesine"
+          for app in backend worker web; do
+            pnpm --config.inject-workspace-packages=true --filter "@andesine/$app" --prod deploy "$OUT/$app"
+          done
+          # Source and tooling aren't needed at runtime.
+          rm -rf "$OUT"/*/src "$OUT"/*/Dockerfile "$OUT"/*/wrangler.jsonc "$OUT"/*/tsconfig.json
+          echo "${GITHUB_SHA}" > "$OUT/REVISION"
+          tar -C "$OUT" -czf "$RUNNER_TEMP/andesine.tgz" .
+          ls -lh "$RUNNER_TEMP/andesine.tgz"
+          sha256sum "$RUNNER_TEMP/andesine.tgz"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: ${{ runner.temp }}/andesine.tgz
+          retention-days: 7
